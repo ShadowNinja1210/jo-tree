@@ -10,7 +10,7 @@ const cache = globalThis as typeof globalThis & {
 export function connectDatabase() {
   cache.mongooseConnection ??= mongoose
     .connect(process.env.MONGODB_URI ?? DEFAULT_URI, {
-      dbName: "jotree",
+      dbName: process.env.MONGODB_DB ?? "jotree",
       serverSelectionTimeoutMS: 5000,
     })
     .catch((error: unknown) => {
