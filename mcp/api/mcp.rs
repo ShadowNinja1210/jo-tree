@@ -5,6 +5,6 @@ use vercel_runtime::{Error, axum::VercelLayer, run};
 
 #[tokio::main]
 async fn main() -> Result<(), Error> {
-    let app = jotree_mcp::app(jotree_mcp::allowed_hosts());
+    let app = jotree_mcp::app(jotree_mcp::allowed_hosts(), jotree_mcp::Token::from_env());
     run(ServiceBuilder::new().layer(VercelLayer::new()).service(app)).await
 }
