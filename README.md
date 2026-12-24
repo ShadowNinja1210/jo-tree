@@ -8,14 +8,30 @@ You need Node 24, pnpm 10 and a MongoDB Atlas cluster that allows your IP addres
 
 ```sh
 pnpm install
-cp .env.example .env   # then put your Atlas connection string in .env
+cp .env.example .env   # then fill in MONGODB_URI and JOTREE_API_TOKEN
 pnpm dev               # http://127.0.0.1:3000
 ```
 
-`/api/health` shows whether the database is connected. The app has no login yet,
+`/api/health` shows whether the database is connected. The web app has no login yet,
 so it listens only on this computer.
 
+## API
+
+Every request needs `Authorization: Bearer $JOTREE_API_TOKEN` (`/api/health` does not).
+
+| Method and path | Does |
+|---|---|
+| `GET`, `POST /api/projects` | List or create projects (`key`, `name`, `description`) |
+| `GET`, `PATCH`, `DELETE /api/projects/JT` | Read, change or delete a project and its tickets |
+| `GET`, `POST /api/projects/JT/tickets` | List (`?status=seed`) or create tickets |
+| `GET`, `PATCH`, `DELETE /api/tickets/JT-1` | Read, change or delete a ticket |
+
+A ticket has a `title`, `description`, `status` (`seed`, `sapling`, `growing`, `tree`) and
+`priority` (`low`, `medium`, `high`, `urgent`). Errors come back as `{ "error": "..." }`.
+
 ## Checks
+
+Tests use the `jotree_test` database and clear it, never your real data.
 
 ```sh
 pnpm test
