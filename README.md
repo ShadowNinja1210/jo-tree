@@ -8,12 +8,12 @@ You need Node 24, pnpm 10 and a MongoDB Atlas cluster that allows your IP addres
 
 ```sh
 pnpm install
-cp .env.example .env   # then fill in MONGODB_URI and JOTREE_API_TOKEN
+cp .env.example .env   # then fill in the values it lists
 pnpm dev               # http://127.0.0.1:3000
 ```
 
-`/api/health` shows whether the database is connected. The web app has no login yet,
-so it listens only on this computer.
+`/api/health` shows whether the database is connected. Sign in with `JOTREE_PASSWORD`; a
+sign-in lasts 30 days, and changing the password signs everyone out.
 
 ## Using the board
 
