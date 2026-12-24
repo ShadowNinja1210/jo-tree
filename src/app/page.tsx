@@ -1,11 +1,14 @@
 import Link from "next/link";
+import { requireSession } from "@/lib/auth";
 import { connectDatabase } from "@/lib/db";
 import { listProjects } from "@/lib/projects";
+import { signOut } from "./login/actions";
 import { NewProjectForm } from "./new-project-form";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
+  await requireSession();
   await connectDatabase();
   const projects = await listProjects();
 
@@ -23,6 +26,9 @@ export default async function Home() {
         ))}
       </ul>
       <NewProjectForm />
+      <form action={signOut}>
+        <button>Sign out</button>
+      </form>
     </main>
   );
 }

@@ -9,10 +9,15 @@ import {
   saveTicket,
 } from "@/app/actions";
 import { listComments } from "@/lib/comments";
+import { createSession } from "@/lib/session";
 import { getTicket } from "@/lib/tickets";
 import { clearTestDatabase } from "./helpers";
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+// A signed-in browser.
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ get: () => ({ value: createSession() }) }),
+}));
 
 const form = (values: Record<string, string>) => {
   const data = new FormData();

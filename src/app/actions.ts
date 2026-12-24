@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { requireSession } from "@/lib/auth";
 import { addComment } from "@/lib/comments";
 import { connectDatabase } from "@/lib/db";
 import { ApiError } from "@/lib/errors";
@@ -14,6 +15,7 @@ export type FormState = { error?: string; values?: Record<string, string> };
 
 // The web app calls the ticket logic directly, so the browser never holds the API token.
 async function run(work: () => Promise<unknown>): Promise<string | undefined> {
+  await requireSession(); // outside try, so the redirect is not swallowed
   try {
     await connectDatabase();
     await work();
