@@ -15,6 +15,11 @@ pnpm dev               # http://127.0.0.1:3000
 `/api/health` shows whether the database is connected. The web app has no login yet,
 so it listens only on this computer.
 
+## Using the board
+
+Open the app, create a project, then add tickets. Drag a card by its handle, or use the
+status menu on the card.
+
 ## API
 
 Every request needs `Authorization: Bearer $JOTREE_API_TOKEN` (`/api/health` does not).
