@@ -25,11 +25,23 @@ const ticketSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
+const commentSchema = new mongoose.Schema(
+  {
+    projectKey: { type: String, required: true, index: true },
+    ticketKey: { type: String, required: true, index: true },
+    body: { type: String, required: true },
+  },
+  { timestamps: true },
+);
+
+type CommentDoc = InferSchemaType<typeof commentSchema>;
 type ProjectDoc = InferSchemaType<typeof projectSchema>;
 type TicketDoc = InferSchemaType<typeof ticketSchema>;
 
 // Reuse compiled models when Next.js reloads this module in development.
 export const Project =
   (mongoose.models.Project as Model<ProjectDoc>) ?? mongoose.model("Project", projectSchema);
+export const Comment =
+  (mongoose.models.Comment as Model<CommentDoc>) ?? mongoose.model("Comment", commentSchema);
 export const Ticket =
   (mongoose.models.Ticket as Model<TicketDoc>) ?? mongoose.model("Ticket", ticketSchema);

@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import { ApiError } from "@/lib/errors";
-import { Project, Ticket } from "@/lib/models";
+import { Comment, Project, Ticket } from "@/lib/models";
 import type { newProject, projectChanges } from "@/lib/schemas";
 
 const hidden = "-_id -__v -lastTicketNumber";
@@ -41,9 +41,10 @@ export async function updateProject(key: string, changes: z.infer<typeof project
   return project;
 }
 
-/** Deletes the project and all of its tickets. */
+/** Deletes the project and all of its tickets and comments. */
 export async function deleteProject(key: string) {
   const { deletedCount } = await Project.deleteOne({ key: key.toUpperCase() });
   if (!deletedCount) throw notFound();
   await Ticket.deleteMany({ projectKey: key.toUpperCase() });
+  await Comment.deleteMany({ projectKey: key.toUpperCase() });
 }

@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import { ApiError } from "@/lib/errors";
-import { Project, Ticket } from "@/lib/models";
+import { Comment, Project, Ticket } from "@/lib/models";
 import { getProject } from "@/lib/projects";
 import { type newTicket, type ticketChanges, ticketStatus } from "@/lib/schemas";
 
@@ -53,4 +53,5 @@ export async function updateTicket(key: string, changes: z.infer<typeof ticketCh
 export async function deleteTicket(key: string) {
   const { deletedCount } = await Ticket.deleteOne({ key: key.toUpperCase() });
   if (!deletedCount) throw notFound();
+  await Comment.deleteMany({ ticketKey: key.toUpperCase() });
 }
