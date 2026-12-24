@@ -4,12 +4,11 @@ A Jira-style ticket board for all my projects. Next.js (App Router), TypeScript 
 
 ## Run locally
 
-You need Node 24, pnpm 10 and Docker Desktop (running).
+You need Node 24, pnpm 10 and a MongoDB Atlas cluster that allows your IP address.
 
 ```sh
 pnpm install
-cp .env.example .env.local
-docker compose up -d   # MongoDB on 127.0.0.1:27017
+cp .env.example .env   # then put your Atlas connection string in .env
 pnpm dev               # http://127.0.0.1:3000
 ```
 
@@ -24,4 +23,6 @@ pnpm typecheck
 pnpm build
 ```
 
-Stop MongoDB with `docker compose down`. Your data stays in a Docker volume.
+## Local MongoDB instead of Atlas
+
+Run `docker compose up -d` and use the local address from `.env.example`.

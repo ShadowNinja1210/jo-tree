@@ -3,7 +3,8 @@
 A Jira-style ticket board for all my projects. Runs locally first.
 
 ## Stack
-- Next.js (App Router) with TypeScript and MongoDB, one app at the repo root.
+- Next.js (App Router) with TypeScript and MongoDB Atlas, one app at the repo root.
+  Connection string is `MONGODB_URI` in `.env`; never commit or print it.
 - Web UI must be mobile-friendly.
 - JT-8: MCP server in Rust with the official `rmcp` SDK, in `mcp/`. It calls
   JoTree's HTTP API with authentication, never MongoDB directly, and must work
