@@ -6,8 +6,8 @@ import { z } from "zod";
 import { addComment } from "@/lib/comments";
 import { connectDatabase } from "@/lib/db";
 import { ApiError } from "@/lib/errors";
-import { createProject } from "@/lib/projects";
-import { newComment, newProject, newTicket, ticketChanges } from "@/lib/schemas";
+import { createProject, updateProject } from "@/lib/projects";
+import { newComment, newProject, newTicket, projectChanges, ticketChanges } from "@/lib/schemas";
 import { createTicket, deleteTicket, updateTicket } from "@/lib/tickets";
 
 export type FormState = { error?: string; values?: Record<string, string> };
@@ -31,6 +31,16 @@ const field = (form: FormData, name: string) => String(form.get(name) ?? "");
 export async function addProject(_state: FormState, form: FormData): Promise<FormState> {
   const values = { key: field(form, "key").trim().toUpperCase(), name: field(form, "name") };
   const error = await run(() => createProject(newProject.parse(values)));
+  return error ? { error, values } : {};
+}
+
+export async function saveRepo(
+  projectKey: string,
+  _state: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const values = { repo: field(form, "repo") };
+  const error = await run(() => updateProject(projectKey, projectChanges.parse(values)));
   return error ? { error, values } : {};
 }
 

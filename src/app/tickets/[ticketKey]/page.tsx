@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { listComments } from "@/lib/comments";
 import { connectDatabase } from "@/lib/db";
 import { ApiError } from "@/lib/errors";
 import { getTicket } from "@/lib/tickets";
+import { Commits } from "./commits";
 import { CommentForm, DeleteTicket, EditTicketForm } from "./forms";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +30,12 @@ export default async function TicketPage({ params }: { params: Promise<{ ticketK
         ticket={{ key, title, description, status, priority }}
         version={ticket.updatedAt.toISOString()}
       />
+
+      <h2>Commits</h2>
+      {/* GitHub can be slow, so the rest of the page does not wait for it. */}
+      <Suspense fallback={<p>Loading commits…</p>}>
+        <Commits ticketKey={key} />
+      </Suspense>
 
       <h2>Comments</h2>
       {comments.length === 0 && <p>No comments yet.</p>}
