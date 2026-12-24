@@ -35,21 +35,6 @@ main {
   color: var(--down);
 }
 
-/* Phones: stages stack. Wider screens: side by side, like the board. */
-.stages {
-  display: grid;
-  gap: 0.75rem;
-  padding: 0;
-  list-style: none;
-  text-transform: capitalize;
-}
-
-@media (min-width: 40rem) {
-  .stages {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
 a {
   color: inherit;
 }
@@ -97,4 +82,89 @@ button {
 .form p {
   margin: 0;
   white-space: pre-line;
+}
+
+main.wide {
+  max-width: 80rem;
+}
+
+summary.card {
+  cursor: pointer;
+}
+
+/* Phones: columns stack. Wider screens: side by side. */
+.board {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+@media (min-width: 48rem) {
+  .board {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: stretch;
+  }
+}
+
+.column {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  min-height: 6rem;
+  padding: 0.5rem;
+  border: 1px dashed var(--border);
+  border-radius: 0.75rem;
+}
+
+.column.over {
+  border-color: var(--ok);
+}
+
+.column h2 {
+  margin: 0;
+  font-size: 1rem;
+  text-transform: capitalize;
+}
+
+.ticket {
+  background: Canvas;
+  overflow-wrap: anywhere;
+}
+
+.ticket.dragging {
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 30%);
+}
+
+.ticket header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ticket p {
+  margin-block: 0.25rem 0.5rem;
+}
+
+.ticket select {
+  width: 100%;
+}
+
+.handle {
+  margin-left: auto;
+  min-width: 2.75rem;
+  cursor: grab;
+  touch-action: none;
+}
+
+.priority {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+.priority.high,
+.priority.urgent {
+  color: var(--down);
+  opacity: 1;
 }
