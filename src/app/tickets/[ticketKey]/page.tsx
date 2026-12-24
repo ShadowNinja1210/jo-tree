@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { requireSession } from "@/lib/auth";
 import { listComments } from "@/lib/comments";
 import { connectDatabase } from "@/lib/db";
 import { ApiError } from "@/lib/errors";
@@ -12,6 +13,7 @@ export const dynamic = "force-dynamic";
 
 export default async function TicketPage({ params }: { params: Promise<{ ticketKey: string }> }) {
   const { ticketKey } = await params;
+  await requireSession();
   await connectDatabase();
   const ticket = await getTicket(ticketKey).catch((error: unknown) => {
     if (error instanceof ApiError && error.status === 404) notFound();
