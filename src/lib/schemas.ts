@@ -17,6 +17,8 @@ export const projectChanges = z
   .partial()
   .refine(changesSomething, "Nothing to change");
 
+export const newComment = z.strictObject({ body: z.string().trim().min(1).max(10_000) });
+
 export const ticketStatus = z.enum(TICKET_STATUSES);
 
 export const newTicket = z.strictObject({
