@@ -6,6 +6,7 @@ import { getProject } from "@/lib/projects";
 import { listTickets } from "@/lib/tickets";
 import { Board } from "./board";
 import { NewTicketForm } from "./new-ticket-form";
+import { RepoForm } from "./repo-form";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +27,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ projec
       <h1>
         {project.key} · {project.name}
       </h1>
+      <RepoForm projectKey={project.key} repo={project.repo ?? ""} />
       <NewTicketForm projectKey={project.key} />
       <Board
         tickets={tickets.map(({ key, title, status, priority }) => ({ key, title, status, priority }))}

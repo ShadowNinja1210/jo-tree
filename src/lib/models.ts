@@ -6,6 +6,7 @@ const projectSchema = new mongoose.Schema(
     key: { type: String, required: true, unique: true },
     name: { type: String, required: true },
     description: { type: String, default: "" },
+    repo: { type: String, default: "" }, // GitHub "owner/name", or empty
     // Number of the newest ticket. Only goes up, so keys are never reused.
     lastTicketNumber: { type: Number, default: 0 },
   },

@@ -20,17 +20,24 @@ so it listens only on this computer.
 Open the app, create a project, then add tickets. Drag a card by its handle, or use the
 status menu on the card. Select a card's title to edit the ticket, comment on it or delete it.
 
+## GitHub commits
+
+Set the project's repository (`owner/name`) on its board. A ticket page then lists commits
+whose message contains the ticket key, from the newest 300 on the default branch. A private
+repository needs `GITHUB_TOKEN` in `.env`: a read-only token for that repository's contents.
+
 ## API
 
 Every request needs `Authorization: Bearer $JOTREE_API_TOKEN` (`/api/health` does not).
 
 | Method and path | Does |
 |---|---|
-| `GET`, `POST /api/projects` | List or create projects (`key`, `name`, `description`) |
+| `GET`, `POST /api/projects` | List or create projects (`key`, `name`, `description`, `repo`) |
 | `GET`, `PATCH`, `DELETE /api/projects/JT` | Read, change or delete a project and its tickets |
 | `GET`, `POST /api/projects/JT/tickets` | List (`?status=seed`) or create tickets |
 | `GET`, `PATCH`, `DELETE /api/tickets/JT-1` | Read, change or delete a ticket |
 | `GET`, `POST /api/tickets/JT-1/comments` | List or add comments (`body`) |
+| `GET /api/tickets/JT-1/commits` | GitHub commits that mention the ticket |
 
 A ticket has a `title`, `description`, `status` (`seed`, `sapling`, `growing`, `tree`) and
 `priority` (`low`, `medium`, `high`, `urgent`). Errors come back as `{ "error": "..." }`.
