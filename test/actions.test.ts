@@ -1,6 +1,14 @@
 import mongoose from "mongoose";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { addProject, addTicket, moveTicket } from "@/app/actions";
+import {
+  addProject,
+  addTicket,
+  moveTicket,
+  postComment,
+  removeTicket,
+  saveTicket,
+} from "@/app/actions";
+import { listComments } from "@/lib/comments";
 import { getTicket } from "@/lib/tickets";
 import { clearTestDatabase } from "./helpers";
 
@@ -31,5 +39,24 @@ describe("web app actions", () => {
     expect(result.values).toEqual({ key: "1", name: "x" });
     expect(await moveTicket("JT-9", "tree")).toBe("Ticket not found");
     expect(await moveTicket("JT-9", "done")).toContain("status");
+  });
+});
+
+describe("ticket page actions", () => {
+  beforeEach(async () => {
+    await addProject({}, form({ key: "JT", name: "JoTree" }));
+    await addTicket("JT", {}, form({ title: "Old", description: "", priority: "low" }));
+  });
+
+  it("saves edits and comments, then deletes and returns to the board", async () => {
+    const edits = { title: "New", description: "More", status: "growing", priority: "urgent" };
+    expect(await saveTicket("JT-1", {}, form(edits))).toEqual({});
+    expect(await getTicket("JT-1")).toMatchObject(edits);
+
+    expect(await postComment("JT-1", {}, form({ body: "Looks good" }))).toEqual({});
+    expect(await listComments("JT-1")).toMatchObject([{ body: "Looks good" }]);
+
+    await expect(removeTicket("JT-1", {})).rejects.toThrow("NEXT_REDIRECT");
+    await expect(getTicket("JT-1")).rejects.toThrow("Ticket not found");
   });
 });

@@ -1,12 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
+import { addComment } from "@/lib/comments";
 import { connectDatabase } from "@/lib/db";
 import { ApiError } from "@/lib/errors";
 import { createProject } from "@/lib/projects";
-import { newProject, newTicket, ticketChanges } from "@/lib/schemas";
-import { createTicket, updateTicket } from "@/lib/tickets";
+import { newComment, newProject, newTicket, ticketChanges } from "@/lib/schemas";
+import { createTicket, deleteTicket, updateTicket } from "@/lib/tickets";
 
 export type FormState = { error?: string; values?: Record<string, string> };
 
@@ -43,6 +45,38 @@ export async function addTicket(
     priority: field(form, "priority"),
   };
   const error = await run(() => createTicket(projectKey, newTicket.parse(values)));
+  return error ? { error, values } : {};
+}
+
+export async function saveTicket(
+  ticketKey: string,
+  _state: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const values = {
+    title: field(form, "title"),
+    description: field(form, "description"),
+    status: field(form, "status"),
+    priority: field(form, "priority"),
+  };
+  const error = await run(() => updateTicket(ticketKey, ticketChanges.parse(values)));
+  return error ? { error, values } : {};
+}
+
+export async function removeTicket(ticketKey: string, _state: FormState): Promise<FormState> {
+  const error = await run(() => deleteTicket(ticketKey));
+  if (error) return { error };
+  // Ticket keys are the project key, a dash and a number.
+  redirect(`/projects/${ticketKey.split("-")[0]}`);
+}
+
+export async function postComment(
+  ticketKey: string,
+  _state: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const values = { body: field(form, "body") };
+  const error = await run(() => addComment(ticketKey, newComment.parse(values)));
   return error ? { error, values } : {};
 }
 

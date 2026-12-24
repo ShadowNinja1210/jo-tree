@@ -13,6 +13,7 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
+import Link from "next/link";
 import { type ReactNode, startTransition, useOptimistic, useState } from "react";
 import { moveTicket } from "@/app/actions";
 import { TICKET_STATUSES, type TicketPriority, type TicketStatus } from "@/lib/ticket-fields";
@@ -117,7 +118,9 @@ function TicketCard({ card, move }: { card: Card; move: Move }) {
           ⠿
         </button>
       </header>
-      <p>{card.title}</p>
+      <p>
+        <Link href={`/tickets/${card.key}`}>{card.title}</Link>
+      </p>
       <select
         aria-label={`Status of ${card.key}`}
         value={card.status}
