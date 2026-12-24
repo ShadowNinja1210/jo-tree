@@ -1,25 +1,28 @@
-import { isDatabaseUp } from "@/lib/db";
-import { TICKET_STATUSES } from "@/lib/ticket-fields";
+import Link from "next/link";
+import { connectDatabase } from "@/lib/db";
+import { listProjects } from "@/lib/projects";
+import { NewProjectForm } from "./new-project-form";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const up = await isDatabaseUp();
+  await connectDatabase();
+  const projects = await listProjects();
 
   return (
     <main>
       <h1>JoTree</h1>
-      <p className="card">
-        Database:{" "}
-        <strong className={up ? "ok" : "down"}>{up ? "connected" : "disconnected"}</strong>
-      </p>
-      <ul className="stages">
-        {TICKET_STATUSES.map((status) => (
-          <li key={status} className="card">
-            {status}
+      {projects.length === 0 && <p>No projects yet. Create your first one below.</p>}
+      <ul className="list">
+        {projects.map((project) => (
+          <li key={project.key}>
+            <Link href={`/projects/${project.key}`} className="card">
+              <strong>{project.key}</strong> {project.name}
+            </Link>
           </li>
         ))}
       </ul>
+      <NewProjectForm />
     </main>
   );
 }
