@@ -1,10 +1,13 @@
 "use client";
 
 import {
+  type CollisionDetection,
   DndContext,
   type DragEndEvent,
   KeyboardSensor,
   PointerSensor,
+  pointerWithin,
+  rectIntersection,
   useDraggable,
   useDroppable,
   useSensor,
@@ -16,6 +19,12 @@ import { TICKET_STATUSES, type TicketPriority, type TicketStatus } from "@/lib/t
 
 type Card = { key: string; title: string; status: TicketStatus; priority: TicketPriority };
 type Move = (key: string, status: TicketStatus) => void;
+
+// Drop into the column under the pointer. Keyboard dragging has no pointer, so use overlap.
+const underPointer: CollisionDetection = (args) => {
+  const hits = pointerWithin(args);
+  return args.pointerCoordinates ? hits : rectIntersection(args);
+};
 
 export function Board({ tickets }: { tickets: Card[] }) {
   // Show the move at once; React falls back to the saved tickets if saving fails.
@@ -45,7 +54,12 @@ export function Board({ tickets }: { tickets: Card[] }) {
   return (
     <>
       {error && <p role="alert" className="down">{error}</p>}
-      <DndContext id="board" sensors={sensors} onDragEnd={onDragEnd}>
+      <DndContext
+        id="board"
+        sensors={sensors}
+        collisionDetection={underPointer}
+        onDragEnd={onDragEnd}
+      >
         <div className="board">
           {TICKET_STATUSES.map((status) => {
             const inColumn = cards.filter((card) => card.status === status);
@@ -84,7 +98,9 @@ function TicketCard({ card, move }: { card: Card; move: Move }) {
     <article
       ref={setNodeRef}
       className={isDragging ? "card ticket dragging" : "card ticket"}
-      style={transform ? { translate: `${transform.x}px ${transform.y}px` } : undefined}
+      style={
+        transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : undefined
+      }
     >
       <header>
         <strong>{card.key}</strong>
