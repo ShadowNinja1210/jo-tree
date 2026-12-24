@@ -28,3 +28,4 @@ Each ticket has a title, description, status and priority.
 - Small commits, with the ticket key in every message.
 - Author is ShadowNinja1210. No AI attribution.
 - Merge into `main` once it works.
+- After every ticket, push.
