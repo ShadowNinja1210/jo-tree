@@ -1,0 +1,35 @@
+import mongoose, { type InferSchemaType, type Model } from "mongoose";
+import { TICKET_PRIORITIES, TICKET_STATUSES } from "@/lib/ticket-fields";
+
+const projectSchema = new mongoose.Schema(
+  {
+    key: { type: String, required: true, unique: true },
+    name: { type: String, required: true },
+    description: { type: String, default: "" },
+    // Number of the newest ticket. Only goes up, so keys are never reused.
+    lastTicketNumber: { type: Number, default: 0 },
+  },
+  { timestamps: true },
+);
+
+const ticketSchema = new mongoose.Schema(
+  {
+    projectKey: { type: String, required: true, index: true },
+    number: { type: Number, required: true },
+    key: { type: String, required: true, unique: true },
+    title: { type: String, required: true },
+    description: { type: String, default: "" },
+    status: { type: String, enum: TICKET_STATUSES, default: "seed" },
+    priority: { type: String, enum: TICKET_PRIORITIES, default: "medium" },
+  },
+  { timestamps: true },
+);
+
+type ProjectDoc = InferSchemaType<typeof projectSchema>;
+type TicketDoc = InferSchemaType<typeof ticketSchema>;
+
+// Reuse compiled models when Next.js reloads this module in development.
+export const Project =
+  (mongoose.models.Project as Model<ProjectDoc>) ?? mongoose.model("Project", projectSchema);
+export const Ticket =
+  (mongoose.models.Ticket as Model<TicketDoc>) ?? mongoose.model("Ticket", ticketSchema);
