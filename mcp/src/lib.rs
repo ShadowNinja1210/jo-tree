@@ -1,14 +1,16 @@
 //! Wires the MCP server to HTTP. Both entry points (local and Vercel) use this.
 
+mod auth;
 mod server;
 
 use std::sync::Arc;
 
-use axum::Router;
+use axum::{Router, middleware};
 use rmcp::transport::streamable_http_server::{
     StreamableHttpServerConfig, StreamableHttpService, session::local::LocalSessionManager,
 };
 
+pub use auth::Token;
 pub use server::JoTree;
 
 /// Host names this server answers to. `rmcp` rejects any other `Host` header.
@@ -29,7 +31,7 @@ pub fn allowed_hosts() -> Vec<String> {
 }
 
 /// The whole HTTP application.
-pub fn app(hosts: Vec<String>) -> Router {
+pub fn app(hosts: Vec<String>, token: Token) -> Router {
     // Stateless: Vercel may send each request to a different instance, so
     // nothing can be remembered between requests.
     let config = StreamableHttpServerConfig::default()
@@ -47,4 +49,5 @@ pub fn app(hosts: Vec<String>) -> Router {
     Router::new()
         .route_service("/mcp", mcp.clone())
         .route_service("/api/mcp", mcp)
+        .route_layer(middleware::from_fn_with_state(token, auth::require_token))
 }

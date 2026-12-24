@@ -2,17 +2,35 @@
 
 use axum::{body::Body, http::Request};
 use http_body_util::BodyExt;
+use jotree_mcp::Token;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 
+const TOKEN: &str = "test-token-that-is-long-enough-to-count";
+
 async fn send(host: &str, message: Value) -> (u16, String) {
-    let request = Request::post("/mcp")
+    let header = format!("Bearer {TOKEN}");
+    send_with(Some(TOKEN), Some(&header), host, message).await
+}
+
+async fn send_with(
+    configured: Option<&str>,
+    authorization: Option<&str>,
+    host: &str,
+    message: Value,
+) -> (u16, String) {
+    let mut builder = Request::post("/mcp");
+    if let Some(value) = authorization {
+        builder = builder.header("authorization", value);
+    }
+    let request = builder
         .header("host", host)
         .header("content-type", "application/json")
         .header("accept", "application/json, text/event-stream")
         .body(Body::from(message.to_string()))
         .unwrap();
-    let app = jotree_mcp::app(vec!["localhost".to_string()]);
+    let token = Token::new(configured.map(String::from));
+    let app = jotree_mcp::app(vec!["localhost".to_string()], token);
     let response = app.oneshot(request).await.unwrap();
     let status = response.status().as_u16();
     let bytes = response.into_body().collect().await.unwrap().to_bytes();
@@ -45,4 +63,26 @@ async fn rejects_an_unknown_host() {
     let message = json!({"jsonrpc": "2.0", "id": 3, "method": "tools/list"});
     let (status, _) = send("evil.example", message).await;
     assert_eq!(status, 403);
+}
+
+fn list_tools() -> Value {
+    json!({"jsonrpc": "2.0", "id": 4, "method": "tools/list"})
+}
+
+#[tokio::test]
+async fn rejects_a_missing_or_wrong_token() {
+    let wrong = format!("Bearer {}", "x".repeat(TOKEN.len()));
+    for sent in [None, Some(wrong.as_str()), Some(TOKEN), Some("Bearer ")] {
+        let (status, body) = send_with(Some(TOKEN), sent, "localhost", list_tools()).await;
+        assert_eq!(status, 401, "{sent:?}: {body}");
+    }
+}
+
+#[tokio::test]
+async fn refuses_everything_without_a_usable_token() {
+    for configured in [None, Some(""), Some("short")] {
+        let sent = configured.map(|value| format!("Bearer {value}"));
+        let (status, _) = send_with(configured, sent.as_deref(), "localhost", list_tools()).await;
+        assert_eq!(status, 503, "{configured:?}");
+    }
 }
