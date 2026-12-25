@@ -2,10 +2,12 @@
 
 import { useActionState } from "react";
 import { addTicket, type FormState } from "@/app/actions";
-import { TICKET_PRIORITIES } from "@/lib/ticket-fields";
+import { TICKET_PRIORITIES, type TicketStatus } from "@/lib/ticket-fields";
 
 /** A title is enough. Description and priority are one tap away. */
-export function NewTicketForm({ projectKey, onDone }: { projectKey: string; onDone: () => void }) {
+type Props = { projectKey: string; status: TicketStatus; onDone: () => void };
+
+export function NewTicketForm({ projectKey, status, onDone }: Props) {
   const [state, action, pending] = useActionState(async (previous: FormState, form: FormData) => {
     const next = await addTicket(projectKey, previous, form);
     if (!next.error) onDone();
@@ -25,7 +27,8 @@ export function NewTicketForm({ projectKey, onDone }: { projectKey: string; onDo
           defaultValue={state.values?.title}
         />
       </label>
-      <p className="hint">Goes to Seed</p>
+      <input type="hidden" name="status" value={status} />
+      <p className="hint">Goes to {status[0].toUpperCase() + status.slice(1)}</p>
       <details open={Boolean(state.values?.description)}>
         <summary>Description and priority</summary>
         <div className="form">

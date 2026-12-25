@@ -38,6 +38,13 @@ describe("web app actions", () => {
     expect(await getTicket("JT-1")).toMatchObject({ status: "tree", priority: "high" });
   });
 
+  it("creates a ticket in the column it was asked from", async () => {
+    await addProject({}, form({ key: "JT", name: "JoTree" }));
+    const ticket = { title: "Later", description: "", priority: "medium", status: "growing" };
+    expect(await addTicket("JT", {}, form(ticket))).toEqual({});
+    expect(await getTicket("JT-1")).toMatchObject({ status: "growing" });
+  });
+
   it("returns readable errors and keeps what was typed", async () => {
     const result = await addProject({}, form({ key: "1", name: "x" }));
     expect(result.error).toContain("capitals");
