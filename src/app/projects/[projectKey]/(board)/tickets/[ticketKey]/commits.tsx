@@ -7,7 +7,7 @@ const SHOWN = 5;
 
 type Commit = Awaited<ReturnType<typeof listTicketCommits>>["commits"][number];
 
-// The tab, the details and the list all need these; `cache` asks once per request.
+// The tab and the list both need these; `cache` asks once per request.
 const load = cache((ticketKey: string) =>
   listTicketCommits(ticketKey).catch((error: unknown) => {
     if (error instanceof ApiError) return error;
@@ -33,12 +33,11 @@ function List({ commits }: { commits: Commit[] }) {
   );
 }
 
-/** The count, for the tab and the details. */
-export async function CommitSummary({ ticketKey, as }: { ticketKey: string; as: "tab" | "detail" }) {
+/** The tab's label, with the count when GitHub can give one. */
+export async function CommitSummary({ ticketKey }: { ticketKey: string }) {
   const result = await load(ticketKey);
   const count = result instanceof ApiError || !result.repo ? undefined : result.commits.length;
-  if (as === "tab") return <>Commits {count}</>;
-  return <>{count === undefined ? "Unavailable" : count || "None yet"}</>;
+  return <>Commits {count}</>;
 }
 
 export async function Commits({ ticketKey }: { ticketKey: string }) {

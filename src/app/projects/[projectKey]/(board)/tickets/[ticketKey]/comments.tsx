@@ -42,7 +42,7 @@ export function Comments({ ticketKey, comments }: Props) {
         <textarea
           ref={field}
           name="body"
-          rows={1}
+          rows={2}
           required
           aria-label="Add a comment"
           placeholder="Add a comment"
