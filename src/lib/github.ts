@@ -42,29 +42,61 @@ async function fetchPage(repo: string, page: number): Promise<GitHubCommit[]> {
   return response.json();
 }
 
+// JT-1 must not match JT-10 or AJT-1.
+const mentions = (key: string) => new RegExp(`(?<![A-Za-z0-9])${key}(?![0-9])`, "i");
+
+/** The newest commits, and whether older ones were left unscanned. */
+async function scan(repo: string) {
+  const commits: GitHubCommit[] = [];
+  for (let page = 1; page <= PAGES; page++) {
+    const batch = await fetchPage(repo, page);
+    commits.push(...batch);
+    if (batch.length < PER_PAGE) return { commits, truncated: false };
+  }
+  return { commits, truncated: true };
+}
+
 /** Commits of the ticket's project repository whose message names the ticket. */
 export async function listTicketCommits(ticketKey: string) {
   const { key, projectKey } = await getTicket(ticketKey);
   const { repo } = await getProject(projectKey);
   if (!repo) return { repo: "", commits: [] };
 
-  // JT-1 must not match JT-10 or AJT-1.
-  const mentions = new RegExp(`(?<![A-Za-z0-9])${key}(?![0-9])`, "i");
-  const found: GitHubCommit[] = [];
-  for (let page = 1; page <= PAGES; page++) {
-    const commits = await fetchPage(repo, page);
-    found.push(...commits.filter(({ commit }) => mentions.test(commit.message)));
-    if (commits.length < PER_PAGE) break;
-  }
+  const named = mentions(key);
+  const { commits } = await scan(repo);
 
   return {
     repo,
-    commits: found.map(({ sha, html_url, commit }) => ({
-      sha,
-      url: html_url,
-      title: commit.message.split("\n")[0],
-      author: commit.author.name,
-      date: commit.author.date,
-    })),
+    commits: commits
+      .filter(({ commit }) => named.test(commit.message))
+      .map(({ sha, html_url, commit }) => ({
+        sha,
+        url: html_url,
+        title: commit.message.split("\n")[0],
+        author: commit.author.name,
+        date: commit.author.date,
+      })),
   };
+}
+
+/**
+ * Commits per ticket, from one scan. A ticket is left out when its count is zero,
+ * or when it is older than the scan reaches, because the count could be too low.
+ */
+export async function commitCounts(
+  repo: string,
+  tickets: { key: string; createdAt: Date }[],
+): Promise<Record<string, number>> {
+  if (!repo) return {};
+  const { commits, truncated } = await scan(repo);
+  const oldest = truncated ? Date.parse(commits[commits.length - 1].commit.author.date) : 0;
+
+  const counts: Record<string, number> = {};
+  for (const { key, createdAt } of tickets) {
+    if (createdAt.getTime() < oldest) continue;
+    const named = mentions(key);
+    const count = commits.filter(({ commit }) => named.test(commit.message)).length;
+    if (count) counts[key] = count;
+  }
+  return counts;
 }

@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as route from "@/app/api/tickets/[ticketKey]/commits/route";
+import { commitCounts } from "@/lib/github";
 import { createProject, updateProject } from "@/lib/projects";
 import { projectChanges } from "@/lib/schemas";
 import { createTicket } from "@/lib/tickets";
@@ -44,6 +45,27 @@ describe("ticket commits", () => {
     const { status, data } = await get();
     expect(status).toBe(502);
     expect(data.error).toContain("GITHUB_TOKEN");
+  });
+
+  it("counts commits per ticket and leaves out zeros", async () => {
+    github.mockResolvedValue(Response.json(["JT-1 one", "JT-1 two", "JT-10 x"].map(commit)));
+    const createdAt = new Date();
+    const counts = await commitCounts("me/app", [
+      { key: "JT-1", createdAt },
+      { key: "JT-2", createdAt },
+    ]);
+    expect(counts).toEqual({ "JT-1": 2 });
+  });
+
+  it("leaves out tickets older than the commits it scanned", async () => {
+    const page = Array.from({ length: 100 }, () => commit("JT-1 and JT-2"));
+    github.mockImplementation(async () => Response.json(page));
+    const counts = await commitCounts("me/app", [
+      { key: "JT-1", createdAt: new Date("2025-12-31") },
+      { key: "JT-2", createdAt: new Date("2026-01-02") },
+    ]);
+    expect(github).toHaveBeenCalledTimes(3);
+    expect(counts).toEqual({ "JT-2": 300 });
   });
 
   it("accepts a pasted link and rejects other addresses", () => {
