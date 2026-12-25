@@ -6,7 +6,8 @@ import { signIn } from "@/app/login/actions";
 import Home from "@/app/page";
 import ProjectLayout from "@/app/projects/[projectKey]/layout";
 import ProjectPage from "@/app/projects/[projectKey]/page";
-import TicketPage from "@/app/tickets/[ticketKey]/page";
+import TicketPage from "@/app/projects/[projectKey]/tickets/[ticketKey]/page";
+import OldTicketPage from "@/app/tickets/[ticketKey]/page";
 import { Comment, Project, Ticket } from "@/lib/models";
 import { createProject } from "@/lib/projects";
 import { createSession, isSession, SESSION_COOKIE, SESSION_SECONDS } from "@/lib/session";
@@ -78,7 +79,8 @@ describe("a signed-out visitor", () => {
     ["project list", () => Home()],
     ["board", () => ProjectLayout({ params: Promise.resolve({ projectKey: "JT" }), children: null })],
     ["board page", () => ProjectPage()],
-    ["ticket page", () => TicketPage({ params: Promise.resolve({ ticketKey: "JT-1" }) })],
+    ["ticket panel", () => TicketPage({ params: Promise.resolve({ projectKey: "JT", ticketKey: "JT-1" }) })],
+    ["old ticket address", () => OldTicketPage({ params: Promise.resolve({ ticketKey: "JT-1" }) })],
   ])("cannot read the %s", async (_name, open) => {
     await expect(open()).rejects.toThrow("NEXT_REDIRECT");
   });
@@ -88,7 +90,7 @@ describe("a signed-out visitor", () => {
       actions.addProject({}, form({ key: "NEW", name: "x" })),
       actions.addTicket("JT", {}, form({ title: "x", priority: "low" })),
       actions.moveTicket("JT-1", "tree"),
-      actions.saveTicket("JT-1", {}, form({ title: "x", status: "tree", priority: "low" })),
+      actions.changeTicket("JT-1", { title: "x" }),
       actions.removeTicket("JT-1", {}),
       actions.postComment("JT-1", {}, form({ body: "x" })),
       actions.saveRepo("JT", {}, form({ repo: "me/app" })),
