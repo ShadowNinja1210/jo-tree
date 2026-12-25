@@ -60,19 +60,9 @@ export async function addTicket(
   return error ? { error, values } : {};
 }
 
-export async function saveTicket(
-  ticketKey: string,
-  _state: FormState,
-  form: FormData,
-): Promise<FormState> {
-  const values = {
-    title: field(form, "title"),
-    description: field(form, "description"),
-    status: field(form, "status"),
-    priority: field(form, "priority"),
-  };
-  const error = await run(() => updateTicket(ticketKey, ticketChanges.parse(values)));
-  return error ? { error, values } : {};
+/** Saves whichever fields are given. */
+export async function changeTicket(ticketKey: string, changes: Record<string, string>) {
+  return run(() => updateTicket(ticketKey, ticketChanges.parse(changes)));
 }
 
 export async function removeTicket(ticketKey: string, _state: FormState): Promise<FormState> {

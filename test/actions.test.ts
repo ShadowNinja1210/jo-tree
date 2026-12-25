@@ -6,7 +6,7 @@ import {
   moveTicket,
   postComment,
   removeTicket,
-  saveTicket,
+  changeTicket,
 } from "@/app/actions";
 import { listComments } from "@/lib/comments";
 import { createSession } from "@/lib/session";
@@ -55,7 +55,8 @@ describe("ticket page actions", () => {
 
   it("saves edits and comments, then deletes and returns to the board", async () => {
     const edits = { title: "New", description: "More", status: "growing", priority: "urgent" };
-    expect(await saveTicket("JT-1", {}, form(edits))).toEqual({});
+    expect(await changeTicket("JT-1", edits)).toBeUndefined();
+    expect(await changeTicket("JT-1", { title: "  " })).toContain("title");
     expect(await getTicket("JT-1")).toMatchObject(edits);
 
     expect(await postComment("JT-1", {}, form({ body: "Looks good" }))).toEqual({});
