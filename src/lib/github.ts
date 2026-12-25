@@ -6,35 +6,46 @@ import { getTicket } from "@/lib/tickets";
 const PAGES = 3;
 const PER_PAGE = 100;
 
-type GitHubCommit = {
+export type GitHubCommit = {
   sha: string;
   html_url: string;
   commit: { message: string; author: { name: string; date: string } };
 };
 
-async function fetchPage(repo: string, page: number): Promise<GitHubCommit[]> {
-  const token = process.env.GITHUB_TOKEN;
-  const response = await fetch(
-    `https://api.github.com/repos/${repo}/commits?per_page=${PER_PAGE}&page=${page}`,
-    {
-      headers: {
-        accept: "application/vnd.github+json",
-        "user-agent": "jotree",
-        ...(token ? { authorization: `Bearer ${token}` } : {}),
-      },
-      // Reuse answers for a minute. Without a token GitHub allows only 60 requests an hour.
-      next: { revalidate: 60 },
-      signal: AbortSignal.timeout(8000),
+/**
+ * Each account has its own read-only token: GITHUB_TOKEN_<OWNER>, or GITHUB_TOKEN.
+ * The value only ever goes into a request header.
+ */
+function tokenFor(repo: string) {
+  const owner = repo.split("/")[0].toUpperCase().replace(/[^A-Z0-9]/g, "_");
+  const own = `GITHUB_TOKEN_${owner}`;
+  return process.env[own]
+    ? { name: own, value: process.env[own] }
+    : { name: "GITHUB_TOKEN", value: process.env.GITHUB_TOKEN, own };
+}
+
+/** Reads from one repository. Returns undefined for an empty one. */
+export async function github<T>(repo: string, path: string): Promise<T | undefined> {
+  const token = tokenFor(repo);
+  const response = await fetch(`https://api.github.com/repos/${repo}/${path}`, {
+    headers: {
+      accept: "application/vnd.github+json",
+      "user-agent": "jotree",
+      ...(token.value ? { authorization: `Bearer ${token.value}` } : {}),
     },
-  ).catch(() => {
+    // Reuse answers for a minute. Without a token GitHub allows only 60 requests an hour.
+    next: { revalidate: 60 },
+    signal: AbortSignal.timeout(8000),
+  }).catch(() => {
     throw new ApiError(502, "Could not reach GitHub");
   });
 
-  if (response.status === 409) return []; // empty repository
+  if (response.status === 409) return; // empty repository
   if (response.status === 404) {
-    throw new ApiError(502, `GitHub has no ${repo}. If it is private, set GITHUB_TOKEN.`);
+    const set = token.own ? `${token.own} (or GITHUB_TOKEN)` : token.name;
+    throw new ApiError(502, `GitHub has no ${repo}. If it is private, set ${set}.`);
   }
-  if (response.status === 401) throw new ApiError(502, "GitHub rejected GITHUB_TOKEN");
+  if (response.status === 401) throw new ApiError(502, `GitHub rejected ${token.name}`);
   if (response.status === 403 || response.status === 429) {
     throw new ApiError(502, "GitHub refused the request, possibly its rate limit. Try later.");
   }
@@ -43,13 +54,14 @@ async function fetchPage(repo: string, page: number): Promise<GitHubCommit[]> {
 }
 
 // JT-1 must not match JT-10 or AJT-1.
-const mentions = (key: string) => new RegExp(`(?<![A-Za-z0-9])${key}(?![0-9])`, "i");
+export const mentions = (key: string) => new RegExp(`(?<![A-Za-z0-9])${key}(?![0-9])`, "i");
 
 /** The newest commits, and whether older ones were left unscanned. */
-async function scan(repo: string) {
+export async function scan(repo: string) {
   const commits: GitHubCommit[] = [];
   for (let page = 1; page <= PAGES; page++) {
-    const batch = await fetchPage(repo, page);
+    const batch =
+      (await github<GitHubCommit[]>(repo, `commits?per_page=${PER_PAGE}&page=${page}`)) ?? [];
     commits.push(...batch);
     if (batch.length < PER_PAGE) return { commits, truncated: false };
   }
