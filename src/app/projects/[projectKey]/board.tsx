@@ -27,8 +27,10 @@ import {
   useState,
 } from "react";
 import { moveTicket } from "@/app/actions";
+import { BuildBadge } from "@/app/build-badge";
 import { GrowthMark } from "@/app/growth-mark";
 import { Priority } from "@/app/priority";
+import type { Build } from "@/lib/builds";
 import { type Card, filterCards, latestCards, sortCards, TREE_LIMIT } from "@/lib/board";
 import { STATUS_HINTS, TICKET_STATUSES, type TicketStatus } from "@/lib/ticket-fields";
 import { CreateButton } from "./create-button";
@@ -37,6 +39,7 @@ import { type Notice, Toast } from "./toast";
 import { setFilter } from "./toolbar";
 
 type CommitCounts = Promise<Record<string, number>>;
+type Builds = Promise<Record<string, Build>>;
 type Move = (key: string, status: TicketStatus) => void;
 
 // Drop into the column under the pointer. Keyboard dragging has no pointer, so use overlap.
@@ -81,6 +84,7 @@ type BoardProps = {
   projectName: string;
   tickets: Card[];
   commits: CommitCounts;
+  builds: Builds;
 };
 
 export function Board(props: BoardProps) {
@@ -215,6 +219,7 @@ export function Board(props: BoardProps) {
                     href={`/projects/${props.projectKey}/tickets/${card.key}${search}`}
                     move={move}
                     commits={props.commits}
+                    builds={props.builds}
                   />
                 ))}
                 {all.length === 0 && !filtering && (
@@ -271,16 +276,23 @@ function CommitCount({ ticket, commits }: { ticket: string; commits: CommitCount
   );
 }
 
+function CardBuild({ ticket, builds }: { ticket: string; builds: Builds }) {
+  const build = use(builds)[ticket];
+  return build ? <BuildBadge state={build.state} /> : null;
+}
+
 function TicketCard({
   card,
   href,
   move,
   commits,
+  builds,
 }: {
   card: Card;
   href: string;
   move: Move;
   commits: CommitCounts;
+  builds: Builds;
 }) {
   const { setNodeRef, setActivatorNodeRef, attributes, listeners, transform, isDragging } =
     useDraggable({ id: card.key, attributes: { role: "group" } });
@@ -318,6 +330,9 @@ function TicketCard({
         )}
         <Suspense>
           <CommitCount ticket={card.key} commits={commits} />
+        </Suspense>
+        <Suspense>
+          <CardBuild ticket={card.key} builds={builds} />
         </Suspense>
         {/* Keep presses on the menu from starting a drag. */}
         <span className="move-slot" onMouseDown={(event) => event.stopPropagation()}>

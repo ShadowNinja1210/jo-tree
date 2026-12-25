@@ -1176,3 +1176,29 @@ button.primary kbd {
 main.empty {
   margin: 2rem auto;
 }
+
+/* Build badge: icon and word, so colour is not the only signal. */
+.ticket footer {
+  flex-wrap: wrap;
+}
+
+.build {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--muted);
+}
+
+.build.passing {
+  color: var(--accent);
+}
+
+.build.failing {
+  color: var(--error);
+}
+
+a.build-link {
+  display: flex;
+  align-items: center;
+  min-height: var(--control);
+}

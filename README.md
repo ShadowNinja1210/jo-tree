@@ -26,11 +26,19 @@ Press `?` for the keyboard shortcuts.
 
 The design is in `docs/jt-11-wireframes.html`.
 
-## GitHub commits
+## GitHub commits and builds
 
-Set the project's repository (`owner/name`) on its board. A ticket page then lists commits
-whose message contains the ticket key, from the newest 300 on the default branch. A private
-repository needs `GITHUB_TOKEN` in `.env`: a read-only token for that repository's contents.
+Set the project's repository (`owner/name`) on its board. A ticket then lists commits whose
+message contains the ticket key, from the newest 300 on the default branch.
+
+A card and its ticket also show a build badge: Passing, Running or Failing. It combines the
+latest run of each Actions workflow whose branch or commit message has the ticket key with
+the commit status of the ticket's newest commit. It never changes the ticket's status, and
+is hidden when GitHub cannot be read.
+
+A private repository needs a fine-grained, read-only token with access to Contents, Actions
+and Commit statuses. Set `GITHUB_TOKEN_<OWNER>` (for example `GITHUB_TOKEN_REFACTRIX`), or
+`GITHUB_TOKEN` as the fallback, in `.env` and in Vercel.
 
 ## API
 
