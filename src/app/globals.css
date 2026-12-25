@@ -1157,13 +1157,6 @@ button.primary kbd {
     display: none;
   }
 
-  /* The whole card opens the ticket; "Move to" sits above that. */
-  .ticket .title::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-  }
-
   .ticket footer {
     min-height: var(--control);
   }
@@ -1174,7 +1167,6 @@ button.primary kbd {
 
   .move-slot {
     position: relative;
-    z-index: 1;
     margin-left: auto;
   }
 
@@ -1310,4 +1302,26 @@ a.build-link {
 /* 2px less each side, so the footer fits one row in a 1280px window. */
 .card.ticket {
   padding-inline: 0.625rem;
+}
+
+/* The whole card opens the ticket: the title link stretches over it, under the move menu. */
+.card.ticket {
+  position: relative;
+  cursor: pointer;
+}
+
+.ticket .title::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.ticket .move-slot {
+  z-index: 1;
+}
+
+@media (max-width: 47.99rem) {
+  .ticket .move-slot {
+    position: relative;
+  }
 }
