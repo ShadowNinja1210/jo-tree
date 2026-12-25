@@ -69,7 +69,14 @@ function swallowNextClick() {
 
 const title = (status: TicketStatus) => status[0].toUpperCase() + status.slice(1);
 
-export function Board(props: { projectKey: string; tickets: Card[]; commits: CommitCounts }) {
+type BoardProps = {
+  projectKey: string;
+  projectName: string;
+  tickets: Card[];
+  commits: CommitCounts;
+};
+
+export function Board(props: BoardProps) {
   // Show the move at once; React falls back to the saved tickets if saving fails.
   const [cards, showMove] = useOptimistic(
     props.tickets,
@@ -137,7 +144,7 @@ export function Board(props: { projectKey: string; tickets: Card[]; commits: Com
         <GrowthMark status="seed" filled={false} />
         <h2>No tickets yet</h2>
         <p>A title is enough. It starts in Seed.</p>
-        <CreateButton projectKey={props.projectKey} />
+        <CreateButton projectKey={props.projectKey} projectName={props.projectName} />
       </div>
     );
   }
@@ -254,6 +261,7 @@ function TicketCard({
       {...attributes}
       {...listeners}
       aria-label={`${card.key} ${card.title}`}
+      data-card
     >
       <header>
         <GrowthMark status={card.status} filled={card.comments > 0} />

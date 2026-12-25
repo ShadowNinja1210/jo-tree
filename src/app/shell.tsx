@@ -5,8 +5,9 @@ import { Dialog } from "./dialog";
 import { signOut } from "./login/actions";
 
 type Project = { key: string; name: string };
+type NavProps = { projects: Project[]; current: string; extra?: ReactNode };
 
-function ProjectNav({ projects, current }: { projects: Project[]; current: string }) {
+function ProjectNav({ projects, current, extra }: NavProps) {
   return (
     <nav aria-label="Projects">
       <p>Projects</p>
@@ -26,6 +27,7 @@ function ProjectNav({ projects, current }: { projects: Project[]; current: strin
         </span>
         New project
       </Link>
+      {extra}
       <form action={signOut}>
         <button className="ghost quiet">
           <span>
@@ -39,8 +41,8 @@ function ProjectNav({ projects, current }: { projects: Project[]; current: strin
 }
 
 /** Sidebar on a wide screen, a project menu on a phone. */
-export function Shell(props: { projects: Project[]; current: string; children: ReactNode }) {
-  const nav = <ProjectNav projects={props.projects} current={props.current} />;
+export function Shell({ children, ...props }: NavProps & { children: ReactNode }) {
+  const nav = <ProjectNav {...props} />;
 
   return (
     <div className="shell">
@@ -62,7 +64,7 @@ export function Shell(props: { projects: Project[]; current: string; children: R
             {nav}
           </Dialog>
         </div>
-        {props.children}
+        {children}
       </div>
     </div>
   );

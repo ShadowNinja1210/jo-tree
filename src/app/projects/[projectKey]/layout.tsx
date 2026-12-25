@@ -12,6 +12,7 @@ import { getProject, listProjects } from "@/lib/projects";
 import { listTickets } from "@/lib/tickets";
 import { Board } from "./board";
 import { RepoForm } from "./repo-form";
+import { ShortcutKeys, ShortcutsButton } from "./shortcuts";
 import { Toolbar } from "./toolbar";
 
 export const dynamic = "force-dynamic";
@@ -49,7 +50,10 @@ export default async function ProjectLayout({
   }));
 
   return (
-    <Shell projects={projects.map(({ key, name }) => ({ key, name }))} current={project.key}>
+    <Shell projects={projects.map(({ key, name }) => ({ key, name }))} current={project.key}
+      extra={<ShortcutsButton />}
+    >
+      <ShortcutKeys />
       <header className="topbar">
         <h1>{project.name}</h1>
         <Dialog
@@ -66,12 +70,17 @@ export default async function ProjectLayout({
         </Dialog>
         {/* These read the search text from the address, which needs a Suspense boundary. */}
         <Suspense>
-          <Toolbar projectKey={project.key} />
+          <Toolbar projectKey={project.key} projectName={project.name} />
         </Suspense>
       </header>
       <main className="board-area">
         <Suspense>
-          <Board projectKey={project.key} tickets={cards} commits={commits} />
+          <Board
+            projectKey={project.key}
+            projectName={project.name}
+            tickets={cards}
+            commits={commits}
+          />
         </Suspense>
       </main>
       {children}

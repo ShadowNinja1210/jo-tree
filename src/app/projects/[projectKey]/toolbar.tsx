@@ -14,7 +14,7 @@ export function setFilter(name: "q" | "priority", value: string) {
   window.history.replaceState(null, "", url);
 }
 
-export function Toolbar({ projectKey }: { projectKey: string }) {
+export function Toolbar({ projectKey, projectName }: { projectKey: string; projectName: string }) {
   const params = useSearchParams();
 
   return (
@@ -24,10 +24,13 @@ export function Toolbar({ projectKey }: { projectKey: string }) {
         <input
           type="search"
           aria-label="Search tickets"
+          data-shortcut="search"
           placeholder="Search tickets"
           value={params.get("q") ?? ""}
           onChange={(event) => setFilter("q", event.target.value)}
+          onKeyDown={(event) => event.key === "Escape" && event.currentTarget.blur()}
         />
+        <kbd className="on-desktop">/</kbd>
       </label>
       <select
         aria-label="Filter by priority"
@@ -41,7 +44,7 @@ export function Toolbar({ projectKey }: { projectKey: string }) {
           </option>
         ))}
       </select>
-      <CreateButton projectKey={projectKey} />
+      <CreateButton projectKey={projectKey} projectName={projectName} shortcut />
     </div>
   );
 }

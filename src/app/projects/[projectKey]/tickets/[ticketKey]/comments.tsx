@@ -11,6 +11,18 @@ export function Comments({ ticketKey, comments }: Props) {
   const [state, action, pending] = useActionState(postComment.bind(null, ticketKey), {});
   const list = useRef<HTMLUListElement>(null);
   const count = useRef(comments.length);
+  const field = useRef<HTMLTextAreaElement>(null);
+
+  // Set when M was pressed on a card.
+  useEffect(() => {
+    if (!sessionStorage.getItem("jotree-comment")) return;
+    // After the panel has opened and taken the focus.
+    const timer = setTimeout(() => {
+      sessionStorage.removeItem("jotree-comment");
+      field.current?.focus();
+    });
+    return () => clearTimeout(timer);
+  }, []);
 
   // On a phone the keyboard hides the list, so bring the new comment into view.
   useEffect(() => {
@@ -27,6 +39,7 @@ export function Comments({ ticketKey, comments }: Props) {
       </h2>
       <form action={action} className="form">
         <textarea
+          ref={field}
           name="body"
           rows={2}
           required
