@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JoTree board mockup</title>
+<meta name="claude:search" content="A working mockup of JoTree, a Jira-style kanban ticket board with four columns: Seed, Sapling, Growing and Tree. Drag cards or use the keyboard to move them, create tickets, open a ticket to edit it, comment and change its stage, search, filter by priority and undo. Green plant marks on tiles, in light and dark, for desktop and phone. Runs on sample data.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light dark;
+--page:light-dark(#fff,#0e1412);--bar:light-dark(#fff,#161e1a);--col:light-dark(#e8eeeb,#18211d);--card:light-dark(#fff,#26322c);--hover:light-dark(#f1f5f3,#33423a);--dlg:light-dark(#fff,#1c2621);
+--line:light-dark(#dce3df,#2c3832);--inp:light-dark(#7e8c85,#7a8c82);--ink:light-dark(#16211c,#eaf1ed);--mu:light-dark(#52605a,#a7b6ae);--ac:light-dark(#1f7a4d,#5cc98f);--on:light-dark(#fff,#0c1a12);
+--seed:light-dark(#8f5410,#e0a458);--sapling:light-dark(#586b10,#b5cc4f);--growing:light-dark(#15687f,#5bb8d4);--tree:light-dark(#1a6b43,#5cc98f);
+--fseed:light-dark(#fbebd3,#3d2c14);--fsapling:light-dark(#edf3cf,#2f3713);--fgrowing:light-dark(#d8eff6,#14343f);--ftree:light-dark(#d9f0e3,#17382a);
+--urgent:light-dark(#b3261e,#ff8f85);--furgent:light-dark(#fbe4e1,#46201d);--high:light-dark(#a34e00,#f5a55a);--low:light-dark(#2f62a8,#8fb4e8);
+--edge:light-dark(#16211c0f,#ffffff0d);--shade:light-dark(#16211c29,#00000080);--lift:light-dark(#16211c33,#0000008c);--scrim:light-dark(#10151380,#050807b8);--h:36px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}:root[data-look=light]{color-scheme:light}:root[data-look=dark]{color-scheme:dark}
+@media(pointer:coarse),(max-width:639px){:root{--h:44px}}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/20px Geist,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}a{color:inherit;text-decoration:none}svg{flex:none;display:block}[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit;border-radius:6px}button,select{cursor:pointer}
+button{display:flex;align-items:center;gap:8px;min-height:var(--h);padding:0 12px;border:0;background:none;font-weight:500}button:hover{background:var(--hover)}
+input,select,textarea{border:1px solid var(--inp);background:var(--page);min-height:var(--h);padding:0 12px}textarea{padding:10px 12px;resize:vertical}::placeholder{color:var(--mu);opacity:1}
+.pri{background:var(--ac);color:var(--on);font-weight:600;justify-content:center}.pri:hover{background:var(--ac);filter:brightness(1.08)}.box{border:1px solid var(--inp)}.ico{width:var(--h);padding:0;justify-content:center;color:var(--mu)}
+.mu{color:var(--mu)}.mono,kbd{font:13px/20px "Geist Mono",ui-monospace,monospace}:focus-visible{outline:2px solid var(--ac);outline-offset:2px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[data-s=seed]{--st:var(--seed);--sf:var(--fseed)}[data-s=sapling]{--st:var(--sapling);--sf:var(--fsapling)}[data-s=growing]{--st:var(--growing);--sf:var(--fgrowing)}[data-s=tree]{--st:var(--tree);--sf:var(--ftree)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<!-- Phosphor Icons, MIT licence -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="list" viewBox="0 0 256 256"><path fill="currentColor" d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></symbol>
+<symbol id="magnifying-glass" viewBox="0 0 256 256"><path fill="currentColor" d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></symbol>
+<symbol id="plus" viewBox="0 0 256 256"><path fill="currentColor" d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></symbol>
+<symbol id="plus-bold" viewBox="0 0 256 256"><path fill="currentColor" d="M228,128a12,12,0,0,1-12,12H140v76a12,12,0,0,1-24,0V140H40a12,12,0,0,1,0-24h76V40a12,12,0,0,1,24,0v76h76A12,12,0,0,1,228,128Z"/></symbol>
+<symbol id="keyboard" viewBox="0 0 256 256"><path fill="currentColor" d="M224,48H32A16,16,0,0,0,16,64V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48Zm0,144H32V64H224V192Zm-16-64a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16H200A8,8,0,0,1,208,128Zm0-32a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16H200A8,8,0,0,1,208,96ZM72,160a8,8,0,0,1-8,8H56a8,8,0,0,1,0-16h8A8,8,0,0,1,72,160Zm96,0a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,160Zm40,0a8,8,0,0,1-8,8h-8a8,8,0,0,1,0-16h8A8,8,0,0,1,208,160Z"/></symbol>
+<symbol id="sign-out" viewBox="0 0 256 256"><path fill="currentColor" d="M120,216a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V40a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H56V208h56A8,8,0,0,1,120,216Zm109.66-93.66-40-40a8,8,0,0,0-11.32,11.32L204.69,120H112a8,8,0,0,0,0,16h92.69l-26.35,26.34a8,8,0,0,0,11.32,11.32l40-40A8,8,0,0,0,229.66,122.34Z"/></symbol>
+<symbol id="github-logo" viewBox="0 0 256 256"><path fill="currentColor" d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/></symbol>
+<symbol id="kanban" viewBox="0 0 256 256"><path fill="currentColor" d="M216,48H40a8,8,0,0,0-8,8V208a16,16,0,0,0,16,16H88a16,16,0,0,0,16-16V160h48v16a16,16,0,0,0,16,16h40a16,16,0,0,0,16-16V56A8,8,0,0,0,216,48ZM88,208H48V128H88Zm0-96H48V64H88Zm64,32H104V64h48Zm56,32H168V128h40Zm0-64H168V64h40Z"/></symbol>
+<symbol id="gear-six" viewBox="0 0 256 256"><path fill="currentColor" d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm109.94-52.79a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A112.1,112.1,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.62a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21Zm-15,34.91-28.57,16.25a8,8,0,0,0-3,3c-.58,1-1.19,2.06-1.81,3.06a7.94,7.94,0,0,0-1.22,4.21l-.15,32.25a95.89,95.89,0,0,1-25.37,14.3L134,199.13a8,8,0,0,0-3.91-1h-.19c-1.21,0-2.43,0-3.64,0a8.08,8.08,0,0,0-4.1,1l-28.84,16.1A96,96,0,0,1,67.88,201l-.11-32.2a8,8,0,0,0-1.22-4.22c-.62-1-1.23-2-1.8-3.06a8.09,8.09,0,0,0-3-3.06l-28.6-16.29a90.49,90.49,0,0,1,0-28.26L61.67,97.63a8,8,0,0,0,3-3c.58-1,1.19-2.06,1.81-3.06a7.94,7.94,0,0,0,1.22-4.21l.15-32.25a95.89,95.89,0,0,1,25.37-14.3L122,56.87a8,8,0,0,0,4.1,1c1.21,0,2.43,0,3.64,0a8.08,8.08,0,0,0,4.1-1l28.84-16.1A96,96,0,0,1,188.12,55l.11,32.2a8,8,0,0,0,1.22,4.22c.62,1,1.23,2,1.8,3.06a8.09,8.09,0,0,0,3,3.06l28.6,16.29A90.49,90.49,0,0,1,222.9,142.12Z"/></symbol>
+<symbol id="caret-down-bold" viewBox="0 0 256 256"><path fill="currentColor" d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"/></symbol>
+<symbol id="caret-left" viewBox="0 0 256 256"><path fill="currentColor" d="M165.66,202.34a8,8,0,0,1-11.32,11.32l-80-80a8,8,0,0,1,0-11.32l80-80a8,8,0,0,1,11.32,11.32L91.31,128Z"/></symbol>
+<symbol id="x" viewBox="0 0 256 256"><path fill="currentColor" d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></symbol>
+<symbol id="check-bold" viewBox="0 0 256 256"><path fill="currentColor" d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></symbol>
+<symbol id="dots-three-bold" viewBox="0 0 256 256"><path fill="currentColor" d="M144,128a16,16,0,1,1-16-16A16,16,0,0,1,144,128ZM60,112a16,16,0,1,0,16,16A16,16,0,0,0,60,112Zm136,0a16,16,0,1,0,16,16A16,16,0,0,0,196,112Z"/></symbol>
+<symbol id="chat-circle" viewBox="0 0 256 256"><path fill="currentColor" d="M128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-6.54-.67L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Z"/></symbol>
+<symbol id="git-commit" viewBox="0 0 256 256"><path fill="currentColor" d="M248,120H183.42a56,56,0,0,0-110.84,0H8a8,8,0,0,0,0,16H72.58a56,56,0,0,0,110.84,0H248a8,8,0,0,0,0-16ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z"/></symbol>
+<symbol id="warning-circle-bold" viewBox="0 0 256 256"><path fill="currentColor" d="M128,20A108,108,0,1,0,236,128,108.12,108.12,0,0,0,128,20Zm0,192a84,84,0,1,1,84-84A84.09,84.09,0,0,1,128,212Zm-12-80V80a12,12,0,0,1,24,0v52a12,12,0,0,1-24,0Zm28,40a16,16,0,1,1-16-16A16,16,0,0,1,144,172Z"/></symbol>
+<symbol id="arrow-up-bold" viewBox="0 0 256 256"><path fill="currentColor" d="M208.49,120.49a12,12,0,0,1-17,0L140,69V216a12,12,0,0,1-24,0V69L64.49,120.49a12,12,0,0,1-17-17l72-72a12,12,0,0,1,17,0l72,72A12,12,0,0,1,208.49,120.49Z"/></symbol>
+<symbol id="minus-bold" viewBox="0 0 256 256"><path fill="currentColor" d="M228,128a12,12,0,0,1-12,12H40a12,12,0,0,1,0-24H216A12,12,0,0,1,228,128Z"/></symbol>
+<symbol id="arrow-down-bold" viewBox="0 0 256 256"><path fill="currentColor" d="M208.49,152.49l-72,72a12,12,0,0,1-17,0l-72-72a12,12,0,0,1,17-17L116,187V40a12,12,0,0,1,24,0V187l51.51-51.52a12,12,0,0,1,17,17Z"/></symbol>
+<symbol id="check-circle" viewBox="0 0 256 256"><path fill="currentColor" d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></symbol>
+<symbol id="circle-notch" viewBox="0 0 256 256"><path fill="currentColor" d="M232,128a104,104,0,0,1-208,0c0-41,23.81-78.36,60.66-95.27a8,8,0,0,1,6.68,14.54C60.15,61.59,40,93.27,40,128a88,88,0,0,0,176,0c0-34.73-20.15-66.41-51.34-80.73a8,8,0,0,1,6.68-14.54C208.19,49.64,232,87,232,128Z"/></symbol>
+<symbol id="x-circle" viewBox="0 0 256 256"><path fill="currentColor" d="M165.66,101.66,139.31,128l26.35,26.34a8,8,0,0,1-11.32,11.32L128,139.31l-26.34,26.35a8,8,0,0,1-11.32-11.32L116.69,128,90.34,101.66a8,8,0,0,1,11.32-11.32L128,116.69l26.34-26.35a8,8,0,0,1,11.32,11.32ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></symbol>
+<symbol id="link-simple" viewBox="0 0 256 256"><path fill="currentColor" d="M165.66,90.34a8,8,0,0,1,0,11.32l-64,64a8,8,0,0,1-11.32-11.32l64-64A8,8,0,0,1,165.66,90.34ZM215.6,40.4a56,56,0,0,0-79.2,0L106.34,70.45a8,8,0,0,0,11.32,11.32l30.06-30a40,40,0,0,1,56.57,56.56l-30.07,30.06a8,8,0,0,0,11.31,11.32L215.6,119.6a56,56,0,0,0,0-79.2ZM138.34,174.22l-30.06,30.06a40,40,0,1,1-56.56-56.57l30.05-30.05a8,8,0,0,0-11.32-11.32L40.4,136.4a56,56,0,0,0,79.2,79.2l30.06-30.07a8,8,0,0,0-11.32-11.31Z"/></symbol>
+<symbol id="trash" viewBox="0 0 256 256"><path fill="currentColor" d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"/></symbol>
+</svg>
+<style>
+#app{height:100%;display:grid;grid-template:auto minmax(0,1fr)/216px minmax(0,1fr)}
+.bar{grid-column:1/-1;display:grid;grid-template-columns:1fr minmax(0,620px) 1fr;align-items:center;gap:16px;padding:10px 16px;background:var(--bar);border-bottom:1px solid var(--line)}
+.bar>div{display:flex;align-items:center;gap:8px}.bar>div:last-child{justify-content:flex-end;gap:4px}
+.brand{font-size:17px;font-weight:600;letter-spacing:-.3px;margin-left:2px}.logo,.av{display:grid;place-items:center;flex:none;border-radius:6px;background:var(--ac);color:var(--on)}.logo{width:28px;height:28px}
+.av{width:24px;height:24px;font-size:11px;font-weight:600;letter-spacing:0;background:var(--tree)}.av.big{width:32px;height:32px;font-size:13px}
+.search{flex:1;display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid var(--inp);border-radius:6px;background:var(--page);color:var(--mu)}.search:focus-within{outline:2px solid var(--ac);outline-offset:1px}
+.search input{flex:1;border:0;background:none;padding:0;outline:0;color:var(--ink);min-height:calc(var(--h) - 2px)}.search input::-webkit-search-cancel-button{display:none}
+nav{display:flex;flex-direction:column;gap:4px;padding:16px 12px;background:var(--bar);border-right:1px solid var(--line)}
+nav .t{display:flex;align-items:center;justify-content:space-between;padding-left:8px;color:var(--mu);font-weight:500}nav .on{background:var(--ftree);color:var(--tree);font-weight:600}nav button{padding:0 8px;width:100%}nav .t button{width:var(--h)}
+.note{margin-top:auto;padding:8px;color:var(--mu);font-size:13px;line-height:18px}.note button{min-height:32px;width:auto;padding:0;color:var(--ac)}.note button:hover{background:none;text-decoration:underline}
+.pbar,.find,.stages,.foot,.pnote{display:none}
+</style>
+<div id="app">
+<header class="bar">
+<div><button class="ico" id="menuBtn" aria-label="Projects"><svg width="20" height="20"><use href="#list"/></svg></button><span class="logo"><svg width="22" height="22" viewBox="0 0 24 24" id="logo" aria-hidden="true"></svg></span><span class="brand">JoTree</span></div>
+<div><label class="search"><svg width="16" height="16"><use href="#magnifying-glass"/></svg><input type="search" id="q" aria-label="Search tickets" placeholder="Search tickets" autocomplete="off"><kbd>/</kbd></label><button class="pri" data-do="create"><svg width="16" height="16"><use href="#plus-bold"/></svg>Create</button></div>
+<div><button class="ico" data-do="help" aria-label="Keyboard shortcuts"><svg width="20" height="20"><use href="#keyboard"/></svg></button><button class="ico" data-do="out" aria-label="Sign out"><svg width="20" height="20"><use href="#sign-out"/></svg></button></div>
+</header>
+<nav aria-label="Projects" id="side">
+<div class="t">Projects<button class="ico" data-do="newproject" aria-label="New project"><svg width="16" height="16"><use href="#plus"/></svg></button></div>
+<button class="on" data-view="board"><span class="av">JT</span>Jo Tree</button>
+<div class="note">Mockup with sample data. Your real board is not connected, and changes stay in this browser.<button data-do="reset">Start again</button></div>
+</nav>
+
+<style>
+#work{display:flex;flex-direction:column;padding:0 24px 16px}
+.head{display:flex;align-items:center;gap:12px;height:64px;flex:none}.head h1{font-size:22px;line-height:28px;font-weight:600;letter-spacing:-.4px;white-space:nowrap}.head .repo{display:flex;align-items:center;gap:6px;color:var(--mu);white-space:nowrap}.head .repo:hover{color:var(--ac)}
+.head .sum{margin-left:auto;display:flex;align-items:center;gap:10px;color:var(--mu);white-space:nowrap}.strip{width:180px;height:8px;display:flex;gap:2px}.strip i{border-radius:2px;background:var(--st);transition:flex-grow .18s}
+.tabs{display:flex;align-items:center;gap:24px;flex:none;border-bottom:1px solid var(--line);margin-bottom:16px}.tabs>button{height:44px;padding:0 2px;border-radius:0;border-bottom:3px solid transparent;color:var(--mu)}.tabs>button:hover{background:none;color:var(--ink)}.tabs>button[aria-pressed=true]{color:var(--ac);border-color:var(--ac)}
+.tabs select{margin-left:auto;min-height:32px;background:none;font-weight:500}.tabs select option{background:var(--dlg)}
+#board{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(236px,1fr));gap:12px;overflow-x:auto}
+.col{display:flex;flex-direction:column;border-radius:10px;background:var(--col);overflow:hidden}.col.over{box-shadow:inset 0 0 0 2px var(--st)}
+.col>header{display:flex;align-items:center;gap:8px;height:44px;flex:none;padding:0 12px}.loz{padding:0 8px;border-radius:4px;background:var(--sf);color:var(--st);font-size:13px;line-height:22px;font-weight:600;letter-spacing:.2px;text-transform:uppercase}
+.num{margin-left:auto;min-width:26px;padding:0 7px;border-radius:99px;background:var(--card);color:var(--mu);font-size:13px;line-height:22px;font-weight:500;text-align:center}
+.list{flex:1;min-height:0;overflow-y:auto;padding:2px 8px 8px;display:flex;flex-direction:column;gap:8px}.list>*{flex:none}
+.card{position:relative;display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:6px;background:var(--card);box-shadow:0 0 0 1px var(--edge),0 1px 3px var(--shade);user-select:none;-webkit-user-select:none;transition:box-shadow .15s,background .15s;overflow-wrap:anywhere}
+.card>a{font-weight:500;padding-right:22px;outline:0}.card>a::after{content:"";position:absolute;inset:0;border-radius:6px}.card>a:focus-visible::after{outline:2px solid var(--ac);outline-offset:1px}
+.card .dots{position:absolute;top:6px;right:6px;width:30px;min-height:30px;padding:0;justify-content:center;opacity:0}.card:hover .dots,.card:focus-within .dots{opacity:1}.card .dots:hover{background:var(--col)}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.low1{display:flex;align-items:center;gap:10px;color:var(--mu);font-size:13px;font-variant-numeric:tabular-nums}.low1 .mono{flex:1}.low1>span{display:flex;align-items:center;gap:4px}
+.card[data-s=tree] .mono{text-decoration:line-through}.tile{display:grid!important;place-items:center;flex:none;width:22px;height:22px;border-radius:5px;background:var(--st);color:var(--on)}
+.pr{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:500;color:var(--mu)}.pr.urgent{color:var(--urgent)}.pr.high{color:var(--high)}.pr.low{color:var(--low)}
+.bd{display:flex;align-items:center;gap:4px;padding:0 8px 0 6px;border-radius:4px;font-size:13px;line-height:22px;font-weight:500;color:var(--tree);background:var(--ftree)}.bd.running{color:var(--growing);background:var(--fgrowing)}.bd.failing{color:var(--urgent);background:var(--furgent)}
+.move{display:none}.add{color:var(--mu);width:100%}.add:hover{color:var(--ink)}.hint{padding:4px;color:var(--mu)}.from{opacity:.35}.lifted{box-shadow:0 0 0 2px var(--st),0 8px 20px var(--lift)}
+.ghost{position:fixed;left:0;top:0;z-index:9;pointer-events:none;box-shadow:0 0 0 1px var(--edge),0 12px 28px var(--lift);cursor:grabbing}
+.compose{display:grid;gap:8px;padding:8px;border-radius:6px;background:var(--card);box-shadow:0 0 0 2px var(--ac)}.compose textarea{border:0;background:none;padding:4px;outline:0;resize:none;min-height:44px}.compose div{display:flex;justify-content:flex-end;gap:4px}.compose button{min-height:32px}
+@media(hover:hover){.card{cursor:pointer}.card:hover{background:var(--hover);box-shadow:0 0 0 1px var(--edge),0 8px 20px var(--lift)}}@media(hover:none){.card .dots{opacity:1}}
+.none{display:grid;gap:12px;justify-items:start;padding:24px 4px}
+#settings{max-width:640px;display:grid;gap:28px;overflow-y:auto;padding:8px 2px 24px}#settings section{display:grid;gap:12px}#settings h2{font-size:16px;font-weight:600}#settings label{display:grid;gap:4px}#settings form{display:flex;gap:8px;align-items:end;flex-wrap:wrap}#settings form label{flex:1 1 220px}
+.sw{display:flex!important;align-items:center;justify-content:space-between;gap:16px!important;min-height:var(--h)}.sw input{width:22px;min-height:22px;accent-color:var(--ac);flex:none}.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button[aria-pressed=true]{background:var(--ftree);color:var(--tree);font-weight:600}
+</style>
+<div class="pbar"><button id="menuBtn2"><span class="av">JT</span>Jo Tree<svg width="14" height="14"><use href="#caret-down-bold"/></svg></button><button class="ico" id="findBtn" aria-label="Search and filter" aria-expanded="false"><svg width="22" height="22"><use href="#magnifying-glass"/></svg></button></div>
+<div class="find" id="find"><label class="search"><svg width="16" height="16"><use href="#magnifying-glass"/></svg><input type="search" id="q2" aria-label="Search tickets" placeholder="Search tickets" autocomplete="off"></label><select id="prio2" aria-label="Filter by priority"></select></div>
+<div class="stages" id="stages" role="group" aria-label="Stage"></div>
+<main id="work">
+<div class="head"><span class="av big">JT</span><h1>Jo Tree</h1><a class="repo mono" id="repoLink" target="_blank" rel="noreferrer"><svg width="16" height="16"><use href="#github-logo"/></svg><span></span></a><div class="sum"><span id="sum"></span><span class="strip" id="strip" aria-hidden="true"></span></div></div>
+<div class="tabs"><button data-view="board"><svg width="16" height="16"><use href="#kanban"/></svg>Board</button><button data-view="settings"><svg width="16" height="16"><use href="#gear-six"/></svg>Settings</button><select id="prio" aria-label="Filter by priority"></select></div>
+<div id="board"></div>
+<p class="pnote note">Mockup with sample data. Changes stay in this browser.</p>
+<div id="settings" hidden>
+<section><h2>GitHub repository</h2><form id="repoForm"><label><span class="mu">Owner and name</span><input id="repo" autocomplete="off" placeholder="me/app"></label><button class="box">Save</button></form></section>
+<section><h2>Keyboard</h2><label class="sw">Use single-key shortcuts<input type="checkbox" id="keys"></label></section>
+<section><h2>Only in this mockup</h2><div><p class="mu">Appearance. The real app follows your system.</p><div class="seg" id="look"><button data-look="">System</button><button data-look="light">Light</button><button data-look="dark">Dark</button></div></div><label class="sw">Make moves fail, to see the error message<input type="checkbox" id="fail"></label><button class="box" data-do="reset" style="justify-self:start">Put the sample tickets back</button></section>
+</div>
+</main>
+<div class="foot"><button class="pri" data-do="create"><svg width="18" height="18"><use href="#plus-bold"/></svg>Create</button></div>
+</div>
+
+<style>
+dialog{padding:0;border:0;color:var(--ink);background:var(--dlg);border-radius:10px;box-shadow:0 24px 64px #00000080;max-width:calc(100% - 32px);max-height:calc(100% - 32px)}dialog::backdrop{background:var(--scrim)}
+.dh{display:flex;align-items:center;gap:8px;padding:12px 12px 0 20px}.dh h2{flex:1;font-size:16px;font-weight:600}.db{display:grid;gap:14px;padding:12px 20px 20px}.db label{display:grid;gap:4px}.end{display:flex;justify-content:flex-end;gap:8px}
+#create,#move,#help,#del,#menu{width:440px}#move ul{padding:4px 8px 12px}#move li button{width:100%;min-height:52px;gap:12px}#move li button[aria-current]{background:var(--hover)}#move li button>svg{margin-left:auto;color:var(--ac)}
+summary{cursor:pointer;color:var(--ac);font-weight:500;min-height:32px;align-content:center}details .db{padding:8px 0 0}.bad{background:light-dark(#b3261e,#ff8f85);color:var(--on)}.bad:hover{background:light-dark(#b3261e,#ff8f85);filter:brightness(1.08)}
+#help li{display:flex;align-items:center;gap:16px;min-height:36px}#help li>span:first-child{width:84px;flex:none;display:flex;gap:4px}#help kbd{min-width:26px;padding:1px 6px;border:1px solid var(--inp);border-radius:6px;text-align:center}
+#menu nav{border:0;background:none;padding:4px 8px 12px}
+#ticket{width:1080px;height:min(720px,calc(100% - 32px));overflow:hidden}#ticket[open]{display:flex;flex-direction:column}
+.th{display:flex;align-items:center;gap:8px;flex:none;padding:10px 16px 6px 28px;color:var(--mu)}.th .sp{flex:1}.back{display:none}
+.tb{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:start;align-content:start;padding:4px 28px 28px}.tm{display:grid;gap:22px}
+.tb .in{width:calc(100% + 20px);margin:0 -10px;border-color:transparent;background:none;padding:6px 10px;resize:none;overflow:hidden;display:block}.tb .in:hover,.tb .in:focus{border-color:var(--inp)}#tt{font-size:24px;line-height:32px;font-weight:600;letter-spacing:-.5px}#td{line-height:22px}
+.tb h3{font-size:15px;font-weight:600}.path{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.path li{position:relative}
+.path button{width:100%;flex-direction:column;gap:4px;padding:8px 0;color:var(--mu);line-height:18px}.path .tile{width:36px;height:36px;border-radius:6px;background:none;color:var(--mu);box-shadow:inset 0 0 0 1.5px var(--inp);margin-bottom:2px;transition:background .18s}
+.path .past .tile,.path .now .tile{background:var(--st);color:var(--on);box-shadow:none}.path .past button{color:var(--ink)}.path .now button{background:var(--sf);color:var(--st);font-weight:600}.path small{font-size:13px;line-height:16px;font-weight:400;color:var(--mu)}
+.path li:not(:last-child)::after{content:"";position:absolute;top:25px;left:calc(50% + 24px);right:calc(-50% + 24px);height:2px;border-radius:1px;background:var(--line);pointer-events:none}.path li.past::after{background:var(--st)!important}
+.act{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.cf{display:grid;gap:8px;margin-bottom:16px}.cf button{justify-self:end}.cl{display:grid;gap:14px}.cl p{white-space:pre-wrap;overflow-wrap:anywhere}.cl a{display:flex;gap:12px;align-items:baseline;min-height:28px}.cl a:hover{color:var(--ac)}.cl a span:nth-child(2){flex:1}
+aside{border:1px solid var(--line);border-radius:10px;overflow:hidden}aside h3{padding:12px 16px;border-bottom:1px solid var(--line)}aside dl{padding:8px 16px 12px}aside dl div{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;min-height:36px}aside dd{display:flex}aside select{margin-left:-9px;padding:0 8px;min-height:32px;background:none;border-color:transparent;font-weight:500}aside select:hover{border-color:var(--inp)}aside option{background:var(--dlg);color:var(--ink)}
+#toast{position:fixed;right:20px;bottom:20px;z-index:20;display:flex;align-items:center;gap:8px;max-width:min(420px,calc(100% - 32px));padding:6px 6px 6px 16px;border-radius:10px;background:var(--ink);color:var(--page);box-shadow:0 8px 24px var(--lift);animation:up .18s}#toast button{color:light-dark(#8fe0b4,#14532d);font-weight:600;min-height:36px;white-space:nowrap}#toast button:hover{background:none;text-decoration:underline}@keyframes up{from{transform:translateY(8px);opacity:0}}
+#menuBtn{display:none}
+@media(max-width:1099px){#app{grid-template-columns:minmax(0,1fr)}#side{display:none}#menuBtn{display:flex}.bar{grid-template-columns:auto minmax(0,1fr) auto}.strip{width:110px}#work{padding:0 16px 12px}}
+@media(max-width:860px){.head .repo{display:none}.tb{grid-template-columns:minmax(0,1fr) 250px;gap:20px}}
+@media(max-width:639px){
+input,select,textarea{font-size:16px}#app{grid-template:auto auto auto minmax(0,1fr) auto/minmax(0,1fr)}.bar,.head,.tabs{display:none}
+.pbar{grid-row:1;display:flex;justify-content:space-between;padding:6px 6px 6px 8px;background:var(--bar)}.pbar button:first-child{font-size:18px;font-weight:600;letter-spacing:-.3px;padding:0 8px}.pbar .av{width:28px;height:28px;font-size:12px}
+.find.show{grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:2px 12px 10px;background:var(--bar)}
+.stages{grid-row:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--bar);border-bottom:1px solid var(--line)}.stages button{flex-direction:column;justify-content:center;gap:0;min-height:56px;padding:0;border-radius:0;border-bottom:3px solid transparent}.stages small{font-size:13px;font-weight:400;color:var(--mu);line-height:17px}.stages [aria-pressed=true]{color:var(--st);border-color:var(--st);font-weight:600}
+#work{grid-row:4;padding:12px 12px 0;overflow-y:auto}#board{display:block;flex:none;overflow:visible}.col{overflow:visible}.col:not(.show){display:none}.col>header,.add{display:none}.list{overflow:visible;padding:8px}
+.card{padding:14px}.card>a{font-size:16px;line-height:22px;padding-right:0}.card .dots{display:none}.move{display:flex;position:relative;z-index:1;margin:-8px -10px -8px 0;padding:0 10px;font-size:14px;color:var(--ink);gap:4px}
+.pnote{display:block;margin:0;padding:12px 4px}.foot{display:block;grid-row:5;padding:12px 16px max(16px,env(safe-area-inset-bottom));background:var(--bar);border-top:1px solid var(--line)}.foot button{width:100%;min-height:52px;font-size:16px}
+#create,#move,#help,#del,#menu{width:100%;max-width:100%;margin:auto 0 0;border-radius:10px 10px 0 0;padding-bottom:12px}#create{margin:0;border-radius:0 0 10px 10px}#create .end .pri{flex:1;min-height:52px;font-size:16px}
+#ticket{width:100%;height:100%;max-width:100%;max-height:100%;margin:0;border-radius:0;font-size:16px;line-height:24px}.back{display:flex}.th{padding:6px;border-bottom:1px solid var(--line)}.th .bc,.th .x{display:none}.tb{grid-template-columns:minmax(0,1fr);padding:14px 16px 32px;gap:22px}#tt{font-size:22px;line-height:28px}#td{line-height:24px}.path .tile{width:44px;height:44px}.path li:not(:last-child)::after{top:29px;left:calc(50% + 28px);right:calc(-50% + 28px)}.path button{font-size:14px}.cl a{min-height:44px;font-size:14px;align-items:center}.cl a .mu:last-child{display:none}aside select{min-height:44px}
+#toast{left:16px;right:16px;max-width:none;bottom:96px}dialog #toast{bottom:20px}}
+</style>
+<dialog id="ticket" aria-label="Ticket"></dialog>
+<dialog id="create" aria-labelledby="ch"><div class="dh"><h2 id="ch">New ticket in Jo Tree</h2><button class="ico" data-close aria-label="Close"><svg width="18" height="18"><use href="#x"/></svg></button></div>
+<form class="db" id="cform"><label><span class="mu">Title</span><input id="ct" required maxlength="200" enterkeyhint="go" autocomplete="off"></label><p class="mu row"><span class="tile" data-s="seed" id="ctile"></span>Goes to Seed</p>
+<details id="cd"><summary>Description and priority</summary><div class="db"><label><span class="mu">Description</span><textarea id="cdesc" rows="3"></textarea></label><label><span class="mu">Priority</span><select id="cp"></select></label></div></details>
+<div class="end"><button type="button" data-close>Cancel</button><button class="pri">Create</button></div></form></dialog>
+<dialog id="move" aria-labelledby="mh"></dialog>
+<dialog id="del" aria-labelledby="delh"></dialog>
+<dialog id="help" aria-labelledby="hh"><div class="dh"><h2 id="hh">Keyboard shortcuts</h2><button class="ico" data-close aria-label="Close"><svg width="18" height="18"><use href="#x"/></svg></button></div><div class="db"><ul id="hl"></ul></div></dialog>
+<dialog id="menu" aria-label="Projects"><div class="dh"><h2>Projects</h2><button class="ico" data-close aria-label="Close"><svg width="18" height="18"><use href="#x"/></svg></button></div><nav><button class="on" data-view="board"><span class="av">JT</span>Jo Tree</button><button data-do="newproject"><svg width="20" height="20"><use href="#plus"/></svg>New project</button><button data-view="settings"><svg width="20" height="20"><use href="#gear-six"/></svg>Settings</button><button data-do="out"><svg width="20" height="20"><use href="#sign-out"/></svg>Sign out</button></nav></dialog>
+<div class="sr" id="live" aria-live="assertive"></div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+// Sample data. Titles, commits and most builds are from the project; JT-18 and all comments are examples.
+const LOG = [
+  ["88ac2cc", "2026-12-26T01:00+05:30", "JT-17 Merge centred ticket dialog"],
+  ["c65dfe4", "2026-12-26T01:00+05:30", "JT-17 List the ticket in CLAUDE.md"],
+  ["f3ccc41", "2026-12-26T01:00+05:30", "JT-17 Open the ticket as a centred dialog on wide screens"],
+  ["08983e3", "2026-12-26T00:57+05:30", "JT-16 Merge whole-card ticket link"],
+  ["6996a5d", "2026-12-26T00:57+05:30", "JT-16 List the ticket in CLAUDE.md"],
+  ["e1fd1ff", "2026-12-26T00:57+05:30", "JT-16 Make the whole ticket card open the ticket"],
+  ["310b2ae", "2026-12-26T00:53+05:30", "JT-15 Merge board depth and colour"],
+  ["7b26287", "2026-12-26T00:53+05:30", "JT-15 List the ticket in CLAUDE.md"],
+  ["023dafa", "2026-12-26T00:53+05:30", "JT-15 Add depth and stage colours to the board"],
+  ["32628e1", "2026-12-26T00:21+05:30", "JT-14 Merge build status"],
+  ["efe7458", "2026-12-26T00:21+05:30", "JT-14 Show build badges on cards and the ticket panel"],
+  ["39c5fb9", "2026-12-26T00:21+05:30", "JT-14 Read a token per repo owner and work out build status"],
+  ["2ea9786", "2026-12-26T00:16+05:30", "JT-11 Merge the phone layout"],
+  ["d722184", "2026-12-26T00:16+05:30", "JT-11 Lay out the board for phones, one column at a time"],
+  ["17af1e5", "2026-12-26T00:12+05:30", "JT-11 Merge quick create and shortcuts"],
+  ["454b8c9", "2026-12-26T00:12+05:30", "JT-11 Add quick create and keyboard shortcuts"],
+  ["7408941", "2026-12-26T00:12+05:30", "JT-11 Add keyboard shortcut rules"],
+  ["3f7fd28", "2026-12-26T00:09+05:30", "JT-11 Merge the ticket panel"],
+  ["1473c72", "2026-12-26T00:09+05:30", "JT-11 Open tickets in a side panel at their own address"],
+  ["17b9a87", "2026-12-26T00:09+05:30", "JT-11 Save ticket fields one at a time"],
+  ["45275be", "2026-12-26T00:04+05:30", "JT-11 Merge the board redesign"],
+  ["5dc7eb8", "2026-12-26T00:04+05:30", "JT-11 Redesign the board with a sidebar, search, filters, Move menu and Undo"],
+  ["40667c7", "2026-12-26T00:04+05:30", "JT-11 Add board ordering, search and filter rules"],
+  ["640caa4", "2026-12-25T23:56+05:30", "JT-11 Merge the ticket card"],
+  ["25bb15b", "2026-12-25T23:56+05:30", "JT-11 Redesign the ticket card with growth mark and priority icon"],
+  ["3eedcdc", "2026-12-25T23:56+05:30", "JT-11 Count comments and commits per ticket"],
+  ["d86ff9e", "2026-12-25T23:49+05:30", "JT-11 Merge tokens and fonts"],
+  ["f4b7baf", "2026-12-25T23:49+05:30", "JT-11 Add colour tokens and Geist fonts from the wireframes"],
+  ["d835b6c", "2026-12-25T23:49+05:30", "JT-11 Add the approved wireframes"],
+  ["dc908d4", "2026-12-25T23:48+05:30", "JT-8 Merge MCP ticket tools"],
+  ["061c382", "2026-12-25T23:48+05:30", "JT-8 List JT-6, JT-7, JT-9 and JT-11 in the ticket list"],
+  ["e023c30", "2026-12-25T23:48+05:30", "JT-8 Add project, ticket and comment tools over the JoTree API"],
+  ["48946da", "2026-12-25T01:26+05:30", "JT-8 Merge MCP token check"],
+  ["df48483", "2026-12-25T01:26+05:30", "JT-8 Document the MCP token"],
+  ["c2795e9", "2026-12-25T01:26+05:30", "JT-8 Require a bearer token on the MCP server"],
+  ["54c5ef5", "2026-12-25T01:15+05:30", "JT-8 Merge Vercel build fix"],
+  ["f32fd6f", "2026-12-25T01:15+05:30", "JT-8 Build the MCP server as a Vercel Function"],
+  ["29b8100", "2026-12-25T01:12+05:30", "JT-8 Merge MCP server skeleton"],
+  ["c5df780", "2026-12-25T01:11+05:30", "JT-8 Document the MCP server"],
+  ["904ea92", "2026-12-25T01:11+05:30", "JT-8 Add Vercel function entry point"],
+  ["4760053", "2026-12-25T01:11+05:30", "JT-8 Add MCP server with a ping tool"],
+  ["7339a16", "2026-12-25T00:48+05:30", "JT-6 Merge web app login"],
+  ["b8b7324", "2026-12-25T00:47+05:30", "JT-6 Document the login"],
+  ["a31d35a", "2026-12-25T00:47+05:30", "JT-6 Require a password for the web app"],
+  ["ac5d726", "2026-12-25T00:37+05:30", "JT-5 Merge GitHub commits on tickets"],
+  ["83dcd68", "2026-12-25T00:37+05:30", "JT-5 Document the GitHub commits setup"],
+  ["fa7acba", "2026-12-25T00:37+05:30", "JT-5 Show GitHub commits on each ticket"],
+  ["cc5cb16", "2026-12-25T00:35+05:30", "JT-4 Merge ticket page with comments"],
+  ["b5bedc3", "2026-12-25T00:34+05:30", "JT-4 Document comments and the ticket page"],
+  ["4940478", "2026-12-25T00:34+05:30", "JT-4 Add the ticket page"],
+  ["bc2c19f", "2026-12-25T00:33+05:30", "JT-4 Add comments and their API"],
+  ["c6f6527", "2026-12-25T00:31+05:30", "JT-3 Merge drag-and-drop board"],
+  ["0ea85f3", "2026-12-25T00:31+05:30", "JT-3 Document the board"],
+  ["92cc547", "2026-12-25T00:31+05:30", "JT-3 Fix cards dropping into the wrong column"],
+  ["a5f9a9d", "2026-12-25T00:30+05:30", "JT-3 Test the web app actions"],
+  ["c7728fd", "2026-12-25T00:30+05:30", "JT-3 Add board with drag-and-drop and status menu"],
+  ["eff7748", "2026-12-25T00:29+05:30", "JT-3 Add project list and create form"],
+  ["8efdbdc", "2026-12-25T00:26+05:30", "JT-2 Merge projects and tickets API"],
+  ["c710944", "2026-12-25T00:26+05:30", "JT-2 Document the API"],
+  ["3549de0", "2026-12-25T00:26+05:30", "JT-2 Add ticket endpoints"],
+  ["3dd1351", "2026-12-25T00:26+05:30", "JT-2 Record the push-after-each-ticket rule"],
+  ["a0f1fb8", "2026-12-25T00:26+05:30", "JT-2 Add project endpoints"],
+  ["b8c51cb", "2026-12-25T00:25+05:30", "JT-2 Add API token check and error handling"],
+  ["b29c836", "2026-12-25T00:25+05:30", "JT-2 Add project and ticket models"],
+  ["56da9fb", "2026-12-25T00:23+05:30", "JT-1 Merge Atlas configuration"],
+  ["3462c4d", "2026-12-25T00:23+05:30", "JT-1 Use MongoDB Atlas"],
+  ["f06031e", "2026-12-25T00:16+05:30", "JT-1 Merge project skeleton"],
+  ["20a17ef", "2026-12-25T00:15+05:30", "JT-1 Document local setup in README"],
+  ["763d147", "2026-12-25T00:15+05:30", "JT-1 Add mobile-friendly home page"],
+  ["cd00adb", "2026-12-25T00:15+05:30", "JT-1 Turn off generated agent files"],
+  ["3453625", "2026-12-25T00:15+05:30", "JT-1 Add MongoDB and health endpoint"],
+  ["c30e226", "2026-12-25T00:13+05:30", "JT-1 Add status and priority types"],
+  ["91f4f18", "2026-12-25T00:13+05:30", "JT-1 Add CLAUDE.md with working rules"],
+  ["b815923", "2026-12-25T00:13+05:30", "JT-1 Set up Next.js app with TypeScript"]
+];
+const START = [
+  ['JT-1','Project skeleton','tree','medium','','Next.js app with TypeScript and MongoDB, at the root of the repository.'],
+  ['JT-2','Projects and tickets API','tree','medium','',''],
+  ['JT-3','Drag-and-drop board','tree','medium','','Four columns: Seed, Sapling, Growing and Tree.'],
+  ['JT-4','Ticket page with comments','tree','medium','',''],
+  ['JT-5','GitHub commits on tickets','tree','medium','','Show the commits that mention a ticket on that ticket.'],
+  ['JT-6','Login','tree','medium','passing','Protect all web pages and server actions. Only I can get in.'],
+  ['JT-7','Deploy to Vercel with MongoDB Atlas','tree','medium','passing','Only after JT-6 is merged.'],
+  ['JT-8','Rust MCP server','tree','medium','','Calls the HTTP API with authentication, never MongoDB directly. Must work as a remote connector.'],
+  ['JT-9','Home-server copy (optional)','seed','medium','passing',''],
+  ['JT-10','Expo app','sapling','medium','','React Native app using the same API.',[['Sample comment. Start with the board and quick create, the rest can wait.','2026-12-25T22:14+05:30']]],
+  ['JT-11','UI redesign','tree','medium','',''],
+  ['JT-14','Build status on tickets','tree','medium','','One GitHub token per account, and build status on tickets. Never changes a ticket\u2019s status.'],
+  ['JT-15','Give the board more depth and colour','seed','medium','passing','Layout and behaviour unchanged.'],
+  ['JT-16','Make the whole ticket card open the ticket','seed','medium','',''],
+  ['JT-17','Open the ticket as a centred dialog on wide screens','seed','medium','',''],
+  ['JT-18','Bring the board closer to Jira','growing','high','running','Clear layers, title-first cards, coloured status labels and a proper project header.\n\nKeep the growth mark, the names Seed to Tree, and commits and builds on every ticket.',[['Sample comment. Check it on the phone before merging.','2026-12-26T00:58+05:30'],['Sample comment. Cards should lead with the title.','2026-12-26T00:41+05:30']]]
+];
+const ST = ['seed','sapling','growing','tree'], PR = ['low','medium','high','urgent'];
+const NAME = {seed:'Seed',sapling:'Sapling',growing:'Growing',tree:'Tree'}, PLAIN = {seed:'Idea',sapling:'To do',growing:'In progress',tree:'Done'};
+const EMPTY = {seed:'No ideas waiting. A new ticket starts here.',sapling:'Nothing to do. Move a ticket here when it is ready.',growing:'Nothing in progress. Move a ticket here when you start it.',tree:'Nothing done yet. Finished tickets land here.'};
+const KEYS = [['C','Create a ticket'],['/','Search'],['J K','Next or previous card'],['N P','Next or previous column'],['Enter','Open the ticket'],['Space','Pick up the card, arrows to move, Space to drop'],['M','Comment on the ticket'],['Esc','Close or cancel'],['?','Show this list']];
+const STORE = 'jotree-mock-1', LIMIT = 10;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const icon = (n, s = 16) => `<svg width="${s}" height="${s}" aria-hidden="true"><use href="#${n}"/></svg>`;
+const when = new Intl.DateTimeFormat('en-GB', {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const date = iso => when.format(new Date(iso));
+const now = () => new Date().toISOString();
+const phone = () => matchMedia('(max-width:639px)').matches;
+
+// The growth mark: the shape is the stage, filled means it has comments.
+const LEAF = {
+  sapling:['M12 15c-4.700 0-7.600-2.600-7.800-7.600 5 0 7.800 2.600 7.800 7.600Z','M12 11.500c0-4.700 2.600-7.300 7.800-7.500 0 5-2.900 7.500-7.800 7.500Z'],
+  growing:['M11.500 17.300c-3.700.3-6.200-1.200-7.300-4.500 3.900-.5 6.500 1.100 7.300 4.500Z','M12.500 17.300c3.700.3 6.200-1.200 7.300-4.500-3.900-.5-6.500 1.100-7.300 4.500Z','M11.500 10.600c-3.200.2-5.300-1.100-6.200-4 3.400-.4 5.500 1 6.200 4Z','M12.500 10.600c3.200.2 5.300-1.100 6.200-4-3.400-.4-5.500 1-6.200 4Z']
+};
+const shape = (s, full) => {
+  const leaves = () => LEAF[s].map(d => `<path d="${d}"${full ? ' fill="currentColor"' : ''}/>`).join('');
+  const art = {
+    seed:() => `<g transform="rotate(38 12 14)"><path d="M12 6.800c3.200 2.300 4.800 4.800 4.800 7.300a4.800 4.800 0 0 1-9.600 0c0-2.500 1.600-5 4.800-7.300Z"/>${full ? '<path d="M12 10.300c1.400 1.300 2.100 2.500 2.100 3.800a2.100 2.100 0 0 1-4.200 0c0-1.300.7-2.500 2.100-3.800Z" fill="currentColor" stroke="none"/>' : ''}</g>`,
+    sapling:() => '<path d="M12 20.500V11.500"/>' + leaves(),
+    growing:() => '<path d="M12 20.500V3"/>' + leaves(),
+    tree:() => '<path d="M12 19.500v-3"/><path d="M12 1.800c3.400 0 5.900 2 6.400 4.800 2.100.6 3.400 2.400 3.400 4.500 0 2.900-2.200 4.900-5.100 4.900H7.300c-2.900 0-5.100-2-5.100-4.900 0-2.100 1.300-3.900 3.400-4.500C6.100 3.800 8.600 1.800 12 1.800Z"/>' + (full ? [[7.4,11.2],[16.6,11.2],[12,11.7],[9.6,6.9],[14.4,6.9]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="1.900" fill="currentColor" stroke="none"/>`).join('') : '')
+  };
+  return `<g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.500 20.750h15"/>${art[s]()}</g>`;
+};
+const tile = (s, full, size = 18) => `<span class="tile" data-s="${s}"><svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${shape(s, full)}</svg></span>`;
+const PICON = {urgent:'warning-circle-bold',high:'arrow-up-bold',medium:'minus-bold',low:'arrow-down-bold'}, BICON = {passing:'check-circle',running:'circle-notch',failing:'x-circle'};
+const prio = p => `<span class="pr ${p}">${icon(PICON[p], 14)}${cap(p)}</span>`;
+const build = b => `<span class="bd ${b}">${icon(BICON[b], 14)}${cap(b)}</span>`;
+const commits = k => LOG.filter(c => new RegExp(`(?<![A-Za-z0-9])${k}(?![0-9])`).test(c[2]));
+
+const fresh = () => START.map(([k,t,s,p,b,d,c]) => {
+  const log = commits(k), first = log.at(-1)?.[1] ?? '2026-12-26T00:40+05:30';
+  return {k, n:+k.slice(3), t, s, p, b, d, c:(c ?? []).map(([t, at]) => ({t, at})), made:first, upd:c?.[0]?.[1] ?? log[0]?.[1] ?? first};
+});
+const S = {tickets:fresh(), repo:'ShadowNinja1210/jo-tree', keys:true, look:'', fail:false, view:'board', q:'', prio:'', tab:'growing', older:false, compose:'', act:'comments', drafts:{}, open:''};
+const store = () => { try { const {tickets, repo, keys, look, prio, tab} = S; localStorage.setItem(STORE, JSON.stringify({tickets, repo, keys, look, prio, tab})); } catch {} };
+const find = k => S.tickets.find(t => t.k === k);
+let lift = null, drag = null, timer = 0;
+
+/* Board */
+const rank = t => PR.indexOf(t.p);
+const sorted = a => [...a].sort((x, y) => rank(y) - rank(x) || x.n - y.n);
+const filtering = () => Boolean(S.q.trim() || S.prio);
+const shown = () => S.tickets.filter(t => (!S.prio || t.p === S.prio) && `${t.k} ${t.t}`.toLowerCase().includes(S.q.trim().toLowerCase()));
+
+function card(t) {
+  const n = commits(t.k).length, tags = (t.p === 'medium' ? '' : prio(t.p)) + (t.b ? build(t.b) : '');
+  return `<article class="card${lift?.k === t.k ? ' lifted' : ''}" data-k="${t.k}" data-s="${t.s}"><a href="#${t.k}" data-card="${t.k}" draggable="false">${esc(t.t)}</a>${tags && `<div class="row">${tags}</div>`}<div class="low1">${tile(t.s, t.c.length > 0)}<span class="mono">${t.k}</span>${t.c.length ? `<span><span class="sr">Comments</span>${icon('chat-circle', 15)}${t.c.length}</span>` : ''}${n ? `<span><span class="sr">Commits</span>${icon('git-commit', 15)}${n}</span>` : ''}<button class="move" data-move="${t.k}">Move to${icon('caret-down-bold', 12)}</button></div><button class="dots" data-move="${t.k}" aria-label="Move ${t.k}">${icon('dots-three-bold', 18)}</button></article>`;
+}
+function draw() {
+  const held = document.activeElement?.dataset?.card, scroll = [...document.querySelectorAll('.list')].map(l => l.scrollTop);
+  const board = S.view === 'board', list = shown(), filter = filtering();
+  document.querySelectorAll('.tabs [data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === S.view));
+  $('board').hidden = !board; $('settings').hidden = board; $('stages').hidden = !board; $('prio').hidden = !board;
+  const total = S.tickets.length, done = S.tickets.filter(t => t.s === 'tree').length;
+  $('sum').textContent = `${done} of ${total} done`;
+  $('strip').innerHTML = ST.map(s => { const n = S.tickets.filter(t => t.s === s).length; return n ? `<i data-s="${s}" style="flex:${n} 0 0"></i>` : ''; }).join('');
+  $('repoLink').href = 'https://github.com/' + S.repo; $('repoLink').lastElementChild.textContent = S.repo; $('repoLink').hidden = !S.repo;
+  $('stages').innerHTML = ST.map(s => `<button data-tab="${s}" data-s="${s}" aria-pressed="${s === S.tab}">${NAME[s]} ${list.filter(t => t.s === s).length}<small>${PLAIN[s]}</small></button>`).join('');
+  $('board').innerHTML = ST.map(s => {
+    const all = list.filter(t => t.s === s), cut = s === 'tree' && !filter && !S.older;
+    const cards = cut ? sorted([...all].sort((a, b) => new Date(b.upd) - new Date(a.upd)).slice(0, LIMIT)) : sorted(all);
+    return `<section class="col${s === S.tab ? ' show' : ''}${lift?.to === s ? ' over' : ''}" data-s="${s}" data-col="${s}" aria-label="${NAME[s]}, ${PLAIN[s]}"><header><h2 class="loz">${NAME[s]}</h2><span class="mu">${PLAIN[s]}</span>${s === 'tree' ? `<span style="color:var(--st)">${icon('check-bold')}</span>` : ''}<span class="num">${all.length}</span></header><div class="list">${cards.map(card).join('')}${all.length ? '' : `<p class="hint">${filter ? 'No matches here.' : EMPTY[s]}</p>`}${s === 'tree' && !filter && all.length > LIMIT ? `<button class="add" style="display:flex" data-do="older">${S.older ? 'Show fewer' : `Show older (${all.length - LIMIT})`}</button>` : ''}${s === 'tree' ? '' : S.compose === s ? `<form class="compose" id="compose"><textarea id="cx" rows="2" maxlength="200" aria-label="Title for a new ticket in ${NAME[s]}" placeholder="What needs to be done?">${esc(S.drafts.cx ?? '')}</textarea><div><button type="button" data-do="nocompose">Cancel</button><button class="pri">Create</button></div></form>` : `<button class="add" data-compose="${s}">${icon('plus')}Create</button>`}</div></section>`;
+  }).join('');
+  document.querySelectorAll('.list').forEach((l, i) => l.scrollTop = scroll[i] ?? 0);
+  if (filter && !list.length && board) $('board').querySelector('.col.show .hint').textContent = 'No tickets match your search.';
+  if (held) document.querySelector(`[data-card="${held}"]`)?.focus({preventScroll:true});
+}
+
+/* Changes */
+function toast(text, action, run) {
+  const el = $('toast'); clearTimeout(timer);
+  // Inside the open dialog, because everything behind a dialog is out of reach.
+  (document.querySelector('#ticket[open]') ?? document.body).append(el);
+  el.hidden = false; el.innerHTML = `<span>${esc(text)}</span>${action ? `<button>${action}</button>` : ''}`;
+  el.style.animation = 'none'; el.offsetWidth; el.style.animation = '';
+  const hide = () => { el.hidden = true; }, wait = () => { clearTimeout(timer); timer = setTimeout(hide, 6000); };
+  if (action) { el.style.paddingRight = ''; el.querySelector('button').onclick = () => { hide(); run(); }; } else el.style.paddingRight = '16px';
+  el.onpointerenter = el.onfocusin = () => clearTimeout(timer); el.onpointerleave = el.onfocusout = wait; wait();
+}
+function move(k, to, undoable = true) {
+  const t = find(k), from = t?.s; if (!t || from === to) return draw();
+  if (S.fail) { draw(); if (S.open) ticket(); return toast(`${k} is back in ${NAME[from]}. Not saved.`, 'Try again', () => move(k, to, undoable)); }
+  t.s = to; t.upd = now(); store(); draw(); if (S.open === k) ticket();
+  toast(`${k} moved to ${NAME[to]}`, undoable ? 'Undo' : '', () => move(k, from, false));
+}
+function add(title, s, d = '', p = 'medium') {
+  const n = Math.max(0, ...S.tickets.map(t => t.n)) + 1, k = 'JT-' + n;
+  S.tickets.push({k, n, t:title.trim(), s, p, b:'', d, c:[], made:now(), upd:now()}); store();
+  if (s !== S.tab && phone()) S.tab = s;
+  draw(); toast(`${k} added to ${NAME[s]}`, 'Open', () => go(k));
+}
+
+/* Ticket */
+const go = k => { location.hash = k; show(k); };
+function show(k) {
+  if (!find(k)) return $('ticket').open && $('ticket').close();
+  if (S.open !== k) S.act = 'comments';
+  S.open = k; ticket(); if (!$('ticket').open) { $('ticket').showModal(); $('ticket').querySelector('.tb').focus(); }
+  grow($('tt')); grow($('td')); // a closed dialog has no height to measure
+}
+const grow = el => { el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px'; };
+function ticket() {
+  const t = find(S.open), held = document.activeElement?.id, at = ST.indexOf(t.s), log = commits(t.k), top = $('ticket').querySelector('.tb')?.scrollTop ?? 0;
+  const bar = $('toast').parentElement === $('ticket') ? $('toast') : null;
+  $('ticket').setAttribute('aria-label', `${t.k} ${t.t}`);
+  $('ticket').innerHTML = `<header class="th"><button class="ico back" data-close aria-label="Back to board">${icon('caret-left', 22)}</button><span class="bc row"><span class="av">JT</span>Jo Tree<span>/</span></span>${tile(t.s, t.c.length > 0)}<span class="mono">${t.k}</span><span class="sp"></span><button class="ico" data-do="copy" aria-label="Copy ticket key">${icon('link-simple', 18)}</button><button class="ico" data-do="delete" aria-label="Delete ${t.k}">${icon('trash', 18)}</button><button class="ico x" data-close aria-label="Close">${icon('x', 18)}</button></header>
+<div class="tb" tabindex="-1" style="outline:0"><div class="tm"><div><textarea class="in" id="tt" rows="1" maxlength="200" aria-label="Title">${esc(t.t)}</textarea></div>
+<ol class="path" aria-label="Stage">${ST.map((s, i) => `<li data-s="${s}" class="${i < at ? 'past' : i === at ? 'now' : ''}"><button data-to="${s}" id="to-${s}"${i === at ? ' aria-current="step"' : ''}>${tile(s, false, phone() ? 34 : 28)}${NAME[s]}<small>${PLAIN[s]}</small></button></li>`).join('')}</ol>
+<section><h3>Description</h3><textarea class="in" id="td" rows="1" aria-label="Description" placeholder="Add a description">${esc(t.d)}</textarea></section>
+<section><div class="act"><h3>Activity</h3><div class="seg"><button data-act="comments" aria-pressed="${S.act === 'comments'}">Comments ${t.c.length}</button><button data-act="commits" aria-pressed="${S.act === 'commits'}">Commits ${log.length}</button></div></div>${S.act === 'comments' ? `<form class="cf" id="cf"><textarea id="cc" rows="2" aria-label="Add a comment" placeholder="Add a comment">${esc(S.drafts[t.k] ?? '')}</textarea><button class="box">Comment</button></form><ul class="cl">${t.c.map(c => `<li><span class="mu">${date(c.at)}</span><p>${esc(c.t)}</p></li>`).join('')}</ul>` : log.length ? `<ul class="cl" style="gap:4px">${log.map(c => `<li><a href="https://github.com/ShadowNinja1210/jo-tree/commit/${c[0]}" target="_blank" rel="noreferrer"><span class="mono mu">${c[0]}</span><span>${esc(c[2])}</span><span class="mu">${date(c[1])}</span></a></li>`).join('')}</ul>` : `<p class="mu">No commits mention ${t.k} yet.</p>`}</section></div>
+<aside><h3>Details</h3><dl><div><dt class="mu">Priority</dt><dd><select id="tp" aria-label="Priority">${PR.map(p => `<option value="${p}"${p === t.p ? ' selected' : ''}>${cap(p)}</option>`).join('')}</select></dd></div>${t.b ? `<div><dt class="mu">Build</dt><dd>${build(t.b)}</dd></div>` : ''}<div><dt class="mu">Created</dt><dd>${date(t.made)}</dd></div><div><dt class="mu">Updated</dt><dd id="upd">${date(t.upd)}</dd></div></dl></aside></div>`;
+  if (bar) $('ticket').append(bar);
+  for (const id of ['tt','td']) grow($(id));
+  $('ticket').querySelector('.tb').scrollTop = top;
+  if (held && $('ticket').open) $(held)?.focus({preventScroll:true});
+}
+function edit(field, value) {
+  const t = find(S.open), v = field === 't' ? value.replace(/\s+/g, ' ').trim() : value;
+  if (field === 't' && !v) { $('tt').value = t.t; return grow($('tt')); }
+  if (t[field] === v) return;
+  t[field] = v; t.upd = now(); store(); draw(); $('upd').textContent = date(t.upd); toast('Saved');
+}
+
+/* Dialogs */
+const head = (id, text) => `<div class="dh"><h2 id="${id}">${text}</h2><button class="ico" data-close aria-label="Close">${icon('x', 18)}</button></div>`;
+function moveMenu(k) {
+  const t = find(k);
+  $('move').innerHTML = head('mh', `Move ${k} to`) + `<ul>${ST.map(s => `<li><button data-pick="${s}" data-k="${k}"${s === t.s ? ' aria-current="true"' : ''}>${tile(s, false)}${NAME[s]}<span class="mu" style="font-weight:400">${PLAIN[s]}</span>${s === t.s ? icon('check-bold', 18) : ''}</button></li>`).join('')}</ul>`;
+  $('move').showModal();
+}
+const DO = {
+  create() { $('cform').reset(); $('cp').value = 'medium'; $('cd').open = false; $('create').showModal(); $('ct').focus(); },
+  help() { $('help').showModal(); },
+  out() { toast('Signing out is not part of this mockup.'); },
+  newproject() { toast('Adding a project is not part of this mockup.'); },
+  older() { S.older = !S.older; draw(); },
+  nocompose() { S.compose = ''; S.drafts.cx = ''; draw(); },
+  copy() { const k = S.open; navigator.clipboard?.writeText(k).then(() => toast(`${k} copied`), () => toast('Your browser blocked copying.')); },
+  delete() { const t = find(S.open), n = t.c.length; $('del').innerHTML = head('delh', `Delete ${t.k}?`) + `<div class="db"><p>This removes the ticket${n ? ` and its ${n === 1 ? '1 comment' : n + ' comments'}` : ''}. It cannot be undone.</p><div class="end"><button class="box" data-close>Cancel</button><button class="bad" data-do="reallydelete">Delete ticket</button></div></div>`; $('del').showModal(); },
+  reallydelete() { const k = S.open; S.tickets = S.tickets.filter(t => t.k !== k); store(); $('del').close(); $('ticket').close(); draw(); toast(`${k} deleted`); },
+  reset() { S.tickets = fresh(); S.q = S.prio = S.compose = ''; S.drafts = {}; S.older = false; S.fail = false; S.view = 'board'; store(); controls(); draw(); toast('The sample tickets are back.'); }
+};
+function controls() {
+  $('q').value = $('q2').value = S.q; $('prio').value = $('prio2').value = S.prio; $('repo').value = S.repo; $('keys').checked = S.keys; $('fail').checked = S.fail;
+  if (S.look) document.documentElement.dataset.look = S.look; else delete document.documentElement.dataset.look;
+  document.querySelectorAll('#look button').forEach(b => b.setAttribute('aria-pressed', b.dataset.look === S.look));
+}
+
+/* Events */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button,a'), d = b?.dataset;
+  if (e.target.matches('dialog')) return e.target.close(); // the backdrop
+  if (!b) return;
+  if ('close' in d) b.closest('dialog').close();
+  else if (d.card) { e.preventDefault(); go(d.card); }
+  else if (d.move) moveMenu(d.move);
+  else if (d.pick) { $('move').close(); move(d.k, d.pick); }
+  else if (d.to) move(S.open, d.to);
+  else if (d.act) { S.act = d.act; ticket(); $('ticket').querySelector(`[data-act=${d.act}]`).focus(); }
+  else if (d.tab) { S.tab = d.tab; store(); draw(); $('work').scrollTop = 0; document.querySelector(`[data-tab=${d.tab}]`).focus(); }
+  else if (d.view) { S.view = d.view; $('menu').close(); draw(); $('work').scrollTop = 0; }
+  else if (d.compose) { S.compose = d.compose; draw(); $('cx').focus(); }
+  else if ('look' in d) { S.look = d.look; store(); controls(); }
+  else if (d.do) { if ($('menu').open) $('menu').close(); DO[d.do](); }
+});
+$('menuBtn').onclick = $('menuBtn2').onclick = () => $('menu').showModal();
+$('findBtn').onclick = () => { const on = $('find').classList.toggle('show'); $('findBtn').setAttribute('aria-expanded', on); if (on) $('q2').focus(); else { S.q = S.prio = ''; controls(); draw(); } };
+for (const id of ['q','q2']) $(id).oninput = e => { S.q = e.target.value; if (S.view !== 'board') S.view = 'board'; $(id === 'q' ? 'q2' : 'q').value = S.q; draw(); };
+for (const id of ['prio','prio2','cp']) $(id).innerHTML = (id === 'cp' ? '' : '<option value="">Any priority</option>') + [...PR].reverse().map(p => `<option value="${p}">${cap(p)}</option>`).join('');
+for (const id of ['prio','prio2']) $(id).onchange = e => { S.prio = e.target.value; store(); controls(); draw(); };
+$('keys').onchange = e => { S.keys = e.target.checked; store(); };
+$('fail').onchange = e => { S.fail = e.target.checked; };
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'cform' && $('ct').value.trim()) { $('create').close(); add($('ct').value, 'seed', $('cdesc').value, $('cp').value); }
+  if (e.target.id === 'compose') compose();
+  if (e.target.id === 'cf') comment();
+  if (e.target.id === 'repoForm') { const v = $('repo').value.trim().replace(/^https:\/\/github\.com\//, '').replace(/(\.git)?\/?$/, ''); if (v && !/^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(v)) return toast('Use owner/name, such as me/app.'); S.repo = v; store(); controls(); draw(); toast('Saved'); }
+});
+function compose() { const v = $('cx').value; if (!v.trim()) return; S.drafts.cx = ''; add(v, S.compose); $('cx')?.focus(); $('cx')?.scrollIntoView({block:'nearest'}); }
+function comment() { const v = $('cc').value.trim(), t = find(S.open); if (!v) return $('cc').focus(); t.c.unshift({t:v, at:now()}); t.upd = now(); S.drafts[t.k] = ''; store(); draw(); $('cc').value = ''; ticket(); }
+document.addEventListener('input', e => { const {id, value} = e.target; if (id === 'tt' || id === 'td') grow(e.target); if (id === 'cc') S.drafts[S.open] = value; if (id === 'cx') S.drafts.cx = value; });
+document.addEventListener('change', e => { if (e.target.id === 'tp') edit('p', e.target.value); });
+document.addEventListener('focusout', e => { if (!$('ticket').open || !find(S.open)) return; if (e.target.id === 'tt') edit('t', e.target.value); if (e.target.id === 'td') edit('d', e.target.value); });
+$('ticket').addEventListener('close', () => { const k = S.open; document.body.append($('toast')); S.open = ''; if (location.hash) location.hash = ''; document.querySelector(`[data-card="${k}"]`)?.focus({preventScroll:true}); });
+addEventListener('hashchange', () => { const k = location.hash.slice(1); if (k !== S.open) show(k); });
+
+/* Keyboard */
+function step(across, down) {
+  const cols = [...document.querySelectorAll('.col')].map(c => [...c.querySelectorAll('[data-card]')]).filter(c => c.length), el = document.activeElement;
+  if (!cols.length) return;
+  const x = cols.findIndex(c => c.includes(el)); if (x < 0) return cols[0][0].focus();
+  const col = cols[Math.min(Math.max(x + across, 0), cols.length - 1)]; col[Math.min(Math.max(cols[x].indexOf(el) + down, 0), col.length - 1)].focus();
+}
+const say = t => { $('live').textContent = t; };
+document.addEventListener('keydown', e => {
+  const el = e.target, id = el.id, key = e.key;
+  if (id === 'tt' && key === 'Enter') { e.preventDefault(); return el.blur(); }
+  if ((id === 'tt' || id === 'td') && key === 'Escape') { e.preventDefault(); el.value = find(S.open)[id === 'tt' ? 't' : 'd']; grow(el); return el.blur(); }
+  if (id === 'td' && key === 'Enter' && (e.ctrlKey || e.metaKey)) return el.blur();
+  if (id === 'cc' && key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); return comment(); }
+  if (id === 'cx') { if (key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); compose(); } if (key === 'Escape') DO.nocompose(); return; }
+  if ((id === 'q' || id === 'q2') && key === 'Escape') return el.blur();
+  if (drag?.on && key === 'Escape') return drop(true);
+  const k = el.dataset?.card;
+  if (lift) {
+    const i = ST.indexOf(lift.to), to = key === 'ArrowRight' ? ST[Math.min(i + 1, 3)] : key === 'ArrowLeft' ? ST[Math.max(i - 1, 0)] : '';
+    if (to) { e.preventDefault(); lift.to = to; draw(); return say(`Over ${NAME[to]}`); }
+    if (key === ' ' || key === 'Enter') { e.preventDefault(); const l = lift; lift = null; say(`${l.k} dropped in ${NAME[l.to]}`); return move(l.k, l.to); }
+    if (key === 'Escape' || key === 'Tab') { lift = null; draw(); return say('Move cancelled'); }
+    return;
+  }
+  if (k && key === ' ') { e.preventDefault(); lift = {k, to:find(k).s}; draw(); return say(`Picked up ${k}. Left and right arrows to move, Space to drop.`); }
+  if (!S.keys || e.ctrlKey || e.metaKey || e.altKey || el.matches('input,textarea,select')) return;
+  const open = document.querySelector('dialog[open]');
+  if (open) { if (key.toLowerCase() === 'm' && open === $('ticket') && !$('del').open) { e.preventDefault(); if (S.act !== 'comments') { S.act = 'comments'; ticket(); } $('cc').focus(); } return; }
+  const act = {c:DO.create, '?':DO.help, '/':() => { if (phone()) { if (!$('find').classList.contains('show')) $('findBtn').click(); } else $('q').focus(); }, j:() => step(0, 1), k:() => step(0, -1), n:() => step(1, 0), p:() => step(-1, 0), m:() => { if (k) { go(k); $('cc').focus(); } }}[key.toLowerCase()];
+  if (act && (S.view === 'board' || 'c?/'.includes(key.toLowerCase()))) { e.preventDefault(); act(); }
+});
+
+/* Dragging, with a mouse. On touch, "Move to" does the moving. */
+$('board').addEventListener('dragstart', e => e.preventDefault());
+$('board').addEventListener('pointerdown', e => {
+  const el = e.target.closest('.card'); if (!el || e.button || e.pointerType === 'touch' || e.target.closest('button')) return;
+  const r = el.getBoundingClientRect(); drag = {k:el.dataset.k, el, x:e.clientX, y:e.clientY, dx:e.clientX - r.left, dy:e.clientY - r.top, w:r.width};
+});
+addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (!drag.on) {
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) return;
+    drag.on = true; drag.ghost = drag.el.cloneNode(true); drag.ghost.classList.add('ghost'); drag.ghost.style.width = drag.w + 'px'; drag.ghost.inert = true; document.body.append(drag.ghost); drag.el.classList.add('from');
+  }
+  drag.ghost.style.transform = `translate(${e.clientX - drag.dx}px,${e.clientY - drag.dy}px) rotate(1.5deg)`;
+  const col = document.elementFromPoint(e.clientX, e.clientY)?.closest('.col');
+  document.querySelectorAll('.col').forEach(c => c.classList.toggle('over', c === col)); drag.to = col?.dataset.col;
+});
+function drop(cancel) {
+  const d = drag; drag = null; if (!d?.on) return;
+  d.ghost.remove(); d.el.classList.remove('from'); document.querySelectorAll('.col').forEach(c => c.classList.remove('over'));
+  const stop = e => { e.preventDefault(); e.stopPropagation(); }; addEventListener('click', stop, {capture:true, once:true}); setTimeout(() => removeEventListener('click', stop, true), 60);
+  if (!cancel && d.to) move(d.k, d.to);
+}
+addEventListener('pointerup', () => drop()); addEventListener('pointercancel', () => drop(true));
+
+/* Start */
+$('logo').innerHTML = shape('tree', true); $('ctile').innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">${shape('seed', false)}</svg>`;
+$('hl').innerHTML = KEYS.map(([k, d]) => `<li><span>${k.split(' ').map(x => `<kbd>${x}</kbd>`).join('')}</span><span>${d}</span></li>`).join('');
+window.claude?.hot?.snapshot(() => ({...S, fail:false}));
+const boot = data => {
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem(STORE)) ?? {}; } catch {}
+  Object.assign(S, saved, data ?? {}); if (!Array.isArray(S.tickets)) S.tickets = fresh();
+  const k = location.hash.slice(1) || S.open; S.open = ''; controls(); draw(); if (find(k)) go(k);
+};
+if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
