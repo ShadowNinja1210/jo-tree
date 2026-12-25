@@ -1,12 +1,51 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import type { TicketStatus } from "@/lib/ticket-fields";
 
-export type Notice = { id: number; text: string; action: string; run: () => void };
+export type Notice = {
+  id: number;
+  text: string;
+  action?: string;
+  run?: () => void;
+  /** Set when a ticket was just added to this column. */
+  added?: TicketStatus;
+};
+
+const EVENT = "jotree-notice";
+
+/** Any part of the page can raise a toast; the newest one replaces the last. */
+export function notify(notice: Omit<Notice, "id">) {
+  window.dispatchEvent(new CustomEvent(EVENT, { detail: { ...notice, id: Date.now() } }));
+}
+
+export function onNotice(listen: (notice: Notice) => void) {
+  const handle = (event: Event) => listen((event as CustomEvent<Notice>).detail);
+  window.addEventListener(EVENT, handle);
+  return () => window.removeEventListener(EVENT, handle);
+}
 
 /** Stays while the pointer or the focus is on it, so there is time to reach Undo. */
-export function Toast({ notice, dismiss }: { notice?: Notice; dismiss: () => void }) {
+export function Toaster() {
+  const [notice, setNotice] = useState<Notice>();
   const [held, setHeld] = useState(false);
+  const dismiss = useCallback(() => {
+    setHeld(false);
+    setNotice(undefined);
+  }, []);
+  const deleted = useSearchParams().get("deleted");
+
+  useEffect(() => onNotice(setNotice), []);
+
+  // Deleting redirects to the board, so the address says which ticket went.
+  useEffect(() => {
+    if (!deleted || !/^[A-Z0-9]+-\d+$/.test(deleted)) return;
+    notify({ text: `${deleted} deleted` });
+    const url = new URL(window.location.href);
+    url.searchParams.delete("deleted");
+    window.history.replaceState(null, "", url);
+  }, [deleted]);
 
   useEffect(() => {
     if (!notice || held) return;
@@ -27,16 +66,17 @@ export function Toast({ notice, dismiss }: { notice?: Notice; dismiss: () => voi
           onBlur={() => setHeld(false)}
         >
           <span>{notice.text}</span>
-          <button
-            type="button"
-            onClick={() => {
-              setHeld(false);
-              dismiss();
-              notice.run();
-            }}
-          >
-            {notice.action}
-          </button>
+          {notice.action && (
+            <button
+              type="button"
+              onClick={() => {
+                dismiss();
+                notice.run?.();
+              }}
+            >
+              {notice.action}
+            </button>
+          )}
         </div>
       )}
     </div>

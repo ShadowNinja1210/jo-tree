@@ -11,7 +11,8 @@ import { createProject, updateProject } from "@/lib/projects";
 import { newComment, newProject, newTicket, projectChanges, ticketChanges } from "@/lib/schemas";
 import { createTicket, deleteTicket, updateTicket } from "@/lib/tickets";
 
-export type FormState = { error?: string; values?: Record<string, string> };
+/** `key` is the ticket a form just created. */
+export type FormState = { error?: string; values?: Record<string, string>; key?: string };
 
 // The web app calls the ticket logic directly, so the browser never holds the API token.
 async function run(work: () => Promise<unknown>): Promise<string | undefined> {
@@ -58,8 +59,11 @@ export async function addTicket(
     // A column's Create button names its column.
     ...(form.has("status") && { status: field(form, "status") }),
   };
-  const error = await run(() => createTicket(projectKey, newTicket.parse(values)));
-  return error ? { error, values } : {};
+  let key: string | undefined;
+  const error = await run(async () => {
+    key = (await createTicket(projectKey, newTicket.parse(values))).key;
+  });
+  return error ? { error, values } : { key };
 }
 
 /** Saves whichever fields are given. */
@@ -70,8 +74,9 @@ export async function changeTicket(ticketKey: string, changes: Record<string, st
 export async function removeTicket(ticketKey: string, _state: FormState): Promise<FormState> {
   const error = await run(() => deleteTicket(ticketKey));
   if (error) return { error };
-  // Ticket keys are the project key, a dash and a number.
-  redirect(`/projects/${ticketKey.split("-")[0]}`);
+  // Ticket keys are the project key, a dash and a number. The board says what went.
+  const key = ticketKey.toUpperCase();
+  redirect(`/projects/${key.split("-")[0]}?deleted=${key}`);
 }
 
 export async function postComment(

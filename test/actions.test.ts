@@ -32,7 +32,7 @@ describe("web app actions", () => {
   it("creates a project and ticket, then moves the ticket", async () => {
     expect(await addProject({}, form({ key: "jt", name: "JoTree" }))).toEqual({});
     const ticket = form({ title: "Board", description: "", priority: "high" });
-    expect(await addTicket("JT", {}, ticket)).toEqual({});
+    expect(await addTicket("JT", {}, ticket)).toEqual({ key: "JT-1" });
 
     expect(await moveTicket("JT-1", "tree")).toBeUndefined();
     expect(await getTicket("JT-1")).toMatchObject({ status: "tree", priority: "high" });
@@ -41,7 +41,7 @@ describe("web app actions", () => {
   it("creates a ticket in the column it was asked from", async () => {
     await addProject({}, form({ key: "JT", name: "JoTree" }));
     const ticket = { title: "Later", description: "", priority: "medium", status: "growing" };
-    expect(await addTicket("JT", {}, form(ticket))).toEqual({});
+    expect(await addTicket("JT", {}, form(ticket))).toEqual({ key: "JT-1" });
     expect(await getTicket("JT-1")).toMatchObject({ status: "growing" });
   });
 

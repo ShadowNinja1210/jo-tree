@@ -1,11 +1,17 @@
 "use client";
 
 import { KeyboardIcon } from "@phosphor-icons/react/ssr";
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { Dialog } from "@/app/dialog";
 import { SHORTCUTS, shortcutFor } from "@/lib/shortcuts";
 
 const STORED = "jotree-single-keys";
+const CHANGED = "jotree-single-keys-changed";
+
+function subscribe(changed: () => void) {
+  window.addEventListener(CHANGED, changed);
+  return () => window.removeEventListener(CHANGED, changed);
+}
 
 // Private browsing can refuse storage; the shortcuts then stay on.
 function enabled() {
@@ -84,9 +90,28 @@ export function ShortcutKeys() {
   return null;
 }
 
-function List() {
-  const [on, setOn] = useState(enabled);
+/** In the shortcut list and on the settings. Remembered by this browser. */
+export function KeySwitch() {
+  const on = useSyncExternalStore(subscribe, enabled, () => true);
 
+  return (
+    <label className="switch">
+      <input
+        type="checkbox"
+        checked={on}
+        onChange={(event) => {
+          try {
+            localStorage.setItem(STORED, event.target.checked ? "on" : "off");
+          } catch {}
+          window.dispatchEvent(new Event(CHANGED));
+        }}
+      />
+      Use single-key shortcuts
+    </label>
+  );
+}
+
+function List() {
   return (
     <>
       <ul className="keys">
@@ -101,19 +126,7 @@ function List() {
           </li>
         ))}
       </ul>
-      <label className="switch">
-        <input
-          type="checkbox"
-          checked={on}
-          onChange={(event) => {
-            setOn(event.target.checked);
-            try {
-              localStorage.setItem(STORED, event.target.checked ? "on" : "off");
-            } catch {}
-          }}
-        />
-        Use single-key shortcuts
-      </label>
+      <KeySwitch />
     </>
   );
 }

@@ -640,14 +640,39 @@ a.logo {
 }
 
 main.settings {
+  display: grid;
+  gap: 28px;
   width: 100%;
-  max-width: 32rem;
+  max-width: 40rem;
   margin: 0;
-  padding: 0 24px 24px;
+  padding: 8px 24px 24px;
 }
 
-main.settings h2 {
-  margin: 0 0 4px;
+main.settings section {
+  display: grid;
+  gap: 12px;
+}
+
+main.settings h2,
+main.settings p {
+  margin: 0;
+}
+
+.repo-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+}
+
+.repo-form label {
+  display: grid;
+  flex: 1 1 14rem;
+  gap: 4px;
+}
+
+.repo-form p {
+  flex-basis: 100%;
 }
 
 @media (min-width: 48rem) {
@@ -691,8 +716,47 @@ main.board-area {
 
 @media (min-width: 48rem) {
   .board {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(236px, 1fr));
+    grid-template-rows: minmax(0, 1fr);
     gap: 12px;
+    overflow-x: auto;
+  }
+
+  /* The window holds the board, and each column scrolls inside it. */
+  .shell {
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  .shell-body,
+  .content {
+    min-height: 0;
+  }
+
+  .content,
+  .shell-body > aside {
+    overflow-y: auto;
+  }
+
+  main.board-area {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding-bottom: 16px;
+  }
+
+  .board {
+    flex: 1;
+    min-height: 16rem;
+  }
+
+  .column {
+    overflow-y: auto;
+  }
+
+  .column > * {
+    flex: none;
   }
 }
 
@@ -708,8 +772,8 @@ main.board-area {
 }
 
 .column.over {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: 2px solid var(--stage);
+  outline-offset: -2px;
 }
 
 .column > header {
@@ -741,6 +805,7 @@ main.board-area {
 
 .column header .hint {
   font-size: 0.8125rem;
+  white-space: nowrap;
 }
 
 .column .total {
@@ -755,6 +820,34 @@ main.board-area {
   line-height: 22px;
   text-align: center;
   font-variant-numeric: tabular-nums;
+}
+
+/* The box for a new ticket, at the foot of its column. */
+.compose {
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.compose textarea {
+  padding: 4px;
+  background: none;
+  border: 0;
+  outline: 0;
+  resize: none;
+}
+
+.compose p {
+  margin: 0;
+}
+
+.compose div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
 }
 
 button.column-create {
@@ -784,9 +877,12 @@ p.hint {
 }
 
 .ticket.dragging {
-  position: relative;
-  z-index: 2;
-  box-shadow: var(--shadow-float);
+  opacity: 0.35;
+}
+
+.card.ticket.floating {
+  cursor: grabbing;
+  transform: rotate(1.5deg);
 }
 
 .empty {
@@ -837,7 +933,7 @@ dialog.sheet::backdrop {
 
 @media (min-width: 48rem) {
   dialog.sheet {
-    width: 26rem;
+    width: 27.5rem;
     margin: auto;
     border-radius: var(--radius-card);
   }
@@ -1450,6 +1546,12 @@ button.primary kbd {
   margin: 0;
 }
 
+.form p.goes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 /* Phone layout. Kept last, so it wins over the rules above. */
 .tabs,
 .bottom-bar {
@@ -1475,8 +1577,32 @@ button.primary kbd {
   }
 }
 
+/* Narrower windows give the sidebar's room to the board; the project menu replaces it. */
+@media (min-width: 48rem) and (max-width: 68.6875rem) {
+  .shell-body > aside,
+  .topbar .logo {
+    display: none;
+  }
+
+  .phone-menu {
+    display: block;
+    justify-self: start;
+  }
+
+  .progress {
+    width: 110px;
+  }
+}
+
+@media (min-width: 48rem) and (max-width: 53.75rem) {
+  .project-head .repo {
+    display: none;
+  }
+}
+
 @media (max-width: 47.99rem) {
   .on-desktop,
+  form.on-desktop,
   button.on-desktop {
     display: none !important;
   }
@@ -1737,13 +1863,17 @@ a.build-link {
   --tint: var(--tint-tree);
 }
 
-/* Card depth. A dragged card keeps the floating shadow. */
-.card.ticket:not(.dragging) {
+/* Card depth. The dragged copy floats higher. */
+.card.ticket {
   box-shadow: var(--shadow-card);
 }
 
+.card.ticket.floating {
+  box-shadow: var(--shadow-lift);
+}
+
 @media (hover: hover) {
-  .card.ticket:not(.dragging):hover {
+  .card.ticket:hover {
     background: var(--card-hover);
     box-shadow: var(--shadow-lift);
   }

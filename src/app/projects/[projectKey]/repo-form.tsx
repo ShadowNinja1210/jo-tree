@@ -7,9 +7,9 @@ export function RepoForm({ projectKey, repo }: { projectKey: string; repo: strin
   const [state, action, pending] = useActionState(saveRepo.bind(null, projectKey), {});
 
   return (
-    <form action={action} className="form">
+    <form action={action} className="repo-form">
       <label>
-        Repository (owner/name)
+        <span className="hint">Owner and name</span>
         <input
           name="repo"
           key={repo}
@@ -17,10 +17,8 @@ export function RepoForm({ projectKey, repo }: { projectKey: string; repo: strin
           placeholder="me/app"
         />
       </label>
+      <button disabled={pending}>{pending ? "Saving" : "Save"}</button>
       {state.error && <p role="alert" className="down">{state.error}</p>}
-      <button className="primary" disabled={pending}>
-        {pending ? "Saving" : "Save repository"}
-      </button>
     </form>
   );
 }
