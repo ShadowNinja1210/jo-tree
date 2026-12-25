@@ -3,7 +3,15 @@
 import { unstable_rethrow } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { changeTicket } from "@/app/actions";
-import { TICKET_PRIORITIES, TICKET_STATUSES } from "@/lib/ticket-fields";
+import { GrowthMark } from "@/app/growth-mark";
+import { Priority } from "@/app/priority";
+import {
+  STATUS_HINTS,
+  TICKET_PRIORITIES,
+  TICKET_STATUSES,
+  type TicketPriority,
+  type TicketStatus,
+} from "@/lib/ticket-fields";
 
 /** Saves one field and remembers how it went. */
 function useSave(ticketKey: string) {
@@ -94,59 +102,80 @@ export function InlineField({ ticketKey, name, label, value }: FieldProps) {
   );
 }
 
-function Select(props: {
-  ticketKey: string;
-  name: "status" | "priority";
-  label: string;
-  value: string;
-  options: readonly string[];
-}) {
-  const [chosen, setChosen] = useState(props.value);
-  const [seen, setSeen] = useState(props.value);
-  const state = useSave(props.ticketKey);
+/** Shows the saved value at once, and follows the server when it changes. */
+function useChoice<T extends string>(ticketKey: string, name: "status" | "priority", value: T) {
+  const [chosen, setChosen] = useState(value);
+  const [seen, setSeen] = useState(value);
+  const state = useSave(ticketKey);
 
-  if (props.value !== seen) {
-    setSeen(props.value);
-    setChosen(props.value);
+  if (value !== seen) {
+    setSeen(value);
+    setChosen(value);
   }
 
+  const choose = (next: T) => {
+    setChosen(next);
+    state.save(name, next);
+  };
+  return { chosen, choose, state };
+}
+
+const title = (word: string) => word[0].toUpperCase() + word.slice(1);
+
+type StepsProps = { ticketKey: string; value: TicketStatus; filled: boolean };
+
+/** The status, as the four stages a ticket grows through. */
+export function StatusSteps({ ticketKey, value, filled }: StepsProps) {
+  const { chosen, choose, state } = useChoice(ticketKey, "status", value);
+  const at = TICKET_STATUSES.indexOf(chosen);
+
   return (
-    <div className="pick">
-      <label>
-        {props.label}
-        <select
-          value={chosen}
-          onChange={(event) => {
-            setChosen(event.target.value);
-            state.save(props.name, event.target.value);
-          }}
-        >
-          {props.options.map((option) => (
-            <option key={option} value={option}>
-              {option[0].toUpperCase() + option.slice(1)}
-            </option>
-          ))}
-        </select>
-      </label>
-      <SaveState state={state} retry={() => state.save(props.name, chosen)} />
+    <div className="status-steps">
+      <ol aria-label="Status">
+        {TICKET_STATUSES.map((status, index) => (
+          <li
+            key={status}
+            data-stage={status}
+            className={index === at ? "current" : index < at ? "passed" : "ahead"}
+          >
+            <button
+              type="button"
+              className="ghost"
+              aria-current={index === at ? "step" : undefined}
+              onClick={() => index !== at && choose(status)}
+            >
+              <GrowthMark status={status} filled={filled} decorative />
+              <span className="name">{title(status)}</span>
+              <small>{STATUS_HINTS[status]}</small>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <SaveState state={state} retry={() => state.save("status", chosen)} />
     </div>
   );
 }
 
-export function StatusSelect({ ticketKey, value }: { ticketKey: string; value: string }) {
-  return (
-    <Select ticketKey={ticketKey} name="status" label="Status" value={value} options={TICKET_STATUSES} />
-  );
-}
+export function PrioritySelect({ ticketKey, value }: { ticketKey: string; value: TicketPriority }) {
+  const { chosen, choose, state } = useChoice(ticketKey, "priority", value);
 
-export function PrioritySelect({ ticketKey, value }: { ticketKey: string; value: string }) {
   return (
-    <Select
-      ticketKey={ticketKey}
-      name="priority"
-      label="Priority"
-      value={value}
-      options={TICKET_PRIORITIES}
-    />
+    <div className={`pick priority-pick ${chosen}`}>
+      <span className="pick-box">
+        <Priority priority={chosen} iconOnly />
+        <select
+          aria-label="Priority"
+          value={chosen}
+          onChange={(event) => choose(event.target.value as TicketPriority)}
+        >
+          {TICKET_PRIORITIES.map((priority) => (
+            <option key={priority} value={priority}>
+              {title(priority)}
+            </option>
+          ))}
+        </select>
+      </span>
+      <SaveState state={state} retry={() => state.save("priority", chosen)} />
+    </div>
   );
 }

@@ -38,14 +38,11 @@ export function Comments({ ticketKey, comments }: Props) {
 
   return (
     <section>
-      <h2>
-        Comments <span className="hint">{comments.length}</span>
-      </h2>
-      <form action={action} className="form">
+      <form action={action} className="form comment-form">
         <textarea
           ref={field}
           name="body"
-          rows={2}
+          rows={1}
           required
           aria-label="Add a comment"
           placeholder="Add a comment"

@@ -65,7 +65,10 @@ export function ShortcutKeys() {
       if (action === "next-column") moveFocus(1, 0);
       if (action === "previous-column") moveFocus(-1, 0);
       if (action === "comment") {
-        if (comment) comment.focus();
+        if (comment) {
+          find("[data-shortcut='comments-tab']")?.click();
+          setTimeout(() => comment.focus()); // once the list is showing
+        }
         else if (target.matches("[data-card]")) {
           // Open the ticket with the comment field ready.
           sessionStorage.setItem("jotree-comment", "1");
