@@ -1,6 +1,6 @@
 "use client";
 
-import { DotsThreeIcon } from "@phosphor-icons/react/ssr";
+import { CaretDownIcon, CheckIcon, DotsThreeIcon } from "@phosphor-icons/react/ssr";
 import { Dialog } from "@/app/dialog";
 import { GrowthMark } from "@/app/growth-mark";
 import { STATUS_HINTS, TICKET_STATUSES, type TicketStatus } from "@/lib/ticket-fields";
@@ -17,7 +17,9 @@ export function MoveMenu({ ticket, status, move }: Props) {
       trigger={
         <>
           <DotsThreeIcon size={16} weight="bold" className="on-desktop" aria-hidden />
-          <span className="on-phone">Move to</span>
+          <span className="on-phone">
+            Move to <CaretDownIcon size={12} weight="bold" aria-hidden />
+          </span>
         </>
       }
     >
@@ -37,6 +39,7 @@ export function MoveMenu({ ticket, status, move }: Props) {
                 <GrowthMark status={target} filled={false} />
                 <span className="name">{target}</span>
                 <span className="hint">{STATUS_HINTS[target]}</span>
+                {target === status && <CheckIcon size={18} weight="bold" className="chosen" aria-hidden />}
               </button>
             </li>
           ))}

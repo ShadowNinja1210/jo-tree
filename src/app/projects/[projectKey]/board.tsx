@@ -194,6 +194,7 @@ export function Board(props: BoardProps) {
             <button
               key={status}
               type="button"
+              data-stage={status}
               aria-pressed={status === tab}
               onClick={() => setTab(status)}
             >
