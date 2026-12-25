@@ -39,18 +39,25 @@ describe.each([
     expect(contrast(t[name], t.column)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("high priority text is at least 4.5:1", () => {
-    expect(contrast(t.amber, t.surface)).toBeGreaterThanOrEqual(4.5);
+  it.each(["high", "low"])("%s priority text is at least 4.5:1 on a card", (name) => {
+    for (const background of ["card", "card-hover"]) {
+      expect(contrast(t[name], t[background]), background).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it.each(["text", "muted", "error"])("%s text is at least 4.5:1 on a card", (name) => {
+    for (const background of ["card", "card-hover"]) {
+      expect(contrast(t[name], t[background]), background).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   it.each(["passing", "running", "failing"])("the %s pill is at least 4.5:1", (state) => {
     expect(contrast(t[`${state}-text`], t[`${state}-fill`])).toBeGreaterThanOrEqual(4.5);
   });
 
-  it.each(["seed", "sapling", "growing", "tree"])("the %s mark is at least 3:1", (stage) => {
-    for (const background of ["surface", "column", "hover"]) {
-      expect(contrast(t[`stage-${stage}`], t[background]), background).toBeGreaterThanOrEqual(3);
-    }
+  it.each(["seed", "sapling", "growing", "tree"])("the %s label and mark can be read", (stage) => {
+    expect(contrast(t[`stage-${stage}`], t[`tint-${stage}`])).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(t["on-stage"], t[`stage-${stage}`])).toBeGreaterThanOrEqual(4.5);
   });
 
   it("text on the accent colour is at least 4.5:1", () => {
