@@ -239,14 +239,46 @@ summary.card {
   box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 30%);
 }
 
-.ticket header {
+/* Two classes, to win over the padding of .card. */
+.card.ticket {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 0.75rem;
 }
 
-.ticket p {
-  margin-block: 0.25rem 0.5rem;
+.ticket header,
+.ticket footer,
+.priority,
+.count {
+  display: flex;
+  align-items: center;
+}
+
+.ticket header {
+  gap: 0.5rem;
+  color: var(--muted);
+}
+
+.ticket .key {
+  flex: 1;
+  font-size: 0.75rem;
+}
+
+.ticket .title {
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.ticket footer {
+  gap: 0.75rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ticket footer > .priority {
+  margin-right: auto;
 }
 
 .ticket select {
@@ -254,18 +286,40 @@ summary.card {
 }
 
 .handle {
-  margin-left: auto;
+  display: grid;
+  place-items: center;
   min-width: 2.75rem;
+  padding: 0;
+  border: 0;
   cursor: grab;
   touch-action: none;
 }
 
-.priority {
-  font-size: 0.8125rem;
-  color: var(--muted);
+@media (min-width: 48rem) and (pointer: fine) {
+  .handle {
+    min-width: 1.5rem;
+    min-height: 1.5rem;
+  }
 }
 
-.priority.high,
+.mark {
+  flex: none;
+}
+
+.priority,
+.count {
+  gap: 0.25rem;
+}
+
+.priority {
+  color: var(--muted);
+  text-transform: capitalize;
+}
+
+.priority.high {
+  color: var(--text);
+}
+
 .priority.urgent {
   color: var(--error);
 }

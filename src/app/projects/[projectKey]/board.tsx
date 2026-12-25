@@ -13,12 +13,22 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
+import { ChatCircleIcon, DotsSixVerticalIcon, GitCommitIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
-import { type ReactNode, startTransition, useOptimistic, useState } from "react";
+import { type ReactNode, Suspense, startTransition, use, useOptimistic, useState } from "react";
 import { moveTicket } from "@/app/actions";
+import { GrowthMark } from "@/app/growth-mark";
+import { Priority } from "@/app/priority";
 import { TICKET_STATUSES, type TicketPriority, type TicketStatus } from "@/lib/ticket-fields";
 
-type Card = { key: string; title: string; status: TicketStatus; priority: TicketPriority };
+type Card = {
+  key: string;
+  title: string;
+  status: TicketStatus;
+  priority: TicketPriority;
+  comments: number;
+};
+type CommitCounts = Promise<Record<string, number>>;
 type Move = (key: string, status: TicketStatus) => void;
 
 // Drop into the column under the pointer. Keyboard dragging has no pointer, so use overlap.
@@ -27,7 +37,7 @@ const underPointer: CollisionDetection = (args) => {
   return args.pointerCoordinates ? hits : rectIntersection(args);
 };
 
-export function Board({ tickets }: { tickets: Card[] }) {
+export function Board({ tickets, commits }: { tickets: Card[]; commits: CommitCounts }) {
   // Show the move at once; React falls back to the saved tickets if saving fails.
   const [cards, showMove] = useOptimistic(
     tickets,
@@ -67,7 +77,7 @@ export function Board({ tickets }: { tickets: Card[] }) {
             return (
               <Column key={status} status={status} count={inColumn.length}>
                 {inColumn.map((card) => (
-                  <TicketCard key={card.key} card={card} move={move} />
+                  <TicketCard key={card.key} card={card} move={move} commits={commits} />
                 ))}
               </Column>
             );
@@ -91,7 +101,18 @@ function Column(props: { status: TicketStatus; count: number; children: ReactNod
   );
 }
 
-function TicketCard({ card, move }: { card: Card; move: Move }) {
+function CommitCount({ ticket, commits }: { ticket: string; commits: CommitCounts }) {
+  const count = use(commits)[ticket];
+  if (!count) return null;
+  return (
+    <span className="count" aria-label={`${count} commits`}>
+      <GitCommitIcon size={14} aria-hidden />
+      {count}
+    </span>
+  );
+}
+
+function TicketCard({ card, move, commits }: { card: Card; move: Move; commits: CommitCounts }) {
   const { setNodeRef, setActivatorNodeRef, attributes, listeners, transform, isDragging } =
     useDraggable({ id: card.key });
 
@@ -104,8 +125,8 @@ function TicketCard({ card, move }: { card: Card; move: Move }) {
       }
     >
       <header>
-        <strong>{card.key}</strong>
-        <span className={`priority ${card.priority}`}>{card.priority}</span>
+        <GrowthMark status={card.status} filled={card.comments > 0} />
+        <span className="key mono">{card.key}</span>
         {/* Only the handle drags, so swiping the card still scrolls the page. */}
         <button
           type="button"
@@ -115,12 +136,24 @@ function TicketCard({ card, move }: { card: Card; move: Move }) {
           {...attributes}
           {...listeners}
         >
-          ⠿
+          <DotsSixVerticalIcon size={16} aria-hidden />
         </button>
       </header>
-      <p>
-        <Link href={`/tickets/${card.key}`}>{card.title}</Link>
-      </p>
+      <Link className="title" href={`/tickets/${card.key}`}>
+        {card.title}
+      </Link>
+      <footer>
+        <Priority priority={card.priority} />
+        {card.comments > 0 && (
+          <span className="count" aria-label={`${card.comments} comments`}>
+            <ChatCircleIcon size={14} aria-hidden />
+            {card.comments}
+          </span>
+        )}
+        <Suspense>
+          <CommitCount ticket={card.key} commits={commits} />
+        </Suspense>
+      </footer>
       <select
         aria-label={`Status of ${card.key}`}
         value={card.status}
