@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import * as comments from "@/app/api/tickets/[ticketKey]/comments/route";
+import { commentCounts } from "@/lib/comments";
 import { Comment } from "@/lib/models";
 import { createProject, deleteProject } from "@/lib/projects";
 import { createTicket, deleteTicket } from "@/lib/tickets";
@@ -22,6 +23,13 @@ describe("comments API", () => {
     await add({ body: "second" });
     const list = await call(comments.GET, { params });
     expect(list.data.map((c: { body: string }) => c.body)).toEqual(["first", "second"]);
+  });
+
+  it("counts comments per ticket", async () => {
+    await add({ body: "one" });
+    await add({ body: "two" });
+    await createTicket("JT", { title: "Quiet" });
+    expect(await commentCounts("jt")).toEqual({ "JT-1": 2 });
   });
 
   it("rejects empty comments and unknown tickets", async () => {
