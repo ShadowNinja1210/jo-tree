@@ -11,6 +11,7 @@ import { commitCounts } from "@/lib/github";
 import { getProject, listProjects } from "@/lib/projects";
 import { listTickets } from "@/lib/tickets";
 import { Board } from "./board";
+import { CreateButton } from "./create-button";
 import { RepoForm } from "./repo-form";
 import { ShortcutKeys, ShortcutsButton } from "./shortcuts";
 import { Toolbar } from "./toolbar";
@@ -49,30 +50,43 @@ export default async function ProjectLayout({
     updatedAt: updatedAt.getTime(),
   }));
 
+  const repoSettings = (className: string) => (
+    <Dialog
+      title="GitHub repository"
+      triggerClass={`ghost repo mono ${className}`}
+      trigger={
+        <>
+          <GithubLogoIcon size={14} aria-hidden />
+          {project.repo || "Set repository"}
+        </>
+      }
+    >
+      <RepoForm projectKey={project.key} repo={project.repo ?? ""} />
+    </Dialog>
+  );
+
   return (
-    <Shell projects={projects.map(({ key, name }) => ({ key, name }))} current={project.key}
-      extra={<ShortcutsButton />}
+    <Shell
+      projects={projects.map(({ key, name }) => ({ key, name }))}
+      current={project.key}
+      extra={
+        <>
+          {repoSettings("on-phone")}
+          <ShortcutsButton />
+        </>
+      }
+      header={
+        <>
+          <h1>{project.name}</h1>
+          {repoSettings("on-desktop")}
+          {/* These read the search text from the address, which needs a Suspense boundary. */}
+          <Suspense>
+            <Toolbar projectKey={project.key} projectName={project.name} />
+          </Suspense>
+        </>
+      }
     >
       <ShortcutKeys />
-      <header className="topbar">
-        <h1>{project.name}</h1>
-        <Dialog
-          title="GitHub repository"
-          triggerClass="ghost repo mono"
-          trigger={
-            <>
-              <GithubLogoIcon size={14} aria-hidden />
-              {project.repo || "Set repository"}
-            </>
-          }
-        >
-          <RepoForm projectKey={project.key} repo={project.repo ?? ""} />
-        </Dialog>
-        {/* These read the search text from the address, which needs a Suspense boundary. */}
-        <Suspense>
-          <Toolbar projectKey={project.key} projectName={project.name} />
-        </Suspense>
-      </header>
       <main className="board-area">
         <Suspense>
           <Board
@@ -83,6 +97,9 @@ export default async function ProjectLayout({
           />
         </Suspense>
       </main>
+      <div className="bottom-bar">
+        <CreateButton projectKey={project.key} projectName={project.name} />
+      </div>
       {children}
     </Shell>
   );

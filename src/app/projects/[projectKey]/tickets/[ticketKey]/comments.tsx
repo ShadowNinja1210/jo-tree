@@ -27,7 +27,11 @@ export function Comments({ ticketKey, comments }: Props) {
   // On a phone the keyboard hides the list, so bring the new comment into view.
   useEffect(() => {
     if (comments.length > count.current && window.matchMedia("(max-width: 47.99rem)").matches) {
-      list.current?.firstElementChild?.scrollIntoView({ block: "center", behavior: "smooth" });
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      list.current?.firstElementChild?.scrollIntoView({
+        block: "center",
+        behavior: still ? "auto" : "smooth",
+      });
     }
     count.current = comments.length;
   }, [comments.length]);
