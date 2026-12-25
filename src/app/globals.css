@@ -726,7 +726,7 @@ main.board-area {
   border-radius: var(--radius-card) var(--radius-card) 0 0;
 }
 
-.column h2 {
+.column > header h2 {
   margin: 0;
   padding: 0 8px;
   border-radius: 4px;
@@ -864,6 +864,11 @@ dialog.sheet::backdrop {
 
 .choices .name {
   text-transform: capitalize;
+}
+
+.choices .chosen {
+  margin-left: auto;
+  color: var(--accent);
 }
 
 /* Toast */
@@ -1013,6 +1018,21 @@ button.panel-close {
 .panel-side dl,
 .panel-side dd {
   margin: 0;
+}
+
+.panel-side {
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+
+.panel-side h3 {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-side dl {
+  padding: 8px 16px 12px;
 }
 
 .detail {
@@ -1347,20 +1367,6 @@ button.danger:hover:not(:disabled) {
     letter-spacing: -0.5px;
   }
 
-  .panel-side {
-    gap: 0;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
-  }
-
-  .panel-side h3 {
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .panel-side dl {
-    padding: 8px 16px 12px;
-  }
 }
 
 /* The page behind an open dialog stays put. */
@@ -1495,16 +1501,21 @@ button.primary kbd {
     display: contents;
   }
 
-  .toolbar.show-q .search {
-    display: flex;
-    order: 2;
+  /* A line break in the top bar, so the two fields take the next row. */
+  .toolbar.show-find::after {
+    content: "";
+    order: 1;
     flex-basis: 100%;
   }
 
-  .toolbar.show-priority .phone-filter {
-    display: grid;
+  .toolbar.show-find .search {
+    display: flex;
+    order: 2;
+  }
+
+  .toolbar.show-find .phone-filter {
+    display: block;
     order: 3;
-    width: 100%;
   }
 
   main.settings {
@@ -1517,7 +1528,7 @@ button.primary kbd {
     z-index: 2;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    margin: 0 -1rem 1rem;
+    margin: -12px -12px 12px;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
   }
@@ -1528,21 +1539,21 @@ button.primary kbd {
     align-items: center;
     justify-content: center;
     gap: 0.125rem;
-    min-height: 3.75rem;
+    min-height: 3.5rem;
     padding: 0;
     font-size: 0.875rem;
-    color: var(--muted);
+    color: var(--text);
     background: none;
     border: 0;
-    border-bottom: 2px solid transparent;
+    border-bottom: 3px solid transparent;
     border-radius: 0;
-    font-weight: 400;
+    font-weight: 500;
   }
 
   .tabs button[aria-pressed="true"] {
-    color: var(--text);
+    color: var(--stage);
     font-weight: 600;
-    border-bottom-color: var(--accent);
+    border-bottom-color: var(--stage);
   }
 
   .tabs small {
@@ -1555,8 +1566,18 @@ button.primary kbd {
     display: none;
   }
 
+  .card.ticket {
+    padding: 14px;
+  }
+
+  .ticket .title {
+    font-size: 1rem;
+    line-height: 1.375rem;
+  }
+
   .ticket footer {
     min-height: var(--control);
+    margin-block: -6px -8px;
   }
 
   .move-slot {
@@ -1565,13 +1586,21 @@ button.primary kbd {
   }
 
   button.move {
-    padding: 0 0.75rem;
+    margin-right: -10px;
+    padding: 0 10px;
     color: var(--text);
     font-weight: 500;
   }
 
+  button.move span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.875rem;
+  }
+
   main.board-area {
-    padding: 0 1rem 9rem;
+    padding: 12px 12px 6.5rem;
   }
 
   /* The column header is hidden here. */
@@ -1589,14 +1618,62 @@ button.primary kbd {
     border-top: 1px solid var(--border);
   }
 
-  .bottom-bar button {
+  .bottom-bar > button {
     width: 100%;
     min-height: 3.25rem;
+    font-size: 1rem;
   }
 
   /* Above the Create button. */
   .toasts {
-    bottom: 5.5rem;
+    bottom: 6rem;
+  }
+
+  /* The new ticket form drops from the top, clear of the keyboard. */
+  dialog.create-sheet {
+    margin: 0 0 auto;
+    border-radius: 0 0 var(--radius-card) var(--radius-card);
+  }
+
+  /* Ticket: one column, with larger text and touch targets. */
+  .panel-body {
+    gap: 22px;
+    padding: 14px 16px 32px;
+    line-height: 1.5;
+  }
+
+  .panel-main {
+    gap: 22px;
+  }
+
+  .status-steps .tile {
+    width: 44px;
+    height: 44px;
+  }
+
+  .status-steps svg {
+    width: 34px;
+    height: 34px;
+  }
+
+  .status-steps li:not(:last-child)::after {
+    top: 29px;
+    left: calc(50% + 28px);
+    right: calc(-50% + 28px);
+  }
+
+  .activity-head button {
+    min-height: 44px;
+  }
+
+  /* No room for the date beside a commit's message. */
+  a.commit {
+    align-items: center;
+    min-height: 44px;
+  }
+
+  a.commit small {
+    display: none;
   }
 }
 

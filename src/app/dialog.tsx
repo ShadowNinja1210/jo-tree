@@ -8,13 +8,16 @@ type Props = {
   triggerClass?: string;
   triggerLabel?: string;
   title: string;
+  /** An extra class for this dialog. */
+  sheetClass?: string;
   /** Lets a keyboard shortcut find the button. */
   shortcut?: string;
   children: ReactNode | ((close: () => void) => ReactNode);
 };
 
 /** A button that opens a native dialog. On a phone it rises from the bottom. */
-export function Dialog({ trigger, triggerClass, triggerLabel, title, shortcut, children }: Props) {
+export function Dialog(props: Props) {
+  const { trigger, triggerClass, triggerLabel, sheetClass, title, shortcut, children } = props;
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   // The contents only exist while open, so every opening starts fresh.
@@ -38,7 +41,7 @@ export function Dialog({ trigger, triggerClass, triggerLabel, title, shortcut, c
       </button>
       <dialog
         ref={ref}
-        className="sheet"
+        className={sheetClass ? `sheet ${sheetClass}` : "sheet"}
         aria-labelledby={titleId}
         onClose={() => setOpen(false)}
         // A click on the dialog itself, not its contents, is a click on the backdrop.

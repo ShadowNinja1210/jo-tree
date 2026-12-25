@@ -19,6 +19,7 @@ export function CreateButton({ projectKey, projectName, shortcut, status = "seed
   return (
     <Dialog
       title={`New ticket in ${projectName}`}
+      sheetClass="create-sheet"
       triggerClass={inColumn ? "ghost column-create on-desktop" : "primary"}
       triggerLabel={inColumn ? `Create in ${status}` : undefined}
       shortcut={shortcut ? "create" : undefined}

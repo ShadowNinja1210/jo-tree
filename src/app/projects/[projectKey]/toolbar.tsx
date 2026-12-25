@@ -1,6 +1,6 @@
 "use client";
 
-import { FunnelIcon, MagnifyingGlassIcon } from "@phosphor-icons/react/ssr";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react/ssr";
 import { useRouter, useSearchParams, useSelectedLayoutSegment } from "next/navigation";
 import { useState } from "react";
 import { TICKET_PRIORITIES } from "@/lib/ticket-fields";
@@ -39,12 +39,15 @@ export function Toolbar({ projectKey, projectName }: { projectKey: string; proje
   const params = useSearchParams();
   const router = useRouter();
   const onSettings = useSelectedLayoutSegment() === "settings";
-  // On a phone the two fields hide behind buttons until asked for, or in use.
-  const [opened, setOpened] = useState({ q: false, priority: false });
-  const show = (name: "q" | "priority") => opened[name] || params.has(name);
-  const toggle = (name: "q" | "priority") => {
-    if (show(name)) setFilter(name, "");
-    setOpened({ ...opened, [name]: !show(name) });
+  // On a phone search and filter hide behind one button until asked for, or in use.
+  const [opened, setOpened] = useState(false);
+  const shown = opened || params.has("q") || params.has("priority");
+  const toggle = () => {
+    if (shown) {
+      setFilter("q", "");
+      setFilter("priority", "");
+    }
+    setOpened(!shown);
   };
   // Searching from the settings goes to the board, where the results are.
   const search = (value: string) => {
@@ -53,16 +56,17 @@ export function Toolbar({ projectKey, projectName }: { projectKey: string; proje
   };
 
   return (
-    <div className={`toolbar${show("q") ? " show-q" : ""}${show("priority") ? " show-priority" : ""}`}>
+    <div className={`toolbar${shown ? " show-find" : ""}`}>
       <span className="toggles">
-        <button type="button" className="ghost icon" aria-label="Search" aria-expanded={show("q")} onClick={() => toggle("q")}>
-          <MagnifyingGlassIcon size={20} aria-hidden />
+        <button
+          type="button"
+          className="ghost icon"
+          aria-label={onSettings ? "Search" : "Search and filter"}
+          aria-expanded={shown}
+          onClick={toggle}
+        >
+          <MagnifyingGlassIcon size={22} aria-hidden />
         </button>
-        {!onSettings && (
-          <button type="button" className="ghost icon" aria-label="Filter" aria-expanded={show("priority")} onClick={() => toggle("priority")}>
-            <FunnelIcon size={20} aria-hidden />
-          </button>
-        )}
       </span>
       <label className="search">
         <MagnifyingGlassIcon size={16} aria-hidden />
@@ -78,9 +82,11 @@ export function Toolbar({ projectKey, projectName }: { projectKey: string; proje
         <kbd className="on-desktop">/</kbd>
       </label>
       <CreateButton projectKey={projectKey} projectName={projectName} shortcut />
-      <span className="on-phone phone-filter">
-        <PriorityFilter />
-      </span>
+      {!onSettings && (
+        <span className="on-phone phone-filter">
+          <PriorityFilter />
+        </span>
+      )}
     </div>
   );
 }
