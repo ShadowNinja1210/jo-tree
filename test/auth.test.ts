@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vites
 import * as actions from "@/app/actions";
 import { signIn } from "@/app/login/actions";
 import Home from "@/app/page";
+import ProjectLayout from "@/app/projects/[projectKey]/layout";
 import ProjectPage from "@/app/projects/[projectKey]/page";
 import TicketPage from "@/app/tickets/[ticketKey]/page";
 import { Comment, Project, Ticket } from "@/lib/models";
@@ -75,7 +76,8 @@ describe("signing in", () => {
 describe("a signed-out visitor", () => {
   it.each([
     ["project list", () => Home()],
-    ["board", () => ProjectPage({ params: Promise.resolve({ projectKey: "JT" }) })],
+    ["board", () => ProjectLayout({ params: Promise.resolve({ projectKey: "JT" }), children: null })],
+    ["board page", () => ProjectPage()],
     ["ticket page", () => TicketPage({ params: Promise.resolve({ ticketKey: "JT-1" }) })],
   ])("cannot read the %s", async (_name, open) => {
     await expect(open()).rejects.toThrow("NEXT_REDIRECT");
