@@ -931,10 +931,12 @@ dialog.panel::backdrop {
   background: rgb(16 21 19 / 25%);
 }
 
+/* The header stays put; only the body below it scrolls. */
 .panel-box {
   position: relative;
+  display: flex;
+  flex-direction: column;
   height: 100%;
-  overflow-y: auto;
 }
 
 button.panel-close {
@@ -945,106 +947,225 @@ button.panel-close {
 
 .panel-head {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 0.5rem;
-  height: 3.5rem;
+  gap: 8px;
+  height: 56px;
   padding: 0 0.25rem 0 3.25rem;
   color: var(--muted);
   border-bottom: 1px solid var(--border);
 }
 
-.panel-head .mono {
-  flex: 1;
+.panel-head > .mono {
+  margin-right: auto;
+}
+
+.crumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 .panel-body {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem 0.75rem;
-  align-content: start;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 0;
+  overflow-y: auto;
   padding: 1rem;
   font-size: 1rem;
 }
 
-/* Phone: one list, with status and priority right under the title. */
 .panel-main,
 .panel-side {
-  display: contents;
-}
-
-.panel-body > * > * {
-  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
   min-width: 0;
-  order: 3;
 }
 
-.panel-main > .title {
-  order: 1;
+.panel-body > *,
+.panel-main > * {
+  flex: none;
 }
 
-.panel-side > .pick {
-  grid-column: auto;
-  order: 2;
-}
-
-.panel-side > dl {
-  order: 4;
-}
-
-.panel-side label {
-  display: grid;
-  gap: 0.25rem;
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-
-.panel-side dl {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0.25rem 0.75rem;
+.panel-body h3 {
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
 }
 
-.panel-side dt {
-  color: var(--muted);
-}
-
+.panel-body p,
+.panel-side dl,
 .panel-side dd {
   margin: 0;
 }
 
-.panel-main section {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+.detail {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  min-height: 36px;
 }
 
-.panel-main h2,
-.panel-main p {
-  margin: 0;
+.detail dt {
+  color: var(--muted);
 }
 
-.panel-main h2 span {
-  font-weight: 400;
-}
-
-.panel-main ul {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+/* Status, as the four stages. */
+.status-steps ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.panel-main .form {
-  margin: 0;
-  gap: 0.5rem;
+.status-steps li {
+  position: relative;
 }
 
-.panel-main .form button {
+.status-steps button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 0;
+  font-size: 0.875rem;
+}
+
+.status-steps .tile {
+  width: 36px;
+  height: 36px;
+  margin-bottom: 4px;
+  border-radius: var(--radius);
+}
+
+.status-steps svg {
+  width: 26px;
+  height: 26px;
+}
+
+.status-steps small {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.status-steps .current button,
+.status-steps .current button:hover {
+  background: var(--tint);
+  cursor: default;
+}
+
+.status-steps .current .name {
+  color: var(--stage);
+  font-weight: 600;
+}
+
+.status-steps .ahead .tile {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--border-input);
+  color: var(--muted);
+}
+
+.status-steps .ahead .name {
+  color: var(--muted);
+}
+
+/* The line to the next stage, coloured once it has been passed. */
+.status-steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 25px;
+  left: calc(50% + 24px);
+  right: calc(-50% + 24px);
+  height: 2px;
+  background: var(--border);
+}
+
+.status-steps li.passed::after {
+  background: var(--stage);
+}
+
+.activity {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.activity-head,
+.activity-head [role="group"] {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.activity-head h3 {
+  margin-right: 8px !important;
+}
+
+.activity-head button {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.activity-head button[aria-pressed="true"] {
+  color: var(--stage-tree);
+  background: var(--tint-tree);
+}
+
+.activity ul {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.activity section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.comment-form {
+  gap: 8px;
+  margin: 0;
+}
+
+.comment-form textarea {
+  min-height: 44px;
+  padding-block: 10px;
+  field-sizing: content;
+  resize: none;
+}
+
+/* The button appears once there is something to send. */
+.comment-form button {
+  display: none;
   justify-self: end;
+}
+
+.comment-form:focus-within button,
+.comment-form:has(textarea:not(:placeholder-shown)) button {
+  display: block;
 }
 
 .inline textarea {
@@ -1064,19 +1185,62 @@ button.panel-close {
 }
 
 .inline.title textarea {
-  font-size: 1.25rem;
+  font-size: 1.375rem;
   font-weight: 600;
-  letter-spacing: -0.3px;
+  letter-spacing: -0.4px;
 }
 
 .inline.description textarea {
-  font-size: 1rem;
+  min-height: 0;
+  font-size: inherit;
+  line-height: 1.5;
 }
 
+/* Takes no room until there is something to say. */
 .save-state {
   display: block;
-  min-height: 1.25rem;
   font-size: 0.8125rem;
+}
+
+.pick-box {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.priority-pick select {
+  font-weight: 500;
+  background: none;
+  border-color: transparent;
+}
+
+.priority-pick select:hover {
+  border-color: var(--border-input);
+}
+
+.priority-pick.low .pick-box,
+.priority-pick.low select {
+  color: var(--low);
+}
+
+.priority-pick.high .pick-box,
+.priority-pick.high select {
+  color: var(--high);
+}
+
+.priority-pick.urgent .pick-box,
+.priority-pick.urgent select {
+  color: var(--error);
+}
+
+.priority-pick option {
+  color: var(--text);
+  background: var(--surface);
+}
+
+a.build-link {
+  gap: 6px;
+  color: var(--muted);
 }
 
 a.commit {
@@ -1122,7 +1286,7 @@ button.danger:hover:not(:disabled) {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  width: min(45rem, 100%);
+  width: 100%;
   padding: 1.5rem;
   background: var(--surface);
   box-shadow: var(--shadow-panel);
@@ -1141,8 +1305,8 @@ button.danger:hover:not(:disabled) {
 
 @media (min-width: 48rem) {
   dialog.panel {
-    width: min(56rem, calc(100% - 4rem));
-    height: min(48rem, 85dvh);
+    width: min(67.5rem, calc(100% - 4rem));
+    height: min(38.75rem, 85dvh);
     margin: auto;
     /* Keeps the scrollbar inside the rounded corners. */
     overflow: hidden;
@@ -1150,51 +1314,55 @@ button.danger:hover:not(:disabled) {
   }
 
   dialog.panel::backdrop {
-    background: rgb(16 21 19 / 45%);
+    background: rgb(16 21 19 / 50%);
   }
 
   .panel-loading {
     inset: 0;
     margin: auto;
-    width: min(56rem, calc(100% - 4rem));
-    height: min(48rem, 85dvh);
+    width: min(67.5rem, calc(100% - 4rem));
+    height: min(38.75rem, 85dvh);
     border-radius: var(--radius-card);
   }
 
   button.panel-close {
-    right: 0.75rem;
+    right: 16px;
     left: auto;
-    top: 0.625rem;
+    top: 10px;
   }
 
   .panel-head {
-    padding: 0 3.5rem 0 1.5rem;
+    padding: 0 60px 0 28px;
+    border-bottom: 0;
   }
 
   .panel-body {
-    grid-template-columns: minmax(0, 1fr) 11.5rem;
-    gap: 1.5rem;
-    padding: 1.5rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-content: start;
+    align-items: start;
+    gap: 32px;
+    padding: 4px 28px 28px;
     font-size: 0.875rem;
   }
 
-  .panel-main,
-  .panel-side {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-    min-width: 0;
-  }
-
   .panel-main {
-    grid-column: 1;
-    grid-row: 1;
+    gap: 22px;
   }
 
   .panel-side {
-    grid-column: 2;
-    grid-row: 1;
-    gap: 0.75rem;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+  }
+
+  .panel-side h3 {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .panel-side dl {
+    padding: 8px 16px 12px;
   }
 }
 

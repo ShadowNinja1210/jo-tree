@@ -1,3 +1,4 @@
+import { ArrowSquareOutIcon } from "@phosphor-icons/react/ssr";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BuildBadge } from "@/app/build-badge";
@@ -8,10 +9,13 @@ import { listComments } from "@/lib/comments";
 import { connectDatabase } from "@/lib/db";
 import { ApiError } from "@/lib/errors";
 import { getTicket } from "@/lib/tickets";
+import { loadProject } from "../../../data";
+import { Activity } from "./activity";
 import { Comments } from "./comments";
-import { Commits } from "./commits";
+import { CommitSummary, Commits } from "./commits";
+import { CopyLink } from "./copy-link";
 import { DeleteTicket } from "./delete-ticket";
-import { InlineField, PrioritySelect, StatusSelect } from "./fields";
+import { InlineField, PrioritySelect, StatusSteps } from "./fields";
 import { LocalTime } from "./local-time";
 import { TicketPanel } from "./panel";
 
@@ -19,14 +23,20 @@ export const dynamic = "force-dynamic";
 
 type Params = { projectKey: string; ticketKey: string };
 
-// No build, or GitHub unavailable: show nothing.
-async function TicketBuild({ ticketKey }: { ticketKey: string }) {
+// No build, or GitHub unavailable: no row.
+async function BuildRow({ ticketKey }: { ticketKey: string }) {
   const build = await ticketBuild(ticketKey).catch(() => undefined);
   if (!build) return null;
   return (
-    <a className="build-link" href={build.url} target="_blank" rel="noreferrer">
-      <BuildBadge state={build.state} />
-    </a>
+    <div className="detail build-row">
+      <dt>Build</dt>
+      <dd>
+        <a className="build-link" href={build.url} target="_blank" rel="noreferrer">
+          <BuildBadge state={build.state} />
+          <ArrowSquareOutIcon size={14} aria-hidden />
+        </a>
+      </dd>
+    </div>
   );
 }
 
@@ -40,49 +50,93 @@ export default async function TicketPage({ params }: { params: Promise<Params> }
   });
   // /projects/AB/tickets/JT-1 is not an address.
   if (ticket.projectKey !== projectKey.toUpperCase()) notFound();
-  const comments = await listComments(ticket.key);
+  const [project, comments] = await Promise.all([
+    loadProject(ticket.projectKey),
+    listComments(ticket.key),
+  ]);
   const { key, title, description, status, priority } = ticket;
 
   return (
     // A new panel for each ticket, so no typed text carries over.
     <TicketPanel key={key} projectKey={ticket.projectKey} label={`${key} ${title}`}>
       <header className="panel-head">
+        <span className="crumb on-desktop">
+          <span className="project-tile" aria-hidden>
+            {project.key}
+          </span>
+          {project.name}
+          <span aria-hidden>/</span>
+        </span>
         <GrowthMark status={status} filled={comments.length > 0} />
         <span className="mono">{key}</span>
+        <CopyLink />
         <DeleteTicket ticketKey={key} comments={comments.length} />
       </header>
       <div className="panel-body">
         <div className="panel-main">
           <InlineField ticketKey={key} name="title" label="Title" value={title} />
-          <InlineField ticketKey={key} name="description" label="Description" value={description} />
-          <Comments
-            ticketKey={key}
-            comments={comments
-              .map(({ body, createdAt }) => ({ body, createdAt: createdAt.toISOString() }))
-              .reverse()}
+          <StatusSteps ticketKey={key} value={status} filled={comments.length > 0} />
+          <div className="description-block">
+            <h3 className="on-desktop">Description</h3>
+            <InlineField ticketKey={key} name="description" label="Description" value={description} />
+          </div>
+          <Activity
+            commentCount={comments.length}
+            // GitHub can be slow, so the rest of the ticket does not wait for it.
+            commitsLabel={
+              <Suspense fallback="Commits">
+                <CommitSummary ticketKey={key} as="tab" />
+              </Suspense>
+            }
+            comments={
+              <Comments
+                ticketKey={key}
+                comments={comments
+                  .map(({ body, createdAt }) => ({ body, createdAt: createdAt.toISOString() }))
+                  .reverse()}
+              />
+            }
+            commits={
+              <Suspense fallback={<p className="hint">Loading commits…</p>}>
+                <Commits ticketKey={key} />
+              </Suspense>
+            }
           />
-          {/* GitHub can be slow, so the rest of the ticket does not wait for it. */}
-          <Suspense fallback={<p className="hint">Loading commits…</p>}>
-            <Commits ticketKey={key} />
-          </Suspense>
         </div>
-        <div className="panel-side">
-          <StatusSelect ticketKey={key} value={status} />
-          <PrioritySelect ticketKey={key} value={priority} />
-          <Suspense>
-            <TicketBuild ticketKey={key} />
-          </Suspense>
+        <aside className="panel-side">
+          <h3 className="on-desktop">Details</h3>
           <dl>
-            <dt>Created</dt>
-            <dd>
-              <LocalTime iso={ticket.createdAt.toISOString()} />
-            </dd>
-            <dt>Updated</dt>
-            <dd>
-              <LocalTime iso={ticket.updatedAt.toISOString()} />
-            </dd>
+            <div className="detail priority-row">
+              <dt>Priority</dt>
+              <dd>
+                <PrioritySelect ticketKey={key} value={priority} />
+              </dd>
+            </div>
+            <Suspense>
+              <BuildRow ticketKey={key} />
+            </Suspense>
+            <div className="detail on-desktop">
+              <dt>Commits</dt>
+              <dd>
+                <Suspense fallback="…">
+                  <CommitSummary ticketKey={key} as="detail" />
+                </Suspense>
+              </dd>
+            </div>
+            <div className="detail on-desktop">
+              <dt>Created</dt>
+              <dd>
+                <LocalTime iso={ticket.createdAt.toISOString()} />
+              </dd>
+            </div>
+            <div className="detail on-desktop">
+              <dt>Updated</dt>
+              <dd>
+                <LocalTime iso={ticket.updatedAt.toISOString()} />
+              </dd>
+            </div>
           </dl>
-        </div>
+        </aside>
       </div>
     </TicketPanel>
   );
