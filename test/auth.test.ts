@@ -4,9 +4,11 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vites
 import * as actions from "@/app/actions";
 import { signIn } from "@/app/login/actions";
 import Home from "@/app/page";
+import BoardLayout from "@/app/projects/[projectKey]/(board)/layout";
+import ProjectPage from "@/app/projects/[projectKey]/(board)/page";
+import TicketPage from "@/app/projects/[projectKey]/(board)/tickets/[ticketKey]/page";
 import ProjectLayout from "@/app/projects/[projectKey]/layout";
-import ProjectPage from "@/app/projects/[projectKey]/page";
-import TicketPage from "@/app/projects/[projectKey]/tickets/[ticketKey]/page";
+import SettingsPage from "@/app/projects/[projectKey]/settings/page";
 import OldTicketPage from "@/app/tickets/[ticketKey]/page";
 import { Comment, Project, Ticket } from "@/lib/models";
 import { createProject } from "@/lib/projects";
@@ -77,7 +79,9 @@ describe("signing in", () => {
 describe("a signed-out visitor", () => {
   it.each([
     ["project list", () => Home()],
-    ["board", () => ProjectLayout({ params: Promise.resolve({ projectKey: "JT" }), children: null })],
+    ["project header", () => ProjectLayout({ params: Promise.resolve({ projectKey: "JT" }), children: null })],
+    ["board", () => BoardLayout({ params: Promise.resolve({ projectKey: "JT" }), children: null })],
+    ["settings", () => SettingsPage({ params: Promise.resolve({ projectKey: "JT" }) })],
     ["board page", () => ProjectPage()],
     ["ticket panel", () => TicketPage({ params: Promise.resolve({ projectKey: "JT", ticketKey: "JT-1" }) })],
     ["old ticket address", () => OldTicketPage({ params: Promise.resolve({ ticketKey: "JT-1" }) })],

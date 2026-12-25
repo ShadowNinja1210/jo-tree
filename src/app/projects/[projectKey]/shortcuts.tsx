@@ -119,16 +119,10 @@ export function ShortcutsButton() {
   return (
     <Dialog
       title="Keyboard shortcuts"
-      triggerClass="ghost quiet"
+      triggerClass="ghost icon"
+      triggerLabel="Shortcuts"
       shortcut="help"
-      trigger={
-        <>
-          <span>
-            <KeyboardIcon size={16} aria-hidden />
-          </span>
-          Shortcuts
-        </>
-      }
+      trigger={<KeyboardIcon size={20} aria-hidden />}
     >
       <List />
     </Dialog>

@@ -24,8 +24,8 @@ export function CreateButton({ projectKey, projectName, shortcut, status = "seed
       shortcut={shortcut ? "create" : undefined}
       trigger={
         <>
-          {inColumn && <PlusIcon size={16} aria-hidden />}
-          Create{shortcut && <kbd className="on-desktop">C</kbd>}
+          <PlusIcon size={16} aria-hidden />
+          Create
         </>
       }
     >
