@@ -8,7 +8,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     axum::serve(
         listener,
-        jotree_mcp::app(jotree_mcp::allowed_hosts(), jotree_mcp::Token::from_env()),
+        jotree_mcp::app(
+            jotree_mcp::allowed_hosts(),
+            jotree_mcp::Token::from_env(),
+            jotree_mcp::JoTree::new(jotree_mcp::Api::from_env()),
+        ),
     )
     .with_graceful_shutdown(async {
         let _ = tokio::signal::ctrl_c().await;

@@ -1,7 +1,20 @@
 # JoTree MCP server
 
 A remote MCP server for Claude, written in Rust with the official `rmcp` SDK.
-So far it has one tool, `ping`.
+It calls JoTree's HTTP API and never touches MongoDB.
+
+| Tool             | What it does                                  |
+| ---------------- | --------------------------------------------- |
+| `list_projects`  | All projects                                  |
+| `create_project` | New project                                   |
+| `list_tickets`   | A project's tickets, optionally one column    |
+| `get_ticket`     | One ticket with its comments                  |
+| `create_ticket`  | New ticket                                    |
+| `update_ticket`  | Change title, description, status or priority |
+| `add_comment`    | Comment on a ticket                           |
+| `ping`           | Check the server is reachable                 |
+
+There is no delete tool.
 
 ## Run it
 
@@ -29,14 +42,16 @@ $b = New-Object byte[] 32
 
 1. Vercel, project `jotree-mcp`, Settings, Environment Variables: add
    `MCP_AUTH_TOKEN` for Production, marked Sensitive. Then redeploy.
-2. Claude, Settings, Connectors, Add custom connector: the address above, with
-   the request header `Authorization` set to `Bearer <token>`.
+2. Claude, Settings, Connectors, Add custom connector: the address above,
+   sign-in method "API key", send as `Authorization: Bearer`, then paste the
+   token on its own.
 
 ## Layout
 
 | File            | What it holds                              |
 | --------------- | ------------------------------------------ |
 | `src/server.rs` | The tools                                  |
+| `src/api.rs`    | Calls to JoTree                            |
 | `src/auth.rs`   | The token check                            |
 | `src/lib.rs`    | HTTP settings and routes                   |
 | `src/main.rs`   | Starts the server on this computer         |
@@ -46,5 +61,12 @@ The server is stateless, because Vercel may send each request to a different
 instance. It only answers to known `Host` names; add a custom domain with
 `MCP_ALLOWED_HOSTS`.
 
-This token only lets Claude reach the server. The server will use a different
-one, `JOTREE_API_TOKEN`, to reach JoTree.
+## Reaching JoTree
+
+The token above only lets Claude reach this server. The server uses a second
+one, `JOTREE_API_TOKEN`, to reach JoTree: add it to the `jotree-mcp` project
+(Production, Sensitive) with the same value the web app has, then redeploy. It
+is only ever sent in the request header, never returned or logged.
+
+`JOTREE_URL` changes which JoTree is used (default
+https://jo-tree.vercel.app). It must use https, except on this computer.

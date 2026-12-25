@@ -18,8 +18,12 @@ A Jira-style ticket board for all my projects. Runs locally first.
 - JT-3 drag-and-drop board (Seed, Sapling, Growing, Tree)
 - JT-4 ticket page with comments
 - JT-5 GitHub commits shown on each ticket
+- JT-6 login: protect all web pages and server actions, only I can access
+- JT-7 deploy to Vercel with MongoDB Atlas, only after JT-6 is merged
 - JT-8 Rust MCP server
+- JT-9 optional home-server copy
 - JT-10 Expo app
+- JT-11 UI redesign, following `docs/jt-11-wireframes.html`
 
 Each ticket has a title, description, status and priority.
 
