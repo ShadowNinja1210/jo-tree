@@ -16,7 +16,7 @@ import {
 } from "@dnd-kit/core";
 import { ChatCircleIcon, GitCommitIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { unstable_rethrow, useSearchParams } from "next/navigation";
 import {
   type ReactNode,
   Suspense,
@@ -84,6 +84,7 @@ export function Board(props: { projectKey: string; tickets: Card[]; commits: Com
   const priority = params.get("priority") ?? "";
   const filtering = Boolean(query.trim() || priority);
   const shown = filterCards(cards, query, priority);
+  const search = params.size ? `?${params}` : "";
 
   const sensors = useSensors(
     // Mouse only: on touch screens a swipe scrolls, and "Move" does the moving.
@@ -97,7 +98,10 @@ export function Board(props: { projectKey: string; tickets: Card[]; commits: Com
   function save(key: string, from: TicketStatus, to: TicketStatus, undoable: boolean) {
     startTransition(async () => {
       showMove({ key, status: to });
-      const error = await moveTicket(key, to);
+      const error = await moveTicket(key, to).catch((thrown: unknown) => {
+        unstable_rethrow(thrown); // an expired session redirects by throwing
+        return "offline";
+      });
       const id = Date.now();
       if (error) {
         setNotice({
@@ -170,7 +174,13 @@ export function Board(props: { projectKey: string; tickets: Card[]; commits: Com
             return (
               <Column key={status} status={status} count={all.length}>
                 {visible.map((card) => (
-                  <TicketCard key={card.key} card={card} move={move} commits={props.commits} />
+                  <TicketCard
+                    key={card.key}
+                    card={card}
+                    href={`/projects/${props.projectKey}/tickets/${card.key}${search}`}
+                    move={move}
+                    commits={props.commits}
+                  />
                 ))}
                 {all.length === 0 && !filtering && (
                   <p className="hint">Nothing {STATUS_HINTS[status].toLowerCase()} yet.</p>
@@ -216,7 +226,17 @@ function CommitCount({ ticket, commits }: { ticket: string; commits: CommitCount
   );
 }
 
-function TicketCard({ card, move, commits }: { card: Card; move: Move; commits: CommitCounts }) {
+function TicketCard({
+  card,
+  href,
+  move,
+  commits,
+}: {
+  card: Card;
+  href: string;
+  move: Move;
+  commits: CommitCounts;
+}) {
   const { setNodeRef, setActivatorNodeRef, attributes, listeners, transform, isDragging } =
     useDraggable({ id: card.key, attributes: { role: "group" } });
 
@@ -243,7 +263,7 @@ function TicketCard({ card, move, commits }: { card: Card; move: Move; commits: 
           <MoveMenu ticket={card.key} status={card.status} move={(to) => move(card.key, to)} />
         </span>
       </header>
-      <Link className="title" href={`/tickets/${card.key}`} draggable={false}>
+      <Link className="title" href={href} scroll={false} draggable={false}>
         {card.title}
       </Link>
       <footer>
