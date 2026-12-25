@@ -4,8 +4,9 @@ import {
   type CollisionDetection,
   DndContext,
   type DragEndEvent,
+  type KeyboardCoordinateGetter,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
   pointerWithin,
   rectIntersection,
   useDraggable,
@@ -13,21 +14,28 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { ChatCircleIcon, DotsSixVerticalIcon, GitCommitIcon } from "@phosphor-icons/react/ssr";
+import { ChatCircleIcon, GitCommitIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
-import { type ReactNode, Suspense, startTransition, use, useOptimistic, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import {
+  type ReactNode,
+  Suspense,
+  startTransition,
+  use,
+  useCallback,
+  useOptimistic,
+  useState,
+} from "react";
 import { moveTicket } from "@/app/actions";
 import { GrowthMark } from "@/app/growth-mark";
 import { Priority } from "@/app/priority";
-import { TICKET_STATUSES, type TicketPriority, type TicketStatus } from "@/lib/ticket-fields";
+import { type Card, filterCards, latestCards, sortCards, TREE_LIMIT } from "@/lib/board";
+import { STATUS_HINTS, TICKET_STATUSES, type TicketStatus } from "@/lib/ticket-fields";
+import { CreateButton } from "./create-button";
+import { MoveMenu } from "./move-menu";
+import { type Notice, Toast } from "./toast";
+import { setFilter } from "./toolbar";
 
-type Card = {
-  key: string;
-  title: string;
-  status: TicketStatus;
-  priority: TicketPriority;
-  comments: number;
-};
 type CommitCounts = Promise<Record<string, number>>;
 type Move = (key: string, status: TicketStatus) => void;
 
@@ -37,53 +45,147 @@ const underPointer: CollisionDetection = (args) => {
   return args.pointerCoordinates ? hits : rectIntersection(args);
 };
 
-export function Board({ tickets, commits }: { tickets: Card[]; commits: CommitCounts }) {
+// Left and right arrows jump a whole column.
+const byColumn: KeyboardCoordinateGetter = (event, { currentCoordinates }) => {
+  const step = (document.querySelector<HTMLElement>(".column")?.offsetWidth ?? 280) + 16;
+  const moves: Record<string, [number, number]> = {
+    ArrowLeft: [-step, 0],
+    ArrowRight: [step, 0],
+    ArrowUp: [0, -40],
+    ArrowDown: [0, 40],
+  };
+  const by = moves[event.code];
+  if (!by) return;
+  event.preventDefault();
+  return { x: currentCoordinates.x + by[0], y: currentCoordinates.y + by[1] };
+};
+
+// Releasing a dragged card over its title must not also open the ticket.
+function swallowNextClick() {
+  const swallow = (event: Event) => event.preventDefault();
+  window.addEventListener("click", swallow, { capture: true, once: true });
+  setTimeout(() => window.removeEventListener("click", swallow, { capture: true }), 100);
+}
+
+const title = (status: TicketStatus) => status[0].toUpperCase() + status.slice(1);
+
+export function Board(props: { projectKey: string; tickets: Card[]; commits: CommitCounts }) {
   // Show the move at once; React falls back to the saved tickets if saving fails.
   const [cards, showMove] = useOptimistic(
-    tickets,
+    props.tickets,
     (current, move: { key: string; status: TicketStatus }) =>
       current.map((card) => (card.key === move.key ? { ...card, status: move.status } : card)),
   );
-  const [error, setError] = useState<string>();
+  const [notice, setNotice] = useState<Notice>();
+  const dismiss = useCallback(() => setNotice(undefined), []);
+  const [showOlder, setShowOlder] = useState(false);
+  const params = useSearchParams();
+  const query = params.get("q") ?? "";
+  const priority = params.get("priority") ?? "";
+  const filtering = Boolean(query.trim() || priority);
+  const shown = filterCards(cards, query, priority);
+
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor),
+    // Mouse only: on touch screens a swipe scrolls, and "Move" does the moving.
+    useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, {
+      keyboardCodes: { start: ["Space"], end: ["Space"], cancel: ["Escape"] },
+      coordinateGetter: byColumn,
+    }),
   );
 
-  const move: Move = (key, status) => {
-    if (cards.find((card) => card.key === key)?.status === status) return;
+  function save(key: string, from: TicketStatus, to: TicketStatus, undoable: boolean) {
     startTransition(async () => {
-      showMove({ key, status });
-      setError(await moveTicket(key, status));
+      showMove({ key, status: to });
+      const error = await moveTicket(key, to);
+      const id = Date.now();
+      if (error) {
+        setNotice({
+          id,
+          text: `${key} is back in ${title(from)}. Not saved.`,
+          action: "Try again",
+          run: () => save(key, from, to, undoable),
+        });
+      } else if (undoable) {
+        setNotice({
+          id,
+          text: `${key} moved to ${title(to)}`,
+          action: "Undo",
+          run: () => save(key, to, from, false),
+        });
+      }
     });
+  }
+
+  const move: Move = (key, status) => {
+    const from = cards.find((card) => card.key === key)?.status;
+    if (from && from !== status) save(key, from, status, true);
   };
 
   const onDragEnd = ({ active, over }: DragEndEvent) => {
+    swallowNextClick();
     if (over) move(String(active.id), over.id as TicketStatus);
   };
 
+  if (cards.length === 0) {
+    return (
+      <div className="empty">
+        <GrowthMark status="seed" filled={false} />
+        <h2>No tickets yet</h2>
+        <p>A title is enough. It starts in Seed.</p>
+        <CreateButton projectKey={props.projectKey} />
+      </div>
+    );
+  }
+
   return (
     <>
-      {error && <p role="alert" className="down">{error}</p>}
+      {filtering && shown.length === 0 && (
+        <div className="empty">
+          <p>No tickets match your search and filter.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setFilter("q", "");
+              setFilter("priority", "");
+            }}
+          >
+            Clear search and filters
+          </button>
+        </div>
+      )}
       <DndContext
         id="board"
         sensors={sensors}
         collisionDetection={underPointer}
         onDragEnd={onDragEnd}
+        onDragCancel={swallowNextClick}
       >
         <div className="board">
           {TICKET_STATUSES.map((status) => {
-            const inColumn = cards.filter((card) => card.status === status);
+            const all = shown.filter((card) => card.status === status);
+            // A search shows every match, however old.
+            const limited = status === "tree" && !filtering && !showOlder;
+            const visible = limited ? latestCards(all) : sortCards(all);
             return (
-              <Column key={status} status={status} count={inColumn.length}>
-                {inColumn.map((card) => (
-                  <TicketCard key={card.key} card={card} move={move} commits={commits} />
+              <Column key={status} status={status} count={all.length}>
+                {visible.map((card) => (
+                  <TicketCard key={card.key} card={card} move={move} commits={props.commits} />
                 ))}
+                {all.length === 0 && !filtering && (
+                  <p className="hint">Nothing {STATUS_HINTS[status].toLowerCase()} yet.</p>
+                )}
+                {status === "tree" && !filtering && all.length > TREE_LIMIT && (
+                  <button type="button" className="ghost" onClick={() => setShowOlder(!showOlder)}>
+                    {showOlder ? "Show fewer" : `Show older (${all.length - TREE_LIMIT})`}
+                  </button>
+                )}
               </Column>
             );
           })}
         </div>
       </DndContext>
+      <Toast notice={notice} dismiss={dismiss} />
     </>
   );
 }
@@ -93,9 +195,11 @@ function Column(props: { status: TicketStatus; count: number; children: ReactNod
 
   return (
     <section ref={setNodeRef} className={isOver ? "column over" : "column"}>
-      <h2>
-        {props.status} <span>{props.count}</span>
-      </h2>
+      <header>
+        <h2>{title(props.status)}</h2>
+        <span className="hint">{STATUS_HINTS[props.status]}</span>
+        <span className="total">{props.count}</span>
+      </header>
       {props.children}
     </section>
   );
@@ -114,32 +218,32 @@ function CommitCount({ ticket, commits }: { ticket: string; commits: CommitCount
 
 function TicketCard({ card, move, commits }: { card: Card; move: Move; commits: CommitCounts }) {
   const { setNodeRef, setActivatorNodeRef, attributes, listeners, transform, isDragging } =
-    useDraggable({ id: card.key });
+    useDraggable({ id: card.key, attributes: { role: "group" } });
 
   return (
     <article
-      ref={setNodeRef}
+      // Both refs are the card, so Space on the link or menu inside does not pick it up.
+      ref={(node) => {
+        setNodeRef(node);
+        setActivatorNodeRef(node);
+      }}
       className={isDragging ? "card ticket dragging" : "card ticket"}
       style={
         transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : undefined
       }
+      {...attributes}
+      {...listeners}
+      aria-label={`${card.key} ${card.title}`}
     >
       <header>
         <GrowthMark status={card.status} filled={card.comments > 0} />
         <span className="key mono">{card.key}</span>
-        {/* Only the handle drags, so swiping the card still scrolls the page. */}
-        <button
-          type="button"
-          ref={setActivatorNodeRef}
-          className="handle"
-          aria-label={`Drag ${card.key}`}
-          {...attributes}
-          {...listeners}
-        >
-          <DotsSixVerticalIcon size={16} aria-hidden />
-        </button>
+        {/* Keep presses on the menu from starting a drag. */}
+        <span onMouseDown={(event) => event.stopPropagation()}>
+          <MoveMenu ticket={card.key} status={card.status} move={(to) => move(card.key, to)} />
+        </span>
       </header>
-      <Link className="title" href={`/tickets/${card.key}`}>
+      <Link className="title" href={`/tickets/${card.key}`} draggable={false}>
         {card.title}
       </Link>
       <footer>
@@ -154,15 +258,6 @@ function TicketCard({ card, move, commits }: { card: Card; move: Move; commits: 
           <CommitCount ticket={card.key} commits={commits} />
         </Suspense>
       </footer>
-      <select
-        aria-label={`Status of ${card.key}`}
-        value={card.status}
-        onChange={(event) => move(card.key, event.target.value as TicketStatus)}
-      >
-        {TICKET_STATUSES.map((status) => (
-          <option key={status}>{status}</option>
-        ))}
-      </select>
     </article>
   );
 }

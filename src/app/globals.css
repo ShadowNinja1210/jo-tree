@@ -186,59 +186,6 @@ button:disabled {
   white-space: pre-line;
 }
 
-main.wide {
-  max-width: 80rem;
-}
-
-summary.card {
-  cursor: pointer;
-}
-
-/* Phones: columns stack. Wider screens: side by side. */
-.board {
-  display: grid;
-  gap: 0.75rem;
-  margin-top: 1rem;
-}
-
-@media (min-width: 48rem) {
-  .board {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    align-items: stretch;
-  }
-}
-
-.column {
-  display: grid;
-  gap: 0.5rem;
-  align-content: start;
-  min-height: 6rem;
-  padding: 0.5rem;
-  border: 1px dashed var(--border);
-  border-radius: 0.75rem;
-}
-
-.column.over {
-  border-color: var(--accent);
-}
-
-.column h2 {
-  margin: 0;
-  font-size: 1rem;
-  text-transform: capitalize;
-}
-
-.ticket {
-  background: var(--surface);
-  overflow-wrap: anywhere;
-}
-
-.ticket.dragging {
-  position: relative;
-  z-index: 1;
-  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 30%);
-}
-
 /* Two classes, to win over the padding of .card. */
 .card.ticket {
   display: flex;
@@ -281,27 +228,6 @@ summary.card {
   margin-right: auto;
 }
 
-.ticket select {
-  width: 100%;
-}
-
-.handle {
-  display: grid;
-  place-items: center;
-  min-width: 2.75rem;
-  padding: 0;
-  border: 0;
-  cursor: grab;
-  touch-action: none;
-}
-
-@media (min-width: 48rem) and (pointer: fine) {
-  .handle {
-    min-width: 1.5rem;
-    min-height: 1.5rem;
-  }
-}
-
 .mark {
   flex: none;
 }
@@ -337,4 +263,398 @@ summary.card {
   margin: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* Buttons */
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--accent);
+  filter: brightness(1.08);
+}
+
+button.ghost {
+  background: none;
+  border-color: transparent;
+}
+
+button.ghost:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+button.icon {
+  display: grid;
+  place-items: center;
+  min-width: var(--control);
+  padding: 0;
+  color: var(--muted);
+}
+
+/* Shell */
+.shell {
+  display: flex;
+  min-height: 100dvh;
+}
+
+.shell > aside {
+  display: none;
+}
+
+.shell nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.shell nav p {
+  margin: 0;
+  padding: 0.5rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.shell nav a,
+.shell nav button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: var(--control);
+  padding: 0 0.5rem;
+  border-radius: var(--radius);
+  text-decoration: none;
+  text-align: left;
+  font-size: var(--control-text);
+}
+
+.shell nav a:hover,
+.shell nav a[aria-current="page"] {
+  background: var(--hover);
+}
+
+.shell nav a[aria-current="page"] {
+  font-weight: 500;
+}
+
+.shell nav span {
+  display: inline-flex;
+  width: 1.5rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.shell nav .quiet {
+  color: var(--muted);
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.phone-menu {
+  padding: 0.25rem 0.5rem;
+}
+
+button.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+@media (min-width: 48rem) {
+  .shell > aside {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 13rem;
+    flex: none;
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    overflow-y: auto;
+    padding: 0.75rem;
+    border-right: 1px solid var(--border);
+  }
+
+  .shell > aside > strong {
+    padding: 0.25rem 0.5rem;
+    font-size: 1rem;
+  }
+
+  .phone-menu {
+    display: none;
+  }
+}
+
+/* Top bar */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.topbar .repo {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 17.5rem;
+  max-width: 100%;
+  padding-left: 0.5rem;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius);
+}
+
+.search:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  min-height: calc(var(--control) - 2px);
+  padding-left: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+}
+
+/* Board. Phones: columns stack. Wider screens: side by side. */
+main.board-area {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 0 1rem 5rem;
+}
+
+.board {
+  display: grid;
+  gap: 1rem;
+  align-items: stretch;
+}
+
+@media (min-width: 48rem) {
+  .board {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: 8rem;
+  padding-bottom: 0.5rem;
+  border-radius: var(--radius-card);
+}
+
+.column.over {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.column > header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 3rem;
+  background: var(--bg);
+}
+
+.column h2 {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.column .total {
+  margin-left: auto;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hint {
+  color: var(--muted);
+}
+
+p.hint {
+  margin: 0;
+}
+
+.ticket {
+  overflow-wrap: anywhere;
+}
+
+@media (pointer: fine) {
+  .ticket {
+    cursor: grab;
+  }
+}
+
+.ticket.dragging {
+  position: relative;
+  z-index: 2;
+  box-shadow: var(--shadow-float);
+}
+
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  max-width: 22rem;
+  margin: 2rem 0;
+}
+
+.empty h2,
+.empty p {
+  margin: 0;
+}
+
+/* Dialog: centred on a wide screen, a sheet from the bottom on a phone. */
+dialog.sheet {
+  width: 100%;
+  max-width: 100%;
+  max-height: 90dvh;
+  margin: auto 0 0;
+  padding: 0;
+  color: var(--text);
+  background: var(--surface);
+  border: 0;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  box-shadow: var(--shadow-float);
+}
+
+dialog.sheet::backdrop {
+  background: rgb(16 21 19 / 45%);
+}
+
+.sheet-body {
+  padding: 0.5rem 1rem 1.5rem;
+}
+
+.sheet-body > header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sheet-body > header h2 {
+  flex: 1;
+  margin: 0;
+}
+
+@media (min-width: 48rem) {
+  dialog.sheet {
+    width: 26rem;
+    margin: auto;
+    border-radius: var(--radius-card);
+  }
+}
+
+.choices {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.choices button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3rem;
+  text-align: left;
+}
+
+.choices button[aria-current="true"] {
+  background: var(--hover);
+}
+
+.choices .name {
+  text-transform: capitalize;
+}
+
+/* Toast */
+.toasts {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 3;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 22rem;
+  padding: 0.25rem 0.25rem 0.25rem 1rem;
+  color: var(--bg);
+  background: var(--text);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-float);
+  pointer-events: auto;
+}
+
+.toast span {
+  flex: 1;
+}
+
+/* The toast is the page's colours swapped, so its button uses them too. */
+.toast button {
+  color: var(--bg);
+  background: none;
+  border: 0;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.toast button:hover:not(:disabled) {
+  background: none;
+}
+
+.toast button:focus-visible {
+  outline-color: var(--bg);
 }
