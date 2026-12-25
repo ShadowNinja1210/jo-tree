@@ -1,5 +1,6 @@
 //! Wires the MCP server to HTTP. Both entry points (local and Vercel) use this.
 
+mod api;
 mod auth;
 mod server;
 
@@ -10,6 +11,7 @@ use rmcp::transport::streamable_http_server::{
     StreamableHttpServerConfig, StreamableHttpService, session::local::LocalSessionManager,
 };
 
+pub use api::Api;
 pub use auth::Token;
 pub use server::JoTree;
 
@@ -31,7 +33,7 @@ pub fn allowed_hosts() -> Vec<String> {
 }
 
 /// The whole HTTP application.
-pub fn app(hosts: Vec<String>, token: Token) -> Router {
+pub fn app(hosts: Vec<String>, token: Token, jotree: JoTree) -> Router {
     // Stateless: Vercel may send each request to a different instance, so
     // nothing can be remembered between requests.
     let config = StreamableHttpServerConfig::default()
@@ -40,7 +42,8 @@ pub fn app(hosts: Vec<String>, token: Token) -> Router {
         .with_allowed_hosts(hosts);
 
     let mcp = StreamableHttpService::new(
-        || Ok(JoTree),
+        // Called for each request; cloning is cheap.
+        move || Ok(jotree.clone()),
         Arc::new(LocalSessionManager::default()),
         config,
     );
