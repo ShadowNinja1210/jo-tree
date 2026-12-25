@@ -253,6 +253,7 @@ function Column(props: ColumnProps) {
   return (
     <section
       ref={setNodeRef}
+      data-stage={props.status}
       className={`column${isOver ? " over" : ""}${props.active ? " active" : ""}`}
     >
       <header>

@@ -26,15 +26,16 @@ const FRUIT = [
   [14.4, 6.9],
 ];
 
-const green = "var(--accent)";
+// The svg takes its stage colour from the stylesheet.
+const ink = "currentColor";
 
 function leaves(paths: string[], filled: boolean) {
   return paths.map((d) => (
     <path
       key={d}
       d={d}
-      fill={filled ? green : "none"}
-      stroke={filled ? green : "currentColor"}
+      fill={filled ? ink : "none"}
+      stroke={ink}
       strokeWidth={filled ? 1 : 1.25}
     />
   ));
@@ -45,7 +46,7 @@ export function GrowthMark({ status, filled }: { status: TicketStatus; filled: b
     seed: (
       <g transform="rotate(38 12 14)">
         <path d={SEED} />
-        {filled && <path d={SEED_CORE} fill={green} stroke="none" />}
+        {filled && <path d={SEED_CORE} fill={ink} stroke="none" />}
       </g>
     ),
     sapling: (
@@ -64,7 +65,7 @@ export function GrowthMark({ status, filled }: { status: TicketStatus; filled: b
       <>
         <path d="M12 19.500v-3" strokeWidth={2.5} />
         <path d={CROWN} />
-        {filled && FRUIT.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={1.9} fill={green} stroke="none" />)}
+        {filled && FRUIT.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={1.9} fill={ink} stroke="none" />)}
       </>
     ),
   };
@@ -72,6 +73,7 @@ export function GrowthMark({ status, filled }: { status: TicketStatus; filled: b
   return (
     <svg
       className="mark"
+      data-stage={status}
       width="20"
       height="20"
       viewBox="0 0 24 24"
