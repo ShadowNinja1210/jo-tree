@@ -1,7 +1,9 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { BuildBadge } from "@/app/build-badge";
 import { GrowthMark } from "@/app/growth-mark";
 import { requireSession } from "@/lib/auth";
+import { ticketBuild } from "@/lib/builds";
 import { listComments } from "@/lib/comments";
 import { connectDatabase } from "@/lib/db";
 import { ApiError } from "@/lib/errors";
@@ -16,6 +18,17 @@ import { TicketPanel } from "./panel";
 export const dynamic = "force-dynamic";
 
 type Params = { projectKey: string; ticketKey: string };
+
+// No build, or GitHub unavailable: show nothing.
+async function TicketBuild({ ticketKey }: { ticketKey: string }) {
+  const build = await ticketBuild(ticketKey).catch(() => undefined);
+  if (!build) return null;
+  return (
+    <a className="build-link" href={build.url} target="_blank" rel="noreferrer">
+      <BuildBadge state={build.state} />
+    </a>
+  );
+}
 
 export default async function TicketPage({ params }: { params: Promise<Params> }) {
   const { projectKey, ticketKey } = await params;
@@ -56,6 +69,9 @@ export default async function TicketPage({ params }: { params: Promise<Params> }
         <div className="panel-side">
           <StatusSelect ticketKey={key} value={status} />
           <PrioritySelect ticketKey={key} value={priority} />
+          <Suspense>
+            <TicketBuild ticketKey={key} />
+          </Suspense>
           <dl>
             <dt>Created</dt>
             <dd>

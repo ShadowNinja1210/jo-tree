@@ -4,6 +4,7 @@ import { type ReactNode, Suspense } from "react";
 import { Dialog } from "@/app/dialog";
 import { Shell } from "@/app/shell";
 import { requireSession } from "@/lib/auth";
+import { buildStatuses } from "@/lib/builds";
 import { commentCounts } from "@/lib/comments";
 import { connectDatabase } from "@/lib/db";
 import { ApiError } from "@/lib/errors";
@@ -40,6 +41,8 @@ export default async function ProjectLayout({
   ]);
   // Not awaited: the board shows first and the counts follow. No GitHub, no counts.
   const commits = commitCounts(project.repo ?? "", tickets).catch(() => ({}));
+  const keys = tickets.map((ticket) => ticket.key);
+  const builds = buildStatuses(project.repo ?? "", keys).catch(() => ({}));
   const cards = tickets.map(({ key, number, title, status, priority, updatedAt }) => ({
     key,
     number,
@@ -94,6 +97,7 @@ export default async function ProjectLayout({
             projectName={project.name}
             tickets={cards}
             commits={commits}
+            builds={builds}
           />
         </Suspense>
       </main>
