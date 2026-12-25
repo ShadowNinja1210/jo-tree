@@ -29,6 +29,9 @@ A Jira-style ticket board for all my projects. Runs locally first.
 - JT-15 more depth and colour on the board; layout and behaviour unchanged
 - JT-16 the whole ticket card opens the ticket
 - JT-17 the ticket opens as a centred dialog on wide screens
+- JT-18 to JT-21 the closer-to-Jira redesign, following `docs/jt-18-wireframes.html`:
+  stage colours, columns and cards; top bar, project header and Settings tab;
+  ticket dialog; phone screens
 
 Each ticket has a title, description, status and priority.
 

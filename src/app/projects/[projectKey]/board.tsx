@@ -14,7 +14,7 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { ChatCircleIcon, GitCommitIcon } from "@phosphor-icons/react/ssr";
+import { ChatCircleIcon, CheckIcon, GitCommitIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { unstable_rethrow, useSearchParams } from "next/navigation";
 import {
@@ -230,6 +230,12 @@ export function Board(props: BoardProps) {
                     {showOlder ? "Show fewer" : `Show older (${all.length - TREE_LIMIT})`}
                   </button>
                 )}
+                <CreateButton
+                  projectKey={props.projectKey}
+                  projectName={props.projectName}
+                  status={status}
+                  inColumn
+                />
               </Column>
             );
           })}
@@ -259,6 +265,7 @@ function Column(props: ColumnProps) {
       <header>
         <h2>{title(props.status)}</h2>
         <span className="hint">{STATUS_HINTS[props.status]}</span>
+        {props.status === "tree" && <CheckIcon size={16} weight="bold" aria-hidden />}
         <span className="total">{props.count}</span>
       </header>
       {props.children}
@@ -305,7 +312,7 @@ function TicketCard({
         setNodeRef(node);
         setActivatorNodeRef(node);
       }}
-      className={isDragging ? "card ticket dragging" : "card ticket"}
+      className={`card ticket${card.status === "tree" ? " done" : ""}${isDragging ? " dragging" : ""}`}
       style={
         transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : undefined
       }
@@ -314,15 +321,19 @@ function TicketCard({
       aria-label={`${card.key} ${card.title}`}
       data-card
     >
-      <header>
-        <GrowthMark status={card.status} filled={card.comments > 0} />
-        <span className="key mono">{card.key}</span>
-      </header>
       <Link className="title" href={href} scroll={false} draggable={false}>
         {card.title}
       </Link>
+      <div className="tags">
+        {/* Medium is the default, so cards leave it out. */}
+        {card.priority !== "medium" && <Priority priority={card.priority} />}
+        <Suspense>
+          <CardBuild ticket={card.key} builds={builds} />
+        </Suspense>
+      </div>
       <footer>
-        <Priority priority={card.priority} />
+        <GrowthMark status={card.status} filled={card.comments > 0} />
+        <span className="key mono">{card.key}</span>
         {card.comments > 0 && (
           <span className="count" aria-label={`${card.comments} comments`}>
             <ChatCircleIcon size={14} aria-hidden />
@@ -331,9 +342,6 @@ function TicketCard({
         )}
         <Suspense>
           <CommitCount ticket={card.key} commits={commits} />
-        </Suspense>
-        <Suspense>
-          <CardBuild ticket={card.key} builds={builds} />
         </Suspense>
         {/* Keep presses on the menu from starting a drag. */}
         <span className="move-slot" onMouseDown={(event) => event.stopPropagation()}>

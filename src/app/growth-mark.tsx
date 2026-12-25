@@ -71,22 +71,22 @@ export function GrowthMark({ status, filled }: { status: TicketStatus; filled: b
   };
 
   return (
-    <svg
-      className="mark"
-      data-stage={status}
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      role="img"
-      aria-label={`${status}, ${filled ? "has comments" : "no comments"}`}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.5}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M4.500 20.750h15" />
-      {shape[status]}
-    </svg>
+    <span className="tile" data-stage={status}>
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        role="img"
+        aria-label={`${status}, ${filled ? "has comments" : "no comments"}`}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.9}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M4.500 20.750h15" />
+        {shape[status]}
+      </svg>
+    </span>
   );
 }

@@ -55,6 +55,8 @@ export async function addTicket(
     title: field(form, "title"),
     description: field(form, "description"),
     priority: field(form, "priority"),
+    // A column's Create button names its column.
+    ...(form.has("status") && { status: field(form, "status") }),
   };
   const error = await run(() => createTicket(projectKey, newTicket.parse(values)));
   return error ? { error, values } : {};
