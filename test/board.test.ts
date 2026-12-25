@@ -1,0 +1,34 @@
+import { describe, expect, it } from "vitest";
+import { type Card, filterCards, latestCards, sortCards } from "@/lib/board";
+
+const card = (number: number, extra: Partial<Card> = {}): Card => ({
+  key: `JT-${number}`,
+  number,
+  title: `Ticket ${number}`,
+  status: "tree",
+  priority: "medium",
+  comments: 0,
+  updatedAt: number,
+  ...extra,
+});
+const keys = (cards: Card[]) => cards.map((c) => c.key);
+
+describe("board order and filters", () => {
+  it("sorts by priority, then oldest first", () => {
+    const cards = [card(3), card(2, { priority: "low" }), card(4, { priority: "urgent" }), card(1)];
+    expect(keys(sortCards(cards))).toEqual(["JT-4", "JT-1", "JT-3", "JT-2"]);
+  });
+
+  it("keeps the most recently changed, still in board order", () => {
+    const cards = [card(1, { updatedAt: 100 }), card(2), card(3), card(4)];
+    expect(keys(latestCards(cards, 2))).toEqual(["JT-1", "JT-4"]);
+  });
+
+  it("searches key and title, and filters by priority", () => {
+    const cards = [card(1, { title: "Login page" }), card(2, { priority: "high" }), card(12)];
+    expect(keys(filterCards(cards, " LOGIN ", ""))).toEqual(["JT-1"]);
+    expect(keys(filterCards(cards, "jt-1", ""))).toEqual(["JT-1", "JT-12"]);
+    expect(keys(filterCards(cards, "", "high"))).toEqual(["JT-2"]);
+    expect(filterCards(cards, "", "nonsense")).toHaveLength(3);
+  });
+});
