@@ -8,11 +8,13 @@ type Props = {
   triggerClass?: string;
   triggerLabel?: string;
   title: string;
+  /** Lets a keyboard shortcut find the button. */
+  shortcut?: string;
   children: ReactNode | ((close: () => void) => ReactNode);
 };
 
 /** A button that opens a native dialog. On a phone it rises from the bottom. */
-export function Dialog({ trigger, triggerClass, triggerLabel, title, children }: Props) {
+export function Dialog({ trigger, triggerClass, triggerLabel, title, shortcut, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   // The contents only exist while open, so every opening starts fresh.
@@ -25,6 +27,7 @@ export function Dialog({ trigger, triggerClass, triggerLabel, title, children }:
         type="button"
         className={triggerClass}
         aria-label={triggerLabel}
+        data-shortcut={shortcut}
         aria-haspopup="dialog"
         onClick={() => {
           setOpen(true);
