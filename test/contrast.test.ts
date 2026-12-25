@@ -35,6 +35,24 @@ describe.each([
     }
   });
 
+  it.each(["text", "muted"])("%s text on a column is at least 4.5:1", (name) => {
+    expect(contrast(t[name], t.column)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("high priority text is at least 4.5:1", () => {
+    expect(contrast(t.amber, t.surface)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(["passing", "running", "failing"])("the %s pill is at least 4.5:1", (state) => {
+    expect(contrast(t[`${state}-text`], t[`${state}-fill`])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(["seed", "sapling", "growing", "tree"])("the %s mark is at least 3:1", (stage) => {
+    for (const background of ["surface", "column", "hover"]) {
+      expect(contrast(t[`stage-${stage}`], t[background]), background).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it("text on the accent colour is at least 4.5:1", () => {
     expect(contrast(t["on-accent"], t.accent)).toBeGreaterThanOrEqual(4.5);
   });
