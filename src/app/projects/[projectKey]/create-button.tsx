@@ -2,26 +2,16 @@
 
 import { PlusIcon } from "@phosphor-icons/react/ssr";
 import { Dialog } from "@/app/dialog";
-import type { TicketStatus } from "@/lib/ticket-fields";
 import { NewTicketForm } from "./new-ticket-form";
 
-type Props = {
-  projectKey: string;
-  projectName: string;
-  shortcut?: boolean;
-  /** The column the new ticket starts in. */
-  status?: TicketStatus;
-  /** The quiet button at the foot of a column; wide screens only. */
-  inColumn?: boolean;
-};
+type Props = { projectKey: string; projectName: string; shortcut?: boolean };
 
-export function CreateButton({ projectKey, projectName, shortcut, status = "seed", inColumn }: Props) {
+export function CreateButton({ projectKey, projectName, shortcut }: Props) {
   return (
     <Dialog
       title={`New ticket in ${projectName}`}
       sheetClass="create-sheet"
-      triggerClass={inColumn ? "ghost column-create on-desktop" : "primary"}
-      triggerLabel={inColumn ? `Create in ${status}` : undefined}
+      triggerClass="primary"
       shortcut={shortcut ? "create" : undefined}
       trigger={
         <>
@@ -30,7 +20,7 @@ export function CreateButton({ projectKey, projectName, shortcut, status = "seed
         </>
       }
     >
-      {(close) => <NewTicketForm projectKey={projectKey} status={status} onDone={close} />}
+      {(close) => <NewTicketForm projectKey={projectKey} onDone={close} />}
     </Dialog>
   );
 }

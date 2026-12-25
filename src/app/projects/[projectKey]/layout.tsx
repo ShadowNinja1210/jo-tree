@@ -7,6 +7,7 @@ import { TICKET_STATUSES } from "@/lib/ticket-fields";
 import { loadProject, loadProjects, loadTickets } from "./data";
 import { ShortcutKeys } from "./shortcuts";
 import { ProjectTabs } from "./tabs";
+import { Toaster } from "./toast";
 import { Toolbar } from "./toolbar";
 
 export const dynamic = "force-dynamic";
@@ -71,6 +72,9 @@ export default async function ProjectLayout({
         <ProjectTabs projectKey={project.key} />
       </Suspense>
       {children}
+      <Suspense>
+        <Toaster />
+      </Suspense>
     </Shell>
   );
 }

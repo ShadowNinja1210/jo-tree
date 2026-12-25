@@ -4,6 +4,7 @@ import {
   type CollisionDetection,
   DndContext,
   type DragEndEvent,
+  DragOverlay,
   type KeyboardCoordinateGetter,
   KeyboardSensor,
   MouseSensor,
@@ -14,7 +15,7 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { ChatCircleIcon, CheckIcon, GitCommitIcon } from "@phosphor-icons/react/ssr";
+import { ChatCircleIcon, CheckIcon, GitCommitIcon, PlusIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { unstable_rethrow, useSearchParams } from "next/navigation";
 import {
@@ -22,7 +23,7 @@ import {
   Suspense,
   startTransition,
   use,
-  useCallback,
+  useEffect,
   useOptimistic,
   useState,
 } from "react";
@@ -33,9 +34,10 @@ import { Priority } from "@/app/priority";
 import type { Build } from "@/lib/builds";
 import { type Card, filterCards, latestCards, sortCards, TREE_LIMIT } from "@/lib/board";
 import { STATUS_HINTS, TICKET_STATUSES, type TicketStatus } from "@/lib/ticket-fields";
+import { Compose } from "./compose";
 import { CreateButton } from "./create-button";
 import { MoveMenu } from "./move-menu";
-import { type Notice, Toast } from "./toast";
+import { notify, onNotice } from "./toast";
 import { setFilter } from "./toolbar";
 
 type CommitCounts = Promise<Record<string, number>>;
@@ -50,7 +52,7 @@ const underPointer: CollisionDetection = (args) => {
 
 // Left and right arrows jump a whole column.
 const byColumn: KeyboardCoordinateGetter = (event, { currentCoordinates }) => {
-  const step = (document.querySelector<HTMLElement>(".column")?.offsetWidth ?? 280) + 16;
+  const step = (document.querySelector<HTMLElement>(".column")?.offsetWidth ?? 280) + 12;
   const moves: Record<string, [number, number]> = {
     ArrowLeft: [-step, 0],
     ArrowRight: [step, 0],
@@ -94,8 +96,9 @@ export function Board(props: BoardProps) {
     (current, move: { key: string; status: TicketStatus }) =>
       current.map((card) => (card.key === move.key ? { ...card, status: move.status } : card)),
   );
-  const [notice, setNotice] = useState<Notice>();
-  const dismiss = useCallback(() => setNotice(undefined), []);
+  // The column with its create box open, and the card being dragged.
+  const [composing, setComposing] = useState<TicketStatus>();
+  const [dragged, setDragged] = useState<string>();
   const [showOlder, setShowOlder] = useState(false);
   // Which column a phone shows. A wide screen shows all four.
   const [tab, setTab] = useState<TicketStatus>("growing");
@@ -105,6 +108,10 @@ export function Board(props: BoardProps) {
   const filtering = Boolean(query.trim() || priority);
   const shown = filterCards(cards, query, priority);
   const search = params.size ? `?${params}` : "";
+  const floating = cards.find((card) => card.key === dragged);
+
+  // A phone shows one column, so switch to the one a new ticket went to.
+  useEffect(() => onNotice((notice) => notice.added && setTab(notice.added)), []);
 
   const sensors = useSensors(
     // Mouse only: on touch screens a swipe scrolls, and "Move" does the moving.
@@ -122,17 +129,14 @@ export function Board(props: BoardProps) {
         unstable_rethrow(thrown); // an expired session redirects by throwing
         return "offline";
       });
-      const id = Date.now();
       if (error) {
-        setNotice({
-          id,
+        notify({
           text: `${key} is back in ${title(from)}. Not saved.`,
           action: "Try again",
           run: () => save(key, from, to, undoable),
         });
       } else if (undoable) {
-        setNotice({
-          id,
+        notify({
           text: `${key} moved to ${title(to)}`,
           action: "Undo",
           run: () => save(key, to, from, false),
@@ -148,6 +152,7 @@ export function Board(props: BoardProps) {
 
   const onDragEnd = ({ active, over }: DragEndEvent) => {
     swallowNextClick();
+    setDragged(undefined);
     if (over) move(String(active.id), over.id as TicketStatus);
   };
 
@@ -186,8 +191,12 @@ export function Board(props: BoardProps) {
         id="board"
         sensors={sensors}
         collisionDetection={underPointer}
+        onDragStart={({ active }) => setDragged(String(active.id))}
         onDragEnd={onDragEnd}
-        onDragCancel={swallowNextClick}
+        onDragCancel={() => {
+          swallowNextClick();
+          setDragged(undefined);
+        }}
       >
         <div className="tabs" role="group" aria-label="Status">
           {TICKET_STATUSES.map((status) => (
@@ -223,26 +232,51 @@ export function Board(props: BoardProps) {
                     builds={props.builds}
                   />
                 ))}
-                {all.length === 0 && !filtering && (
-                  <p className="hint">{EMPTY[status]}</p>
+                {all.length === 0 && (
+                  <p className="hint">{filtering ? "No matches here." : EMPTY[status]}</p>
                 )}
                 {status === "tree" && !filtering && all.length > TREE_LIMIT && (
                   <button type="button" className="ghost" onClick={() => setShowOlder(!showOlder)}>
                     {showOlder ? "Show fewer" : `Show older (${all.length - TREE_LIMIT})`}
                   </button>
                 )}
-                <CreateButton
-                  projectKey={props.projectKey}
-                  projectName={props.projectName}
-                  status={status}
-                  inColumn
-                />
+                {/* Finished work is not created, so Tree has no Create. */}
+                {status !== "tree" &&
+                  (composing === status ? (
+                    <Compose
+                      projectKey={props.projectKey}
+                      status={status}
+                      close={() => setComposing(undefined)}
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      className="ghost column-create on-desktop"
+                      aria-label={`Create in ${title(status)}`}
+                      onClick={() => setComposing(status)}
+                    >
+                      <PlusIcon size={16} aria-hidden />
+                      Create
+                    </button>
+                  ))}
               </Column>
             );
           })}
         </div>
+        {/* A copy follows the pointer, while the card itself stays faded in its place. */}
+        <DragOverlay dropAnimation={null}>
+          {floating && (
+            <div className={`card ticket floating${floating.status === "tree" ? " done" : ""}`} inert>
+              <CardBody
+                card={floating}
+                title={<span className="title">{floating.title}</span>}
+                commits={props.commits}
+                builds={props.builds}
+              />
+            </div>
+          )}
+        </DragOverlay>
       </DndContext>
-      <Toast notice={notice} dismiss={dismiss} />
     </>
   );
 }
@@ -303,7 +337,7 @@ function TicketCard({
   commits: CommitCounts;
   builds: Builds;
 }) {
-  const { setNodeRef, setActivatorNodeRef, attributes, listeners, transform, isDragging } =
+  const { setNodeRef, setActivatorNodeRef, attributes, listeners, isDragging } =
     useDraggable({ id: card.key, attributes: { role: "group" } });
 
   return (
@@ -314,17 +348,48 @@ function TicketCard({
         setActivatorNodeRef(node);
       }}
       className={`card ticket${card.status === "tree" ? " done" : ""}${isDragging ? " dragging" : ""}`}
-      style={
-        transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : undefined
-      }
       {...attributes}
       {...listeners}
       aria-label={`${card.key} ${card.title}`}
       data-card
     >
-      <Link className="title" href={href} scroll={false} draggable={false}>
-        {card.title}
-      </Link>
+      <CardBody
+        card={card}
+        title={
+          <Link className="title" href={href} scroll={false} draggable={false}>
+            {card.title}
+          </Link>
+        }
+        menu={
+          // Keep presses on the menu from starting a drag.
+          <span className="move-slot" onMouseDown={(event) => event.stopPropagation()}>
+            <MoveMenu ticket={card.key} status={card.status} move={(to) => move(card.key, to)} />
+          </span>
+        }
+        commits={commits}
+        builds={builds}
+      />
+    </article>
+  );
+}
+
+/** What a card shows, both in its column and while it is dragged. */
+function CardBody({
+  card,
+  title,
+  menu,
+  commits,
+  builds,
+}: {
+  card: Card;
+  title: ReactNode;
+  menu?: ReactNode;
+  commits: CommitCounts;
+  builds: Builds;
+}) {
+  return (
+    <>
+      {title}
       <div className="tags">
         {/* Medium is the default, so cards leave it out. */}
         {card.priority !== "medium" && <Priority priority={card.priority} />}
@@ -344,11 +409,8 @@ function TicketCard({
         <Suspense>
           <CommitCount ticket={card.key} commits={commits} />
         </Suspense>
-        {/* Keep presses on the menu from starting a drag. */}
-        <span className="move-slot" onMouseDown={(event) => event.stopPropagation()}>
-          <MoveMenu ticket={card.key} status={card.status} move={(to) => move(card.key, to)} />
-        </span>
+        {menu}
       </footer>
-    </article>
+    </>
   );
 }
