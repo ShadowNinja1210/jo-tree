@@ -22,12 +22,14 @@ export function DeleteTicket({ ticketKey, comments }: { ticketKey: string; comme
             This removes the ticket{lost}. It cannot be undone.
           </p>
           {state.error && <p role="alert" className="down">{state.error}</p>}
-          <button type="button" onClick={close}>
-            Cancel
-          </button>
-          <button className="danger" disabled={pending}>
-            Delete ticket
-          </button>
+          <div className="buttons">
+            <button type="button" onClick={close}>
+              Cancel
+            </button>
+            <button className="danger" disabled={pending}>
+              Delete ticket
+            </button>
+          </div>
         </form>
       )}
     </Dialog>

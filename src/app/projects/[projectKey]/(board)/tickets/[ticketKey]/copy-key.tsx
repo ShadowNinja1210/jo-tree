@@ -3,15 +3,15 @@
 import { CheckIcon, LinkIcon } from "@phosphor-icons/react/ssr";
 import { useState } from "react";
 
-export function CopyLink() {
+/** Copies the key, ready to start a commit message with. */
+export function CopyKey({ ticketKey }: { ticketKey: string }) {
   const [copied, setCopied] = useState(false);
 
   async function copy() {
-    // The ticket's own address, without the board's search and filter.
     try {
-      await navigator.clipboard.writeText(window.location.origin + window.location.pathname);
+      await navigator.clipboard.writeText(ticketKey);
     } catch {
-      return; // the browser refused; the address bar still has it
+      return; // the browser refused; the key is right beside the button
     }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -19,11 +19,11 @@ export function CopyLink() {
 
   return (
     <>
-      <button type="button" className="ghost icon copy on-desktop" aria-label="Copy link" onClick={copy}>
+      <button type="button" className="ghost icon copy" aria-label="Copy ticket key" onClick={copy}>
         {copied ? <CheckIcon size={18} aria-hidden /> : <LinkIcon size={18} aria-hidden />}
       </button>
       <span role="status" className="sr-only">
-        {copied ? "Link copied" : ""}
+        {copied ? `${ticketKey} copied` : ""}
       </span>
     </>
   );

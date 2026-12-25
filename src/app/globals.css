@@ -1057,8 +1057,8 @@ button.panel-close {
 }
 
 .status-steps svg {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
 }
 
 .status-steps small {
@@ -1151,21 +1151,13 @@ button.panel-close {
 }
 
 .comment-form textarea {
-  min-height: 44px;
   padding-block: 10px;
   field-sizing: content;
   resize: none;
 }
 
-/* The button appears once there is something to send. */
 .comment-form button {
-  display: none;
   justify-self: end;
-}
-
-.comment-form:focus-within button,
-.comment-form:has(textarea:not(:placeholder-shown)) button {
-  display: block;
 }
 
 .inline textarea {
@@ -1306,7 +1298,7 @@ button.danger:hover:not(:disabled) {
 @media (min-width: 48rem) {
   dialog.panel {
     width: min(67.5rem, calc(100% - 4rem));
-    height: min(38.75rem, 85dvh);
+    height: min(45rem, calc(100% - 2rem));
     margin: auto;
     /* Keeps the scrollbar inside the rounded corners. */
     overflow: hidden;
@@ -1321,7 +1313,7 @@ button.danger:hover:not(:disabled) {
     inset: 0;
     margin: auto;
     width: min(67.5rem, calc(100% - 4rem));
-    height: min(38.75rem, 85dvh);
+    height: min(45rem, calc(100% - 2rem));
     border-radius: var(--radius-card);
   }
 
@@ -1338,7 +1330,7 @@ button.danger:hover:not(:disabled) {
 
   .panel-body {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-columns: minmax(0, 1fr) 300px;
     align-content: start;
     align-items: start;
     gap: 32px;
@@ -1348,6 +1340,11 @@ button.danger:hover:not(:disabled) {
 
   .panel-main {
     gap: 22px;
+  }
+
+  .inline.title textarea {
+    font-size: 1.5rem;
+    letter-spacing: -0.5px;
   }
 
   .panel-side {

@@ -13,7 +13,7 @@ import { loadProject } from "../../../data";
 import { Activity } from "./activity";
 import { Comments } from "./comments";
 import { CommitSummary, Commits } from "./commits";
-import { CopyLink } from "./copy-link";
+import { CopyKey } from "./copy-key";
 import { DeleteTicket } from "./delete-ticket";
 import { InlineField, PrioritySelect, StatusSteps } from "./fields";
 import { LocalTime } from "./local-time";
@@ -69,7 +69,7 @@ export default async function TicketPage({ params }: { params: Promise<Params> }
         </span>
         <GrowthMark status={status} filled={comments.length > 0} />
         <span className="mono">{key}</span>
-        <CopyLink />
+        <CopyKey ticketKey={key} />
         <DeleteTicket ticketKey={key} comments={comments.length} />
       </header>
       <div className="panel-body">
@@ -77,7 +77,7 @@ export default async function TicketPage({ params }: { params: Promise<Params> }
           <InlineField ticketKey={key} name="title" label="Title" value={title} />
           <StatusSteps ticketKey={key} value={status} filled={comments.length > 0} />
           <div className="description-block">
-            <h3 className="on-desktop">Description</h3>
+            <h3>Description</h3>
             <InlineField ticketKey={key} name="description" label="Description" value={description} />
           </div>
           <Activity
@@ -85,7 +85,7 @@ export default async function TicketPage({ params }: { params: Promise<Params> }
             // GitHub can be slow, so the rest of the ticket does not wait for it.
             commitsLabel={
               <Suspense fallback="Commits">
-                <CommitSummary ticketKey={key} as="tab" />
+                <CommitSummary ticketKey={key} />
               </Suspense>
             }
             comments={
@@ -104,7 +104,7 @@ export default async function TicketPage({ params }: { params: Promise<Params> }
           />
         </div>
         <aside className="panel-side">
-          <h3 className="on-desktop">Details</h3>
+          <h3>Details</h3>
           <dl>
             <div className="detail priority-row">
               <dt>Priority</dt>
@@ -115,21 +115,13 @@ export default async function TicketPage({ params }: { params: Promise<Params> }
             <Suspense>
               <BuildRow ticketKey={key} />
             </Suspense>
-            <div className="detail on-desktop">
-              <dt>Commits</dt>
-              <dd>
-                <Suspense fallback="…">
-                  <CommitSummary ticketKey={key} as="detail" />
-                </Suspense>
-              </dd>
-            </div>
-            <div className="detail on-desktop">
+            <div className="detail">
               <dt>Created</dt>
               <dd>
                 <LocalTime iso={ticket.createdAt.toISOString()} />
               </dd>
             </div>
-            <div className="detail on-desktop">
+            <div className="detail">
               <dt>Updated</dt>
               <dd>
                 <LocalTime iso={ticket.updatedAt.toISOString()} />

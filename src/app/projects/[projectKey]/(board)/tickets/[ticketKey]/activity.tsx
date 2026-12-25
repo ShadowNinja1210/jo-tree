@@ -16,7 +16,7 @@ export function Activity({ commentCount, commitsLabel, comments, commits }: Prop
   return (
     <div className="activity">
       <div className="activity-head">
-        <h3 className="on-desktop">Activity</h3>
+        <h3>Activity</h3>
         <div role="group" aria-label="Activity">
           <button
             type="button"
