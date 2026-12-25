@@ -19,7 +19,7 @@ export function RepoForm({ projectKey, repo }: { projectKey: string; repo: strin
       </label>
       {state.error && <p role="alert" className="down">{state.error}</p>}
       <button className="primary" disabled={pending}>
-        Save repository
+        {pending ? "Saving" : "Save repository"}
       </button>
     </form>
   );

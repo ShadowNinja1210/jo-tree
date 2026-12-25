@@ -41,7 +41,14 @@ function leaves(paths: string[], filled: boolean) {
   ));
 }
 
-export function GrowthMark({ status, filled }: { status: TicketStatus; filled: boolean }) {
+type Props = {
+  status: TicketStatus;
+  filled: boolean;
+  /** For the logo, which says nothing about a ticket. */
+  decorative?: boolean;
+};
+
+export function GrowthMark({ status, filled, decorative }: Props) {
   const shape: Record<TicketStatus, ReactNode> = {
     seed: (
       <g transform="rotate(38 12 14)">
@@ -76,8 +83,9 @@ export function GrowthMark({ status, filled }: { status: TicketStatus; filled: b
         width="18"
         height="18"
         viewBox="0 0 24 24"
-        role="img"
-        aria-label={`${status}, ${filled ? "has comments" : "no comments"}`}
+        role={decorative ? undefined : "img"}
+      aria-hidden={decorative}
+        aria-label={decorative ? undefined : `${status}, ${filled ? "has comments" : "no comments"}`}
         fill="none"
         stroke="currentColor"
         strokeWidth={1.9}
