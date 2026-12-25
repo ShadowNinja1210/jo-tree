@@ -27,6 +27,7 @@ A Jira-style ticket board for all my projects. Runs locally first.
 - JT-14 one GitHub token per account, and build status on tickets (never changes
   a ticket's status)
 - JT-15 more depth and colour on the board; layout and behaviour unchanged
+- JT-16 the whole ticket card opens the ticket
 
 Each ticket has a title, description, status and priority.
 
