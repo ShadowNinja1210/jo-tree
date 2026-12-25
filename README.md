@@ -17,8 +17,14 @@ sign-in lasts 30 days, and changing the password signs everyone out.
 
 ## Using the board
 
-Open the app, create a project, then add tickets. Drag a card by its handle, or use the
-status menu on the card. Select a card's title to edit the ticket, comment on it or delete it.
+Create a project, then add tickets. Drag a card with the mouse, or use its menu (on a
+phone, "Move to"); a move can be undone. Columns sort by priority, then oldest first, and
+Tree shows the ten most recently changed until you ask for older ones. A ticket opens
+beside the board at `/projects/JT/tickets/JT-8`, and saves each field as you leave it.
+
+Press `?` for the keyboard shortcuts.
+
+The design is in `docs/jt-11-wireframes.html`.
 
 ## GitHub commits
 

@@ -358,10 +358,6 @@ button.icon {
   flex-direction: column;
 }
 
-.phone-menu {
-  padding: 0.25rem 0.5rem;
-}
-
 button.brand {
   display: flex;
   align-items: center;
@@ -689,10 +685,6 @@ button.panel-close {
   left: 0.25rem;
 }
 
-.on-desktop {
-  display: none;
-}
-
 .panel-head {
   display: flex;
   align-items: center;
@@ -894,14 +886,6 @@ button.danger:hover:not(:disabled) {
     width: 45rem;
   }
 
-  .on-phone {
-    display: none;
-  }
-
-  .on-desktop {
-    display: inline;
-  }
-
   button.panel-close {
     right: 0.75rem;
     left: auto;
@@ -1018,4 +1002,177 @@ button.primary kbd {
 
 .form p.hint {
   margin: 0;
+}
+
+/* Phone layout. Kept last, so it wins over the rules above. */
+.tabs,
+.bottom-bar {
+  display: none;
+}
+
+.ticket {
+  position: relative;
+}
+
+@media (min-width: 48rem) {
+  .on-phone,
+  button.on-phone,
+  .toggles {
+    display: none !important;
+  }
+
+  /* With a mouse, the menu sits in the card's corner. */
+  .move-slot {
+    position: absolute;
+    top: 0.625rem;
+    right: 0.5rem;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .on-desktop,
+  button.on-desktop {
+    display: none !important;
+  }
+
+  .shell nav [data-shortcut="help"] {
+    display: none;
+  }
+
+  .topbar {
+    gap: 0.25rem 0.5rem;
+    padding: 0.375rem 0.25rem 0.375rem 0.5rem;
+  }
+
+  .topbar > h1,
+  .toolbar > button,
+  .toolbar .search,
+  .toolbar select {
+    display: none;
+  }
+
+  .phone-menu {
+    flex: 1;
+  }
+
+  .toolbar,
+  .toggles {
+    display: contents;
+  }
+
+  .toolbar.show-q .search {
+    display: flex;
+    order: 2;
+    width: 100%;
+  }
+
+  .toolbar.show-priority select {
+    display: block;
+    order: 3;
+    width: 100%;
+  }
+
+  .tabs {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0 -1rem 1rem;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tabs button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.125rem;
+    min-height: 3.75rem;
+    padding: 0;
+    font-size: 0.875rem;
+    color: var(--muted);
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    font-weight: 400;
+  }
+
+  .tabs button[aria-pressed="true"] {
+    color: var(--text);
+    font-weight: 600;
+    border-bottom-color: var(--accent);
+  }
+
+  .tabs small {
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .board-area .column:not(.active),
+  .column > header {
+    display: none;
+  }
+
+  /* The whole card opens the ticket; "Move to" sits above that. */
+  .ticket .title::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .ticket footer {
+    min-height: var(--control);
+  }
+
+  .ticket footer > .priority {
+    margin-right: 0;
+  }
+
+  .move-slot {
+    position: relative;
+    z-index: 1;
+    margin-left: auto;
+  }
+
+  button.move {
+    padding: 0 0.75rem;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  main.board-area {
+    padding-bottom: 9rem;
+  }
+
+  .bottom-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 2;
+    display: block;
+    padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom));
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+
+  .bottom-bar button {
+    width: 100%;
+    min-height: 3.25rem;
+  }
+
+  /* Above the Create button. */
+  .toasts {
+    bottom: 5.5rem;
+  }
+}
+
+.skeletons {
+  display: grid;
+  gap: 0.75rem;
+}
+
+main.empty {
+  margin: 2rem auto;
 }

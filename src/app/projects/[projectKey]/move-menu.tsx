@@ -12,9 +12,14 @@ export function MoveMenu({ ticket, status, move }: Props) {
   return (
     <Dialog
       title={`Move ${ticket} to`}
-      triggerClass="ghost icon more"
+      triggerClass="ghost icon move"
       triggerLabel={`Move ${ticket}`}
-      trigger={<DotsThreeIcon size={16} weight="bold" aria-hidden />}
+      trigger={
+        <>
+          <DotsThreeIcon size={16} weight="bold" className="on-desktop" aria-hidden />
+          <span className="on-phone">Move to</span>
+        </>
+      }
     >
       {(close) => (
         <ul className="choices">

@@ -1,7 +1,8 @@
 "use client";
 
-import { MagnifyingGlassIcon } from "@phosphor-icons/react/ssr";
+import { FunnelIcon, MagnifyingGlassIcon } from "@phosphor-icons/react/ssr";
 import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { TICKET_PRIORITIES } from "@/lib/ticket-fields";
 import { CreateButton } from "./create-button";
 
@@ -16,9 +17,24 @@ export function setFilter(name: "q" | "priority", value: string) {
 
 export function Toolbar({ projectKey, projectName }: { projectKey: string; projectName: string }) {
   const params = useSearchParams();
+  // On a phone the two fields hide behind buttons until asked for, or in use.
+  const [opened, setOpened] = useState({ q: false, priority: false });
+  const show = (name: "q" | "priority") => opened[name] || params.has(name);
+  const toggle = (name: "q" | "priority") => {
+    if (show(name)) setFilter(name, "");
+    setOpened({ ...opened, [name]: !show(name) });
+  };
 
   return (
-    <div className="toolbar">
+    <div className={`toolbar${show("q") ? " show-q" : ""}${show("priority") ? " show-priority" : ""}`}>
+      <span className="toggles">
+        <button type="button" className="ghost icon" aria-label="Search" aria-expanded={show("q")} onClick={() => toggle("q")}>
+          <MagnifyingGlassIcon size={20} aria-hidden />
+        </button>
+        <button type="button" className="ghost icon" aria-label="Filter" aria-expanded={show("priority")} onClick={() => toggle("priority")}>
+          <FunnelIcon size={20} aria-hidden />
+        </button>
+      </span>
       <label className="search">
         <MagnifyingGlassIcon size={16} aria-hidden />
         <input

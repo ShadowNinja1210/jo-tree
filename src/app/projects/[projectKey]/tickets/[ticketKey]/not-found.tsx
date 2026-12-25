@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 
 export default function NotFound() {
-  const { projectKey } = useParams<{ projectKey: string }>();
+  const { projectKey, ticketKey } = useParams<{ projectKey: string; ticketKey: string }>();
 
   return (
     <div className="panel-loading">
-      <h2>This ticket does not exist</h2>
+      <h2>{ticketKey.toUpperCase()} does not exist</h2>
       <p className="hint">It may have been deleted.</p>
       <Link href={`/projects/${projectKey}`} className="hint">
         Back to board

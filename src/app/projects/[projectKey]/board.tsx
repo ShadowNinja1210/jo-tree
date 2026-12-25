@@ -67,7 +67,14 @@ function swallowNextClick() {
   setTimeout(() => window.removeEventListener("click", swallow, { capture: true }), 100);
 }
 
-const title = (status: TicketStatus) => status[0].toUpperCase() + status.slice(1);
+const title = (word: string) => word[0].toUpperCase() + word.slice(1);
+
+const EMPTY: Record<TicketStatus, string> = {
+  seed: "No ideas waiting. A new ticket starts here.",
+  sapling: "Nothing to do. Move a ticket here when it is ready.",
+  growing: "Nothing in progress. Move a ticket here when you start it.",
+  tree: "Nothing done yet. Finished tickets land here.",
+};
 
 type BoardProps = {
   projectKey: string;
@@ -86,6 +93,8 @@ export function Board(props: BoardProps) {
   const [notice, setNotice] = useState<Notice>();
   const dismiss = useCallback(() => setNotice(undefined), []);
   const [showOlder, setShowOlder] = useState(false);
+  // Which column a phone shows. A wide screen shows all four.
+  const [tab, setTab] = useState<TicketStatus>("growing");
   const params = useSearchParams();
   const query = params.get("q") ?? "";
   const priority = params.get("priority") ?? "";
@@ -153,7 +162,11 @@ export function Board(props: BoardProps) {
     <>
       {filtering && shown.length === 0 && (
         <div className="empty">
-          <p>No tickets match your search and filter.</p>
+          <p>
+            No tickets match
+            {query.trim() && ` “${query.trim()}”`}
+            {priority && ` with priority ${title(priority)}`}.
+          </p>
           <button
             type="button"
             onClick={() => {
@@ -172,6 +185,21 @@ export function Board(props: BoardProps) {
         onDragEnd={onDragEnd}
         onDragCancel={swallowNextClick}
       >
+        <div className="tabs" role="group" aria-label="Status">
+          {TICKET_STATUSES.map((status) => (
+            <button
+              key={status}
+              type="button"
+              aria-pressed={status === tab}
+              onClick={() => setTab(status)}
+            >
+              <span>
+                {title(status)} {shown.filter((card) => card.status === status).length}
+              </span>
+              <small>{STATUS_HINTS[status]}</small>
+            </button>
+          ))}
+        </div>
         <div className="board">
           {TICKET_STATUSES.map((status) => {
             const all = shown.filter((card) => card.status === status);
@@ -179,7 +207,7 @@ export function Board(props: BoardProps) {
             const limited = status === "tree" && !filtering && !showOlder;
             const visible = limited ? latestCards(all) : sortCards(all);
             return (
-              <Column key={status} status={status} count={all.length}>
+              <Column key={status} status={status} count={all.length} active={status === tab}>
                 {visible.map((card) => (
                   <TicketCard
                     key={card.key}
@@ -190,7 +218,7 @@ export function Board(props: BoardProps) {
                   />
                 ))}
                 {all.length === 0 && !filtering && (
-                  <p className="hint">Nothing {STATUS_HINTS[status].toLowerCase()} yet.</p>
+                  <p className="hint">{EMPTY[status]}</p>
                 )}
                 {status === "tree" && !filtering && all.length > TREE_LIMIT && (
                   <button type="button" className="ghost" onClick={() => setShowOlder(!showOlder)}>
@@ -207,11 +235,21 @@ export function Board(props: BoardProps) {
   );
 }
 
-function Column(props: { status: TicketStatus; count: number; children: ReactNode }) {
+type ColumnProps = {
+  status: TicketStatus;
+  count: number;
+  active: boolean;
+  children: ReactNode;
+};
+
+function Column(props: ColumnProps) {
   const { setNodeRef, isOver } = useDroppable({ id: props.status });
 
   return (
-    <section ref={setNodeRef} className={isOver ? "column over" : "column"}>
+    <section
+      ref={setNodeRef}
+      className={`column${isOver ? " over" : ""}${props.active ? " active" : ""}`}
+    >
       <header>
         <h2>{title(props.status)}</h2>
         <span className="hint">{STATUS_HINTS[props.status]}</span>
@@ -266,10 +304,6 @@ function TicketCard({
       <header>
         <GrowthMark status={card.status} filled={card.comments > 0} />
         <span className="key mono">{card.key}</span>
-        {/* Keep presses on the menu from starting a drag. */}
-        <span onMouseDown={(event) => event.stopPropagation()}>
-          <MoveMenu ticket={card.key} status={card.status} move={(to) => move(card.key, to)} />
-        </span>
       </header>
       <Link className="title" href={href} scroll={false} draggable={false}>
         {card.title}
@@ -285,6 +319,10 @@ function TicketCard({
         <Suspense>
           <CommitCount ticket={card.key} commits={commits} />
         </Suspense>
+        {/* Keep presses on the menu from starting a drag. */}
+        <span className="move-slot" onMouseDown={(event) => event.stopPropagation()}>
+          <MoveMenu ticket={card.key} status={card.status} move={(to) => move(card.key, to)} />
+        </span>
       </footer>
     </article>
   );
