@@ -696,7 +696,7 @@ dialog.sheet::backdrop {
   outline-color: var(--bg);
 }
 
-/* Ticket panel: full screen on a phone, a side panel on a wide screen. */
+/* Ticket panel: full screen on a phone, a centred dialog on a wide screen. */
 dialog.panel {
   width: 100%;
   max-width: 100%;
@@ -924,7 +924,24 @@ button.danger:hover:not(:disabled) {
 
 @media (min-width: 48rem) {
   dialog.panel {
-    width: 45rem;
+    width: min(56rem, calc(100% - 4rem));
+    height: min(48rem, 85dvh);
+    margin: auto;
+    /* Keeps the scrollbar inside the rounded corners. */
+    overflow: hidden;
+    border-radius: var(--radius-card);
+  }
+
+  dialog.panel::backdrop {
+    background: rgb(16 21 19 / 45%);
+  }
+
+  .panel-loading {
+    inset: 0;
+    margin: auto;
+    width: min(56rem, calc(100% - 4rem));
+    height: min(48rem, 85dvh);
+    border-radius: var(--radius-card);
   }
 
   button.panel-close {

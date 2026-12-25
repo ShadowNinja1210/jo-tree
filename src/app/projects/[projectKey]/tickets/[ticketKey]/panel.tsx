@@ -6,7 +6,7 @@ import { type ReactNode, useEffect, useRef } from "react";
 
 type Props = { projectKey: string; label: string; children: ReactNode };
 
-/** Side panel on a wide screen, full screen on a phone. Closing goes back to the board. */
+/** Centred dialog on a wide screen, full screen on a phone. Closing goes back to the board. */
 export function TicketPanel({ projectKey, label, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const router = useRouter();
