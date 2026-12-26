@@ -1,11 +1,23 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import type { FormState } from "@/app/actions";
 import { GrowthMark } from "@/app/growth-mark";
+import { PriorityPick, priorityOptions } from "@/app/priority";
 import { typeName } from "@/app/ticket-type";
-import { DEFAULT_TYPE, TICKET_PRIORITIES, TICKET_TYPES } from "@/lib/ticket-fields";
+import { DEFAULT_TYPE, TICKET_TYPES } from "@/lib/ticket-fields";
 import { useAddTicket } from "./use-add-ticket";
+
+function PrioritySelect({ initial }: { initial: string }) {
+  const [chosen, setChosen] = useState(initial);
+  return (
+    <PriorityPick chosen={chosen}>
+      <select name="priority" defaultValue={initial} onChange={(e) => setChosen(e.target.value)}>
+        {priorityOptions}
+      </select>
+    </PriorityPick>
+  );
+}
 
 /** A title is enough. Description and priority are one tap away. */
 type Props = { projectKey: string; onDone: () => void };
@@ -54,17 +66,10 @@ export function NewTicketForm({ projectKey, onDone }: Props) {
           </label>
           <label>
             Priority
-            <select
-              name="priority"
+            <PrioritySelect
               key={state.values?.priority}
-              defaultValue={state.values?.priority ?? "medium"}
-            >
-              {TICKET_PRIORITIES.map((priority) => (
-                <option key={priority} value={priority}>
-                  {priority[0].toUpperCase() + priority.slice(1)}
-                </option>
-              ))}
-            </select>
+              initial={state.values?.priority ?? "medium"}
+            />
           </label>
         </div>
       </details>

@@ -240,7 +240,7 @@ button:disabled {
   white-space: pre-line;
 }
 
-/* Card: title first, then priority and build, then the mark, key and counts. */
+/* Card: title first, then the mark, key, priority, build and counts. */
 .card.ticket {
   position: relative;
   display: flex;
@@ -265,25 +265,15 @@ button:disabled {
   inset: 0;
 }
 
-.ticket .tags,
 .ticket footer,
-.priority,
 .count {
   display: flex;
   align-items: center;
 }
 
-.ticket .tags {
+.ticket footer {
   flex-wrap: wrap;
   gap: 8px;
-}
-
-.ticket .tags:empty {
-  display: none;
-}
-
-.ticket footer {
-  gap: 10px;
   color: var(--muted);
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
@@ -291,6 +281,7 @@ button:disabled {
 
 .ticket .key {
   flex: 1;
+  white-space: nowrap;
   font-size: 0.75rem;
 }
 
@@ -338,28 +329,55 @@ button:disabled {
   color: var(--on-stage);
 }
 
-.priority,
 .count {
   gap: 0.25rem;
 }
 
-.priority {
+/* Priority icon: medium is grey, the others are coloured by how pressing they are. */
+.priority-mark {
+  display: flex;
+  flex: none;
   color: var(--muted);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  text-transform: capitalize;
 }
 
-.priority.low {
+.ticket .priority-mark {
+  position: relative;
+  z-index: 1;
+}
+
+.priority-mark.low {
   color: var(--low);
 }
 
-.priority.high {
+.priority-mark.high {
   color: var(--high);
 }
 
-.priority.urgent {
+.priority-mark.veryhigh,
+.priority-mark.highest {
   color: var(--error);
+}
+
+/* A select with its priority icon inside the left edge. */
+.filter-pick {
+  position: relative;
+  display: flex;
+}
+
+.filter-pick select {
+  flex: 1;
+}
+
+.filter-pick .priority-mark {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.filter-pick .priority-mark + select {
+  padding-left: 32px;
 }
 
 .fields {
@@ -1400,8 +1418,10 @@ button.panel-close {
   color: var(--high);
 }
 
-.priority-pick.urgent .pick-box,
-.priority-pick.urgent select {
+.priority-pick.veryhigh .pick-box,
+.priority-pick.veryhigh select,
+.priority-pick.highest .pick-box,
+.priority-pick.highest select {
   color: var(--error);
 }
 
@@ -1774,6 +1794,7 @@ button.primary kbd {
   }
 
   .ticket footer {
+    column-gap: 6px; /* room for the key, the icons, the counts and "Move to" on one line */
     min-height: var(--control);
     margin-block: -6px -8px;
   }

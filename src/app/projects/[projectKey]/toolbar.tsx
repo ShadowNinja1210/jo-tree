@@ -3,7 +3,9 @@
 import { MagnifyingGlassIcon } from "@phosphor-icons/react/ssr";
 import { useRouter, useSearchParams, useSelectedLayoutSegment } from "next/navigation";
 import { useState } from "react";
-import { TICKET_PRIORITIES, TICKET_TYPES } from "@/lib/ticket-fields";
+import { PriorityPick, priorityOptions } from "@/app/priority";
+import { typeName } from "@/app/ticket-type";
+import { TICKET_TYPES } from "@/lib/ticket-fields";
 import { CreateButton } from "./create-button";
 import { RefreshButton } from "./refresh-button";
 
@@ -16,25 +18,26 @@ export function setFilter(name: "q" | "priority" | "type", value: string) {
   window.history.replaceState(null, "", url);
 }
 
-const FILTERS = { priority: TICKET_PRIORITIES, type: TICKET_TYPES };
-
-function Filter({ name }: { name: keyof typeof FILTERS }) {
+function Filter({ name }: { name: "priority" | "type" }) {
   const params = useSearchParams();
-
-  return (
+  const chosen = params.get(name) ?? "";
+  const select = (
     <select
       aria-label={`Filter by ${name}`}
-      value={params.get(name) ?? ""}
+      value={chosen}
       onChange={(event) => setFilter(name, event.target.value)}
     >
       <option value="">Any {name}</option>
-      {FILTERS[name].map((choice) => (
-        <option key={choice} value={choice}>
-          {choice[0].toUpperCase() + choice.slice(1)}
-        </option>
-      ))}
+      {name === "priority"
+        ? priorityOptions
+        : TICKET_TYPES.map((type) => (
+            <option key={type} value={type}>
+              {typeName(type)}
+            </option>
+          ))}
     </select>
   );
+  return name === "priority" ? <PriorityPick chosen={chosen}>{select}</PriorityPick> : select;
 }
 
 /** The board's priority and type filters, side by side. */

@@ -57,6 +57,21 @@ describe("tickets API", () => {
     expect((await create({ title: "c", type: "chore" })).status).toBe(400);
   });
 
+  it("reads a ticket saved as urgent as highest, and no longer accepts urgent", async () => {
+    await create({ title: "Old" });
+    await Ticket.collection.updateOne({ key: "JT-1" }, { $set: { priority: "urgent" } });
+    const changed = await call(one.PATCH, {
+      method: "PATCH",
+      body: { title: "Still old" },
+      ...ticket("JT-1"),
+    });
+    expect(changed.data).toMatchObject({ title: "Still old", priority: "highest" });
+    const all = await call(list.GET, { params: inProject });
+    expect(all.data[0].priority).toBe("highest");
+    expect((await create({ title: "New", priority: "urgent" })).status).toBe(400);
+    expect((await create({ title: "Top", priority: "veryhigh" })).data.priority).toBe("veryhigh");
+  });
+
   it("counts a ticket made before types existed as a Task", async () => {
     await create({ title: "old" });
     await Ticket.collection.updateOne({ key: "JT-1" }, { $unset: { type: "" } });

@@ -80,7 +80,7 @@ describe("ticket page actions", () => {
   });
 
   it("saves edits and comments, then deletes and returns to the board", async () => {
-    const edits = { title: "New", description: "More", status: "growing", priority: "urgent" };
+    const edits = { title: "New", description: "More", status: "growing", priority: "highest" };
     expect(await changeTicket("JT-1", edits)).toBeUndefined();
     expect(await changeTicket("JT-1", { title: "  " })).toBe("A ticket needs a title.");
     expect(await getTicket("JT-1")).toMatchObject(edits);

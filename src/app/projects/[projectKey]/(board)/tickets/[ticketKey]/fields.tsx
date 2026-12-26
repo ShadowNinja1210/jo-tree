@@ -4,11 +4,10 @@ import { unstable_rethrow } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { changeTicket } from "@/app/actions";
 import { GrowthMark } from "@/app/growth-mark";
-import { Priority } from "@/app/priority";
+import { PriorityIcon, priorityOptions } from "@/app/priority";
 import { TypeIcon } from "@/app/ticket-type";
 import {
   STATUS_HINTS,
-  TICKET_PRIORITIES,
   TICKET_STATUSES,
   TICKET_TYPES,
   type TicketPriority,
@@ -189,17 +188,13 @@ export function PrioritySelect({ ticketKey, value }: { ticketKey: string; value:
   return (
     <div className={`pick priority-pick ${chosen}`}>
       <span className="pick-box">
-        <Priority priority={chosen} iconOnly />
+        <PriorityIcon priority={chosen} decorative />
         <select
           aria-label="Priority"
           value={chosen}
           onChange={(event) => choose(event.target.value as TicketPriority)}
         >
-          {TICKET_PRIORITIES.map((priority) => (
-            <option key={priority} value={priority}>
-              {title(priority)}
-            </option>
-          ))}
+          {priorityOptions}
         </select>
       </span>
       <SaveState state={state} retry={() => state.save("priority", chosen)} />
