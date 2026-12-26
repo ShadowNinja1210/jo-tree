@@ -567,6 +567,23 @@ a.logo {
   font-weight: 600;
 }
 
+.spinning {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinning {
+    animation: none;
+    opacity: 0.5;
+  }
+}
+
 .account {
   display: flex;
   justify-content: flex-end;

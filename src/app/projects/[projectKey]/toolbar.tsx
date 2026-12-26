@@ -5,6 +5,7 @@ import { useRouter, useSearchParams, useSelectedLayoutSegment } from "next/navig
 import { useState } from "react";
 import { TICKET_PRIORITIES, TICKET_TYPES } from "@/lib/ticket-fields";
 import { CreateButton } from "./create-button";
+import { RefreshButton } from "./refresh-button";
 
 /** Puts a filter in the address, so it survives a reload and can be shared. */
 export function setFilter(name: "q" | "priority" | "type", value: string) {
@@ -95,6 +96,7 @@ export function Toolbar({ projectKey, projectName }: { projectKey: string; proje
         <kbd className="on-desktop">/</kbd>
       </label>
       <CreateButton projectKey={projectKey} projectName={projectName} shortcut />
+      <RefreshButton />
       {!onSettings && (
         <span className="on-phone phone-filter">
           <Filters />
