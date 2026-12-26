@@ -808,6 +808,10 @@ main.settings {
 main.settings section {
   display: grid;
   gap: 12px;
+  padding: 20px;
+  background: var(--card);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
 }
 
 main.settings h2,
@@ -815,21 +819,23 @@ main.settings p {
   margin: 0;
 }
 
-.repo-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 8px;
-}
-
-.repo-form label {
+.panel-form,
+.panel-form label {
   display: grid;
-  flex: 1 1 14rem;
-  gap: 4px;
+  gap: 6px;
 }
 
-.repo-form p {
-  flex-basis: 100%;
+.panel-form {
+  gap: 12px;
+}
+
+.panel-form input:disabled {
+  color: var(--muted);
+  border-style: dashed;
+}
+
+.panel-form .buttons {
+  align-items: center;
 }
 
 @media (min-width: 48rem) {

@@ -11,6 +11,9 @@ import { createProject, updateProject } from "@/lib/projects";
 import { newComment, newProject, newTicket, projectChanges, ticketChanges } from "@/lib/schemas";
 import { createTicket, deleteTicket, updateTicket } from "@/lib/tickets";
 
+/** `saved` is what Settings stored, which may be tidier than what was typed. */
+export type SettingsState = FormState & { saved?: { name: string; repo: string } };
+
 /** `key` is the ticket a form just created. */
 export type FormState = { error?: string; values?: Record<string, string>; key?: string };
 
@@ -42,14 +45,19 @@ export async function addProject(_state: FormState, form: FormData): Promise<For
   redirect(`/projects/${values.key}`); // straight to the new board
 }
 
-export async function saveRepo(
+/** The name and repository in Settings. The key never changes. */
+export async function saveProject(
   projectKey: string,
-  _state: FormState,
+  _state: SettingsState,
   form: FormData,
-): Promise<FormState> {
-  const values = { repo: field(form, "repo") };
-  const error = await run(() => updateProject(projectKey, projectChanges.parse(values)));
-  return error ? { error, values } : {};
+): Promise<SettingsState> {
+  const values = { name: field(form, "name"), repo: field(form, "repo") };
+  let saved: { name: string; repo: string } | undefined;
+  const error = await run(async () => {
+    const project = await updateProject(projectKey, projectChanges.parse(values));
+    saved = { name: project.name, repo: project.repo ?? "" };
+  });
+  return error ? { error, values } : { saved };
 }
 
 export async function addTicket(

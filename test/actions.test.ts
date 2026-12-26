@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   addProject,
-  saveRepo,
+  saveProject,
   addTicket,
   moveTicket,
   postComment,
@@ -64,11 +64,24 @@ describe("web app actions", () => {
     await createBoard();
     const blank = form({ title: "  ", description: "", priority: "low" });
     expect((await addTicket("JT", {}, blank)).error).toBe("A ticket needs a title.");
-    expect((await saveRepo("JT", {}, form({ repo: "not a repo" }))).error).toBe(
+    expect((await saveProject("JT", {}, form({ name: "x", repo: "not a repo" }))).error).toBe(
       "Use owner/name, such as me/app.",
     );
     expect((await postComment("JT-1", {}, form({ body: " " }))).error).toBe(
       "Write a comment first.",
+    );
+  });
+});
+
+describe("settings", () => {
+  it("renames a project and tidies a pasted repository link", async () => {
+    await createBoard();
+    const link = "https://github.com/me/app.git";
+    expect(await saveProject("JT", {}, form({ name: " Jo Tree ", repo: link }))).toEqual({
+      saved: { name: "Jo Tree", repo: "me/app" },
+    });
+    expect((await saveProject("JT", {}, form({ name: " ", repo: "" }))).error).toBe(
+      "A project needs a name.",
     );
   });
 });

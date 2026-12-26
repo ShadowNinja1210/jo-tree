@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireSession } from "@/lib/auth";
 import { loadProject } from "../data";
-import { RepoForm } from "../repo-form";
+import { ProjectForm } from "../project-form";
 import { KeySwitch } from "../shortcuts";
 
 type Props = { params: Promise<{ projectKey: string }> };
@@ -19,13 +19,13 @@ export default async function SettingsPage({ params }: Props) {
   return (
     <main className="settings">
       <section>
-        <h2>GitHub repository</h2>
-        <p className="hint">Commits and build status on tickets come from this repository.</p>
-        <RepoForm projectKey={project.key} repo={project.repo ?? ""} />
+        {/* A new form for each project, so one project's typing never shows on another. */}
+        <ProjectForm key={project.key} projectKey={project.key} name={project.name} repo={project.repo ?? ""} />
       </section>
       <section>
         <h2>Keyboard</h2>
         <KeySwitch />
+        <p className="hint">Saved in this browser, for all projects.</p>
       </section>
     </main>
   );
