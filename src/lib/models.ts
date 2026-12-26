@@ -38,6 +38,14 @@ const commentSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
+// Wrong passwords from one address. MongoDB removes a row once it expires.
+const loginAttemptSchema = new mongoose.Schema({
+  ip: { type: String, required: true, unique: true },
+  count: { type: Number, default: 0 },
+  expires: { type: Date, required: true, expires: 0 },
+});
+
+type LoginAttemptDoc = InferSchemaType<typeof loginAttemptSchema>;
 type CommentDoc = InferSchemaType<typeof commentSchema>;
 type ProjectDoc = InferSchemaType<typeof projectSchema>;
 type TicketDoc = InferSchemaType<typeof ticketSchema>;
@@ -45,6 +53,9 @@ type TicketDoc = InferSchemaType<typeof ticketSchema>;
 // Reuse compiled models when Next.js reloads this module in development.
 export const Project =
   (mongoose.models.Project as Model<ProjectDoc>) ?? mongoose.model("Project", projectSchema);
+export const LoginAttempt =
+  (mongoose.models.LoginAttempt as Model<LoginAttemptDoc>) ??
+  mongoose.model("LoginAttempt", loginAttemptSchema);
 export const Comment =
   (mongoose.models.Comment as Model<CommentDoc>) ?? mongoose.model("Comment", commentSchema);
 export const Ticket =

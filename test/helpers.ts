@@ -1,13 +1,13 @@
 import mongoose from "mongoose";
 import { connectDatabase } from "@/lib/db";
-import { Comment, Project, Ticket } from "@/lib/models";
+import { Comment, LoginAttempt, Project, Ticket } from "@/lib/models";
 
 export async function clearTestDatabase() {
   await connectDatabase();
   if (mongoose.connection.name !== "jotree_test") {
     throw new Error("Refusing to clear a database that is not jotree_test");
   }
-  await Promise.all([Project.deleteMany({}), Ticket.deleteMany({}), Comment.deleteMany({})]);
+  await Promise.all([Project.deleteMany({}), Ticket.deleteMany({}), Comment.deleteMany({}), LoginAttempt.deleteMany({})]);
 }
 
 type Handler<P> = (request: Request, context: { params: Promise<P> }) => Promise<Response>;

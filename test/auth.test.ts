@@ -3,6 +3,7 @@ import { NextRequest } from "next/server";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as actions from "@/app/actions";
 import { signIn } from "@/app/login/actions";
+import LoginPage from "@/app/login/page";
 import Home from "@/app/page";
 import BoardLayout from "@/app/projects/[projectKey]/(board)/layout";
 import ProjectPage, { generateMetadata as boardTitle } from "@/app/projects/[projectKey]/(board)/page";
@@ -14,15 +15,21 @@ import SettingsPage, {
   generateMetadata as settingsTitle,
 } from "@/app/projects/[projectKey]/settings/page";
 import OldTicketPage from "@/app/tickets/[ticketKey]/page";
-import { Comment, Project, Ticket } from "@/lib/models";
+import { ATTEMPT_LIMIT, countAttempt } from "@/lib/login-attempts";
+import { Comment, LoginAttempt, Project, Ticket } from "@/lib/models";
 import { createProject } from "@/lib/projects";
 import { createSession, isSession, SESSION_COOKIE, SESSION_SECONDS } from "@/lib/session";
 import { createTicket } from "@/lib/tickets";
 import { config, proxy } from "@/proxy";
 import { clearTestDatabase } from "./helpers";
 
-const jar = vi.hoisted(() => ({ value: undefined as string | undefined, set: vi.fn() }));
+const jar = vi.hoisted(() => ({
+  value: undefined as string | undefined,
+  ip: "203.0.113.1",
+  set: vi.fn(),
+}));
 vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ "x-forwarded-for": jar.ip }),
   cookies: async () => ({
     get: () => (jar.value ? { value: jar.value } : undefined),
     set: jar.set,
@@ -32,6 +39,7 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 beforeEach(async () => {
   jar.value = undefined;
+  jar.ip = "203.0.113.1";
   jar.set.mockClear();
   await clearTestDatabase();
   await createProject({ key: "JT", name: "JoTree" });
@@ -71,6 +79,28 @@ describe("signing in", () => {
       "NEXT_REDIRECT",
     );
     expect(jar.set.mock.calls[0][0]).toBe(SESSION_COOKIE);
+  });
+
+  it("stops an address after ten tries, right password or not, for 15 minutes", async () => {
+    const right = form({ password: "test-password-only" });
+    for (let i = 0; i < ATTEMPT_LIMIT; i++) expect(await countAttempt(jar.ip)).toBeUndefined();
+    expect((await signIn({}, right)).error).toBe("Too many attempts. Try again in 15 minutes.");
+    expect(jar.set).not.toHaveBeenCalled();
+
+    const later = Date.now() + 15 * 60_000 + 1000;
+    expect(await countAttempt(jar.ip, later)).toBeUndefined();
+  });
+
+  it("keeps each address's tries apart, and forgets them after signing in", async () => {
+    for (let i = 0; i < ATTEMPT_LIMIT; i++) await countAttempt("198.51.100.7");
+    await countAttempt(jar.ip);
+    await expect(signIn({}, form({ password: "test-password-only" }))).rejects.toThrow("NEXT_REDIRECT");
+    expect(await LoginAttempt.find().lean()).toMatchObject([{ ip: "198.51.100.7" }]);
+  });
+
+  it("sends someone already signed in to the projects page", async () => {
+    jar.value = createSession();
+    await expect(LoginPage()).rejects.toMatchObject({ digest: expect.stringContaining(";/;") });
   });
 
   it("lets nobody in while no password is set", async () => {
