@@ -2,7 +2,7 @@
 
 import { MagnifyingGlassIcon } from "@phosphor-icons/react/ssr";
 import { useRouter, useSearchParams, useSelectedLayoutSegment } from "next/navigation";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { PriorityPick, priorityOptions } from "@/app/priority";
 import { typeName } from "@/app/ticket-type";
 import { TICKET_TYPES } from "@/lib/ticket-fields";
@@ -23,6 +23,7 @@ function Filter({ name }: { name: "priority" | "type" }) {
   const chosen = params.get(name) ?? "";
   const select = (
     <select
+      className={chosen ? "on" : undefined}
       aria-label={`Filter by ${name}`}
       value={chosen}
       onChange={(event) => setFilter(name, event.target.value)}
@@ -40,10 +41,17 @@ function Filter({ name }: { name: "priority" | "type" }) {
   return name === "priority" ? <PriorityPick chosen={chosen}>{select}</PriorityPick> : select;
 }
 
-/** The board's priority and type filters, side by side. */
-export function Filters() {
+export function clearFilters() {
+  setFilter("q", "");
+  setFilter("priority", "");
+  setFilter("type", "");
+}
+
+/** The board's priority and type filters, side by side, after anything passed in. */
+export function Filters({ children }: { children?: ReactNode }) {
   return (
     <div className="filters">
+      {children}
       <Filter name="priority" />
       <Filter name="type" />
     </div>
@@ -59,11 +67,7 @@ export function Toolbar({ projectKey, projectName }: { projectKey: string; proje
   const [opened, setOpened] = useState(false);
   const shown = opened || ["q", "priority", "type"].some((name) => params.has(name));
   const toggle = () => {
-    if (shown) {
-      setFilter("q", "");
-      setFilter("priority", "");
-      setFilter("type", "");
-    }
+    if (shown) clearFilters();
     setOpened(!shown);
   };
   // Searching from the settings goes to the board, where the results are.

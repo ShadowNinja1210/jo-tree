@@ -836,6 +836,13 @@ button.hidden-trigger {
   gap: 8px;
 }
 
+/* A filter that is narrowing the board says so. */
+.filters select.on {
+  color: var(--stage-tree);
+  background: var(--tint-tree);
+  border-color: var(--accent);
+}
+
 .project-tabs nav a {
   display: flex;
   align-items: center;

@@ -3,13 +3,14 @@
 import { GearIcon, KanbanIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { useSearchParams, useSelectedLayoutSegment } from "next/navigation";
-import { Filters } from "./toolbar";
+import { clearFilters, Filters } from "./toolbar";
 
 /** Board and Settings, with the board's filters beside them. Wide screens only. */
 export function ProjectTabs({ projectKey }: { projectKey: string }) {
   const onSettings = useSelectedLayoutSegment() === "settings";
   const params = useSearchParams();
   const search = params.size ? `?${params}` : "";
+  const filtering = ["q", "priority", "type"].some((name) => params.get(name)?.trim());
 
   return (
     <div className="project-tabs on-desktop">
@@ -23,7 +24,15 @@ export function ProjectTabs({ projectKey }: { projectKey: string }) {
           Settings
         </Link>
       </nav>
-      {!onSettings && <Filters />}
+      {!onSettings && (
+        <Filters>
+          {filtering && (
+            <button type="button" className="ghost" onClick={clearFilters}>
+              Clear
+            </button>
+          )}
+        </Filters>
+      )}
     </div>
   );
 }
