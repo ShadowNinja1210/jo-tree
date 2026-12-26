@@ -1644,6 +1644,67 @@ dialog.sheet::backdrop {
   color: var(--accent);
 }
 
+/* A card's menu, with a mouse. */
+.card-menu {
+  position: fixed;
+  inset: auto;
+  min-width: 220px;
+  margin: 0;
+  padding: 6px;
+  color: var(--text);
+  background: var(--dialog);
+  border: 0;
+  border-radius: var(--radius-card);
+  box-shadow:
+    0 0 0 1px var(--border),
+    var(--shadow-float);
+  font-size: var(--control-text);
+  white-space: nowrap;
+  cursor: default;
+}
+
+.card-menu p {
+  margin: 0;
+  padding: 6px 10px 4px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.card-menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 0 10px;
+  color: var(--text);
+  text-align: left;
+}
+
+.card-menu .name {
+  text-transform: capitalize;
+}
+
+.card-menu .hint {
+  font-weight: 400;
+}
+
+.card-menu .chosen {
+  margin-left: auto;
+  color: var(--accent);
+}
+
+.card-menu hr {
+  margin: 6px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
 /* Toast */
 .toasts {
   position: fixed;
