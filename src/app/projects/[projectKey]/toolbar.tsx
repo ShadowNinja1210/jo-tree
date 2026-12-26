@@ -103,7 +103,7 @@ export function Toolbar({ projectKey, projectName }: { projectKey: string; proje
         <kbd className="on-desktop">/</kbd>
       </label>
       <CreateButton projectKey={projectKey} projectName={projectName} shortcut />
-      <RefreshButton />
+      <RefreshButton auto className="on-phone" />
       {!onSettings && (
         <span className="on-phone phone-filter">
           <Filters />

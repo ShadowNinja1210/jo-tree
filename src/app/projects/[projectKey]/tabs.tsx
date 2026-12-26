@@ -3,6 +3,7 @@
 import { GearIcon, KanbanIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { useSearchParams, useSelectedLayoutSegment } from "next/navigation";
+import { RefreshButton } from "./refresh-button";
 import { clearFilters, Filters } from "./toolbar";
 
 /** Board and Settings, with the board's filters beside them. Wide screens only. */
@@ -31,6 +32,7 @@ export function ProjectTabs({ projectKey }: { projectKey: string }) {
               Clear
             </button>
           )}
+          <RefreshButton />
         </Filters>
       )}
     </div>
