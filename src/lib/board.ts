@@ -19,6 +19,12 @@ export type Card = {
 
 export const TREE_LIMIT = 10;
 
+/** The column a phone opens on: the work in hand, else what is next, else what is there. */
+export function firstColumn(cards: Card[]): TicketStatus {
+  const order: TicketStatus[] = ["growing", "sapling", "seed", "tree"];
+  return order.find((status) => cards.some((card) => card.status === status)) ?? "seed";
+}
+
 const rank = (card: Card) => TICKET_PRIORITIES.indexOf(card.priority);
 
 /** Highest priority first, then oldest first. */

@@ -56,7 +56,8 @@ export function ShortcutKeys() {
         modified: event.ctrlKey || event.metaKey || event.altKey,
       });
       // While another dialog is open, the board behind it is out of reach.
-      if (!action || find("dialog.sheet[open]") || find("[data-card][aria-pressed='true']")) return;
+      if (!action || find("dialog.sheet[open], .card-menu:popover-open")) return;
+      if (find("[data-card][aria-pressed='true']")) return;
 
       const comment = find("dialog.panel[open] textarea[name='body']");
       if (find("dialog.panel[open]") && action !== "comment" && action !== "help") return;

@@ -1,14 +1,14 @@
 /* Colours from the JT-18 wireframes. Dark mode follows the system. */
 :root {
   color-scheme: light;
-  --bg: #ffffff;
+  --bg: #f3f6f4;
   --surface: #ffffff;
   --text: #16211c;
   --muted: #52605a;
   --accent: #1f7a4d;
   --on-accent: #ffffff;
-  --border: #dce3df;
-  --border-input: #7e8c85;
+  --border: #d5ddd8;
+  --border-input: #75837c;
   --hover: #e6ede9;
   --error: #b3261e;
   --high: #a34e00;
@@ -25,7 +25,7 @@
   --hue-teal: #17697a;
   --hue-slate: #4d5f6b;
 
-  --column: #e8eeeb;
+  --column: #e3eae6;
   --card: #ffffff;
   --card-hover: #f1f5f3;
   --stage-seed: #8f5410;
@@ -45,6 +45,16 @@
   --failing-fill: #fbe9e7;
   --shadow-card: 0 0 0 1px rgb(22 33 28 / 6%), 0 1px 3px rgb(22 33 28 / 16%);
   --shadow-lift: 0 0 0 1px rgb(22 33 28 / 8%), 0 8px 20px rgb(22 33 28 / 20%);
+
+  /* A field is cut into the surface. A button stands on it. */
+  --field: #f7faf8;
+  --button: #ffffff;
+  --button-hover: #eef3f0;
+  --button-border: #a9b6af;
+  --highlight: transparent;
+  --dip: rgb(22 33 28 / 9%);
+  --raise: 0 1px 2px rgb(22 33 28 / 16%);
+  --dialog: #ffffff;
 
   --radius: 6px;
   --radius-card: 10px;
@@ -101,6 +111,14 @@
     --running-fill: #14343f;
     --failing-text: #ff8f85;
     --failing-fill: #46201d;
+    --field: #0f1613;
+    --button: #34443c;
+    --button-hover: #40534a;
+    --button-border: #4d6057;
+    --highlight: rgb(255 255 255 / 12%);
+    --dip: rgb(0 0 0 / 50%);
+    --raise: 0 1px 2px rgb(0 0 0 / 50%);
+    --dialog: #1c2621;
     --shadow-card: inset 0 1px 0 rgb(255 255 255 / 5%), 0 1px 3px rgb(0 0 0 / 50%);
     --shadow-lift: inset 0 1px 0 rgb(255 255 255 / 7%), 0 8px 20px rgb(0 0 0 / 55%);
     --shadow-panel: 0 0 32px rgb(0 0 0 / 50%);
@@ -117,6 +135,8 @@
 
 * {
   box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-input) transparent;
 }
 
 body {
@@ -219,18 +239,45 @@ button {
   border-radius: var(--radius);
 }
 
-button {
-  font-weight: 500;
+input,
+textarea {
+  background: var(--field);
+  box-shadow: inset 0 1px 2px var(--dip);
+}
+
+input:hover:not(:disabled),
+textarea:hover:not(:disabled) {
+  border-color: var(--text);
+}
+
+button,
+select {
+  background: var(--button);
+  border-color: var(--button-border);
+  box-shadow:
+    inset 0 1px 0 var(--highlight),
+    var(--raise);
   cursor: pointer;
 }
 
-button:hover:not(:disabled) {
-  background: var(--hover);
+button {
+  font-weight: 500;
+}
+
+button:hover:not(:disabled),
+select:hover:not(:disabled) {
+  background: var(--button-hover);
+}
+
+button:active:not(:disabled) {
+  translate: 0 1px;
+  box-shadow: inset 0 1px 2px var(--dip);
 }
 
 button:disabled {
   cursor: default;
   color: var(--muted);
+  box-shadow: none;
 }
 
 ::placeholder {
@@ -407,6 +454,9 @@ button.primary {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--on-accent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 20%),
+    var(--raise);
 }
 
 button.primary:hover:not(:disabled) {
@@ -421,6 +471,7 @@ button.primary:disabled {
 button.ghost {
   background: none;
   border-color: transparent;
+  box-shadow: none;
 }
 
 button.ghost:hover:not(:disabled) {
@@ -701,9 +752,10 @@ button.hidden-trigger {
   min-width: 0;
   padding-left: 0.625rem;
   color: var(--muted);
-  background: var(--surface);
+  background: var(--field);
   border: 1px solid var(--border-input);
   border-radius: var(--radius);
+  box-shadow: inset 0 1px 2px var(--dip);
 }
 
 .search:focus-within {
@@ -719,6 +771,7 @@ button.hidden-trigger {
   border: 0;
   outline: 0;
   background: none;
+  box-shadow: none;
 }
 
 /* Project header and tabs */
@@ -759,9 +812,15 @@ button.hidden-trigger {
   height: 8px;
 }
 
+/* Unfinished work is outlined; only Tree is filled in. */
 .progress span {
   flex-basis: 0;
   border-radius: 2px;
+  background: var(--tint);
+  box-shadow: inset 0 0 0 1px var(--stage);
+}
+
+.progress span[data-stage="tree"] {
   background: var(--stage);
 }
 
@@ -781,6 +840,13 @@ button.hidden-trigger {
 .filters {
   display: flex;
   gap: 8px;
+}
+
+/* A filter that is narrowing the board says so. */
+.filters select.on {
+  color: var(--stage-tree);
+  background: var(--tint-tree);
+  border-color: var(--accent);
 }
 
 .project-tabs nav a {
@@ -1458,6 +1524,7 @@ main.board-area {
   border: 0;
   outline: 0;
   resize: none;
+  box-shadow: none;
 }
 
 .compose p {
@@ -1526,7 +1593,7 @@ dialog.sheet {
   margin: auto 0 0;
   padding: 0;
   color: var(--text);
-  background: var(--surface);
+  background: var(--dialog);
   border: 0;
   border-radius: var(--radius-card) var(--radius-card) 0 0;
   box-shadow: var(--shadow-float);
@@ -1566,6 +1633,9 @@ dialog.sheet::backdrop {
 }
 
 .choices button {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -1585,6 +1655,67 @@ dialog.sheet::backdrop {
 .choices .chosen {
   margin-left: auto;
   color: var(--accent);
+}
+
+/* A card's menu, with a mouse. */
+.card-menu {
+  position: fixed;
+  inset: auto;
+  min-width: 220px;
+  margin: 0;
+  padding: 6px;
+  color: var(--text);
+  background: var(--dialog);
+  border: 0;
+  border-radius: var(--radius-card);
+  box-shadow:
+    0 0 0 1px var(--border),
+    var(--shadow-float);
+  font-size: var(--control-text);
+  white-space: nowrap;
+  cursor: default;
+}
+
+.card-menu p {
+  margin: 0;
+  padding: 6px 10px 4px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.card-menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 0 10px;
+  color: var(--text);
+  text-align: left;
+}
+
+.card-menu .name {
+  text-transform: capitalize;
+}
+
+.card-menu .hint {
+  font-weight: 400;
+}
+
+.card-menu .chosen {
+  margin-left: auto;
+  color: var(--accent);
+}
+
+.card-menu hr {
+  margin: 6px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
 }
 
 /* Toast */
@@ -1622,6 +1753,7 @@ dialog.sheet::backdrop {
   color: var(--bg);
   background: none;
   border: 0;
+  box-shadow: none;
   font-weight: 600;
   text-decoration: underline;
 }
@@ -1677,8 +1809,54 @@ button.panel-close {
   border-bottom: 1px solid var(--border);
 }
 
-.panel-head > .mono {
+.panel-head .copy {
   margin-right: auto;
+}
+
+.panel-body:focus {
+  outline: none;
+}
+
+.panel-side-foot {
+  padding: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.panel-side-foot button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+/* A pencil says the words can be changed, until they are being changed. */
+.editable {
+  position: relative;
+}
+
+.editable svg {
+  position: absolute;
+  top: 12px;
+  right: 8px;
+  color: var(--muted);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.editable:focus-within svg {
+  opacity: 0;
+}
+
+.sheet-body.gone {
+  display: grid;
+  gap: 12px;
+  padding-top: 1.25rem;
+}
+
+.gone h2,
+.gone p {
+  margin: 0;
 }
 
 .crumb {
@@ -1776,6 +1954,9 @@ button.panel-close {
 }
 
 .status-steps button {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1899,17 +2080,24 @@ button.panel-close {
 .inline textarea {
   display: block;
   width: 100%;
-  padding: 0.25rem 0.5rem;
+  padding: 0.25rem 2rem 0.25rem 0.5rem;
   margin-left: -0.5rem;
   field-sizing: content;
   resize: none;
   background: none;
   border-color: transparent;
+  box-shadow: none;
 }
 
-.inline textarea:hover,
-.inline textarea:focus {
+.inline textarea:hover:not(:disabled) {
+  background: var(--hover);
+  border-color: transparent;
+}
+
+.inline textarea:focus:not(:disabled) {
+  background: var(--field);
   border-color: var(--border-input);
+  box-shadow: inset 0 1px 2px var(--dip);
 }
 
 .inline.title textarea {
@@ -1941,11 +2129,12 @@ button.panel-close {
   font-weight: 500;
   background: none;
   border-color: transparent;
+  box-shadow: none;
 }
 
 .priority-pick select:hover,
 .type-pick select:hover {
-  border-color: var(--border-input);
+  border-color: var(--button-border);
 }
 
 .priority-pick.low .pick-box,
@@ -2175,10 +2364,102 @@ button.primary kbd {
   margin: 0;
 }
 
-.form p.goes {
+.buttons .goes {
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-right: auto;
+}
+
+/* The line of buttons below takes a row of its own on a phone. */
+@media (max-width: 47.99rem) {
+  .buttons:has(.goes) {
+    flex-wrap: wrap;
+  }
+
+  .buttons .goes {
+    flex-basis: 100%;
+  }
+}
+
+/* The type of a new ticket, as four buttons. */
+.types {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.types legend {
+  margin-bottom: 4px;
+  padding: 0;
+}
+
+.form .types label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--control);
+  background: var(--button);
+  border: 1px solid var(--button-border);
+  border-radius: var(--radius);
+  box-shadow:
+    inset 0 1px 0 var(--highlight),
+    var(--raise);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.form .types label:hover {
+  background: var(--button-hover);
+}
+
+.types input {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.form .types label:has(:checked) {
+  color: var(--stage-tree);
+  background: var(--tint-tree);
+  border-color: var(--accent);
+}
+
+.types label:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 47.99rem) {
+  .types {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* One link opens the rest of the form. */
+.form summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  font-weight: 500;
+  list-style: none;
+}
+
+.form summary::-webkit-details-marker {
+  display: none;
+}
+
+.form details[open] summary svg {
+  rotate: 90deg;
 }
 
 /* Phone layout. Kept last, so it wins over the rules above. */
@@ -2309,6 +2590,7 @@ button.primary kbd {
     border: 0;
     border-bottom: 3px solid transparent;
     border-radius: 0;
+    box-shadow: none;
     font-weight: 500;
   }
 

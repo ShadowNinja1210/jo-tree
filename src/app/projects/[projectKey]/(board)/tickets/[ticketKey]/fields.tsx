@@ -1,5 +1,6 @@
 "use client";
 
+import { PencilSimpleIcon } from "@phosphor-icons/react/ssr";
 import { unstable_rethrow } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { changeTicket } from "@/app/actions";
@@ -81,24 +82,27 @@ export function InlineField({ ticketKey, name, label, value }: FieldProps) {
 
   return (
     <div className={`inline ${name}`}>
-      <textarea
-        aria-label={label}
-        rows={name === "title" ? 1 : 3}
-        maxLength={name === "title" ? 200 : 20_000}
-        placeholder={name === "title" ? "Title" : "Add a description"}
-        value={text}
-        onChange={(event) => setText(event.target.value)}
-        onBlur={save}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") {
-            event.preventDefault(); // undo the typing, and keep the panel open
-            setText(saved);
-          } else if (event.key === "Enter" && (name === "title" || event.ctrlKey || event.metaKey)) {
-            event.preventDefault();
-            event.currentTarget.blur();
-          }
-        }}
-      />
+      <div className="editable">
+        <textarea
+          aria-label={label}
+          rows={name === "title" ? 1 : 3}
+          maxLength={name === "title" ? 200 : 20_000}
+          placeholder={name === "title" ? "Title" : "Add a description"}
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          onBlur={save}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              event.preventDefault(); // undo the typing, and keep the panel open
+              setText(saved);
+            } else if (event.key === "Enter" && (name === "title" || event.ctrlKey || event.metaKey)) {
+              event.preventDefault();
+              event.currentTarget.blur();
+            }
+          }}
+        />
+        <PencilSimpleIcon size={16} aria-hidden />
+      </div>
       <SaveState state={state} retry={save} />
     </div>
   );

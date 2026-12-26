@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { postComment } from "@/app/actions";
 import { LocalTime } from "./local-time";
 
@@ -12,6 +12,10 @@ export function Comments({ ticketKey, comments }: Props) {
   const list = useRef<HTMLUListElement>(null);
   const count = useRef(comments.length);
   const field = useRef<HTMLTextAreaElement>(null);
+  const [filled, setFilled] = useState(false);
+
+  // Posting empties the field, and a refused post puts the words back.
+  useEffect(() => setFilled(Boolean(field.current?.value.trim())), [state, comments.length]);
 
   // Set when M was pressed on a card.
   useEffect(() => {
@@ -47,6 +51,7 @@ export function Comments({ ticketKey, comments }: Props) {
           aria-label="Add a comment"
           placeholder="Add a comment"
           defaultValue={state.values?.body}
+          onChange={(event) => setFilled(Boolean(event.target.value.trim()))}
           onKeyDown={(event) => {
             if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
               event.preventDefault();
@@ -55,7 +60,9 @@ export function Comments({ ticketKey, comments }: Props) {
           }}
         />
         {state.error && <p role="alert" className="down">{state.error}</p>}
-        <button disabled={pending}>{pending ? "Saving" : "Comment"}</button>
+        <button className="primary" disabled={pending || !filled}>
+          {pending ? "Saving" : "Comment"}
+        </button>
       </form>
       <ul ref={list}>
         {comments.map((comment) => (

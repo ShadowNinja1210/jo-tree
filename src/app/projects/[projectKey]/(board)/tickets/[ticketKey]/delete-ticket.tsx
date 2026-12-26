@@ -12,9 +12,13 @@ export function DeleteTicket({ ticketKey, comments }: { ticketKey: string; comme
   return (
     <Dialog
       title={`Delete ${ticketKey}?`}
-      triggerClass="ghost icon delete"
-      triggerLabel={`Delete ${ticketKey}`}
-      trigger={<TrashIcon size={18} aria-hidden />}
+      triggerClass="ghost warn delete"
+      trigger={
+        <>
+          <TrashIcon size={18} aria-hidden />
+          Delete ticket
+        </>
+      }
     >
       {(close) => (
         <form action={action} className="form">

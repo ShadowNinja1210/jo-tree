@@ -15,7 +15,7 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { ChatCircleIcon, CheckIcon, GitCommitIcon, PlusIcon } from "@phosphor-icons/react/ssr";
+import { ChatCircleIcon, CheckIcon, GitCommitIcon, MagnifyingGlassIcon, PlusIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { unstable_rethrow, useSearchParams } from "next/navigation";
 import {
@@ -33,7 +33,7 @@ import { GrowthMark } from "@/app/growth-mark";
 import { PriorityIcon } from "@/app/priority";
 import { TypeIcon, typeName } from "@/app/ticket-type";
 import type { Build } from "@/lib/builds";
-import { type Card, filterCards, latestCards, sortCards, TREE_LIMIT } from "@/lib/board";
+import { type Card, filterCards, firstColumn, latestCards, sortCards, TREE_LIMIT } from "@/lib/board";
 import {
   PRIORITY_NAMES,
   STATUS_HINTS,
@@ -46,7 +46,7 @@ import { Compose } from "./compose";
 import { CreateButton } from "./create-button";
 import { MoveMenu } from "./move-menu";
 import { notify, onNotice } from "./toast";
-import { setFilter } from "./toolbar";
+import { clearFilters } from "./toolbar";
 
 type CommitCounts = Promise<Record<string, number>>;
 type Builds = Promise<Record<string, Build>>;
@@ -109,7 +109,7 @@ export function Board(props: BoardProps) {
   const [dragged, setDragged] = useState<string>();
   const [showOlder, setShowOlder] = useState(false);
   // Which column a phone shows. A wide screen shows all four.
-  const [tab, setTab] = useState<TicketStatus>("growing");
+  const [tab, setTab] = useState<TicketStatus>(() => firstColumn(props.tickets));
   const params = useSearchParams();
   const query = params.get("q") ?? "";
   const priority = params.get("priority") ?? "";
@@ -176,28 +176,27 @@ export function Board(props: BoardProps) {
     );
   }
 
+  // Said once, in place of four columns that would each have nothing to show.
+  if (filtering && shown.length === 0) {
+    const named = priority && (PRIORITY_NAMES[priority as TicketPriority] ?? priority);
+    return (
+      <div className="blank">
+        <MagnifyingGlassIcon size={32} className="hint" aria-hidden />
+        <h2>No tickets match</h2>
+        <p>
+          Nothing in {props.projectName} {query.trim() ? `matches “${query.trim()}”` : "fits"}
+          {named && ` with priority ${named}`}
+          {type && `${named ? " and" : " with"} type ${typeName(type as TicketType)}`}.
+        </p>
+        <button type="button" onClick={clearFilters}>
+          Clear search and filters
+        </button>
+      </div>
+    );
+  }
+
   return (
     <>
-      {filtering && shown.length === 0 && (
-        <div className="empty">
-          <p>
-            No tickets match
-            {query.trim() && ` “${query.trim()}”`}
-            {priority && ` with priority ${PRIORITY_NAMES[priority as TicketPriority] ?? priority}`}
-            {type && ` of type ${typeName(type as TicketType)}`}.
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setFilter("q", "");
-              setFilter("priority", "");
-              setFilter("type", "");
-            }}
-          >
-            Clear search and filters
-          </button>
-        </div>
-      )}
       <DndContext
         id="board"
         sensors={sensors}
