@@ -42,7 +42,9 @@ pub enum Priority {
     Low,
     Medium,
     High,
-    Urgent,
+    // `lowercase` above turns this into "veryhigh", with no space or underscore.
+    VeryHigh,
+    Highest,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, schemars::JsonSchema)]

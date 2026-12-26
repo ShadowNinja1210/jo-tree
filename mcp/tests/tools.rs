@@ -144,6 +144,18 @@ async fn an_unknown_ticket_type_never_reaches_jotree() {
 }
 
 #[tokio::test]
+async fn the_top_priorities_are_sent_as_jotree_spells_them() {
+    let (url, seen) = start_fake().await;
+    for priority in ["veryhigh", "highest"] {
+        let arguments = json!({"ticket": "JT-8", "priority": priority});
+        let (text, is_error) = call(Api::new(&url, API_TOKEN), "update_ticket", arguments).await;
+        assert!(!is_error, "{text}");
+        let sent = format!(r#"PATCH /api/tickets/JT-8 {{"priority":"{priority}"}}"#);
+        assert_eq!(seen.lock().unwrap().pop(), Some(sent));
+    }
+}
+
+#[tokio::test]
 async fn get_ticket_includes_the_comments() {
     let (url, _) = start_fake().await;
     let (text, _) = call(
