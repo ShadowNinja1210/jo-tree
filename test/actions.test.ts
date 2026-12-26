@@ -26,12 +26,18 @@ const form = (values: Record<string, string>) => {
   return data;
 };
 
+// A created project redirects to its board, which Next.js does by throwing.
+const createBoard = () =>
+  expect(addProject({}, form({ key: "JT", name: "JoTree" }))).rejects.toThrow("NEXT_REDIRECT");
+
 beforeEach(clearTestDatabase);
 afterAll(() => mongoose.disconnect());
 
 describe("web app actions", () => {
   it("creates a project and ticket, then moves the ticket", async () => {
-    expect(await addProject({}, form({ key: "jt", name: "JoTree" }))).toEqual({});
+    await expect(addProject({}, form({ key: "jt", name: "JoTree" }))).rejects.toMatchObject({
+      digest: expect.stringContaining("/projects/JT"),
+    });
     const ticket = form({ title: "Board", description: "", priority: "high" });
     expect(await addTicket("JT", {}, ticket)).toEqual({ key: "JT-1" });
 
@@ -40,7 +46,7 @@ describe("web app actions", () => {
   });
 
   it("creates a ticket in the column it was asked from", async () => {
-    await addProject({}, form({ key: "JT", name: "JoTree" }));
+    await createBoard();
     const ticket = { title: "Later", description: "", priority: "medium", status: "growing" };
     expect(await addTicket("JT", {}, form(ticket))).toEqual({ key: "JT-1" });
     expect(await getTicket("JT-1")).toMatchObject({ status: "growing" });
@@ -55,7 +61,7 @@ describe("web app actions", () => {
   });
 
   it("says what is wrong in plain words", async () => {
-    await addProject({}, form({ key: "JT", name: "JoTree" }));
+    await createBoard();
     const blank = form({ title: "  ", description: "", priority: "low" });
     expect((await addTicket("JT", {}, blank)).error).toBe("A ticket needs a title.");
     expect((await saveRepo("JT", {}, form({ repo: "not a repo" }))).error).toBe(
@@ -69,7 +75,7 @@ describe("web app actions", () => {
 
 describe("ticket page actions", () => {
   beforeEach(async () => {
-    await addProject({}, form({ key: "JT", name: "JoTree" }));
+    await createBoard();
     await addTicket("JT", {}, form({ title: "Old", description: "", priority: "low" }));
   });
 
