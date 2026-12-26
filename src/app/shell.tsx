@@ -31,10 +31,10 @@ function ProjectNav({ projects, current }: NavProps) {
         <SquaresFourIcon size={20} aria-hidden />
         All projects
       </Link>
-      <p>
+      <div className="nav-heading">
         Projects
         <NewProject projects={projects} icon />
-      </p>
+      </div>
       {projects.map((project) => (
         <Link
           key={project.key}
