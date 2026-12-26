@@ -1,13 +1,11 @@
 import { GithubLogoIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
-import { Shell } from "@/app/shell";
+import { ProjectTile, Shell } from "@/app/shell";
 import { requireSession } from "@/lib/auth";
 import { TICKET_STATUSES } from "@/lib/ticket-fields";
 import { loadProject, loadProjects, loadTickets } from "./data";
-import { ShortcutKeys } from "./shortcuts";
 import { ProjectTabs } from "./tabs";
-import { Toaster } from "./toast";
 import { Toolbar } from "./toolbar";
 
 export const dynamic = "force-dynamic";
@@ -28,11 +26,12 @@ export default async function ProjectLayout({
     status,
     count: tickets.filter((ticket) => ticket.status === status).length,
   }));
+  const { hue } = projects.find(({ key }) => key === project.key)!;
   const done = counts.find(({ status }) => status === "tree")?.count ?? 0;
 
   return (
     <Shell
-      projects={projects.map(({ key, name }) => ({ key, name }))}
+      projects={projects.map(({ key, name, hue }) => ({ key, name, hue }))}
       current={project.key}
       tools={
         // These read the search text from the address, which needs a Suspense boundary.
@@ -41,11 +40,8 @@ export default async function ProjectLayout({
         </Suspense>
       }
     >
-      <ShortcutKeys />
       <div className="project-head on-desktop">
-        <span className="project-tile large" aria-hidden>
-          {project.key}
-        </span>
+        <ProjectTile project={{ ...project, hue }} large />
         <h1>{project.name}</h1>
         {project.repo ? (
           <a className="repo mono" href={`https://github.com/${project.repo}`} target="_blank" rel="noreferrer">
@@ -72,9 +68,6 @@ export default async function ProjectLayout({
         <ProjectTabs projectKey={project.key} />
       </Suspense>
       {children}
-      <Suspense>
-        <Toaster />
-      </Suspense>
     </Shell>
   );
 }

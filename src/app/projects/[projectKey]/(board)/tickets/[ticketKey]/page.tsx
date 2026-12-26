@@ -1,4 +1,5 @@
 import { ArrowSquareOutIcon } from "@phosphor-icons/react/ssr";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BuildBadge } from "@/app/build-badge";
@@ -38,6 +39,15 @@ async function BuildRow({ ticketKey }: { ticketKey: string }) {
       </dd>
     </div>
   );
+}
+
+export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
+  const { ticketKey } = await params;
+  await requireSession(); // the title is the ticket's
+  await connectDatabase();
+  // A ticket that does not exist has no title of its own; the page says so.
+  const ticket = await getTicket(ticketKey).catch(() => undefined);
+  return ticket ? { title: `${ticket.key} ${ticket.title}` } : {};
 }
 
 export default async function TicketPage({ params }: { params: Promise<Params> }) {

@@ -1,19 +1,35 @@
-import { CaretDownIcon, GearIcon, PlusIcon, SignOutIcon } from "@phosphor-icons/react/ssr";
+import { CaretDownIcon, GearIcon, PlusIcon, SignOutIcon, SquaresFourIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { type ReactNode, Suspense } from "react";
+import type { Hue } from "@/lib/hues";
+import { AccountMenu } from "./account-menu";
 import { Dialog } from "./dialog";
 import { GrowthMark } from "./growth-mark";
 import { signOut } from "./login/actions";
-import { ShortcutsButton } from "./projects/[projectKey]/shortcuts";
+import { ShortcutKeys } from "./projects/[projectKey]/shortcuts";
+import { Toaster } from "./projects/[projectKey]/toast";
 
-type Project = { key: string; name: string };
-type NavProps = { projects: Project[]; current: string };
+export type NavProject = { key: string; name: string; hue: Hue };
+/** `current` is the open project's key, or nothing on the projects page. */
+type NavProps = { projects: NavProject[]; current?: string };
 /** `tools` is the middle of the top bar. */
-type ShellProps = NavProps & { tools: ReactNode; children: ReactNode };
+type ShellProps = NavProps & { tools?: ReactNode; children: ReactNode };
+
+export function ProjectTile({ project, large }: { project: NavProject; large?: boolean }) {
+  return (
+    <span className={large ? "project-tile large" : "project-tile"} data-hue={project.hue} aria-hidden>
+      {project.key.slice(0, 3)}
+    </span>
+  );
+}
 
 function ProjectNav({ projects, current }: NavProps) {
   return (
     <nav aria-label="Projects">
+      <Link href="/" aria-current={current ? undefined : "page"}>
+        <SquaresFourIcon size={20} aria-hidden />
+        All projects
+      </Link>
       <p>
         Projects
         <Link href="/" className="add" aria-label="New project">
@@ -26,9 +42,7 @@ function ProjectNav({ projects, current }: NavProps) {
           href={`/projects/${project.key}`}
           aria-current={project.key === current ? "page" : undefined}
         >
-          <span className="project-tile" aria-hidden>
-            {project.key}
-          </span>
+          <ProjectTile project={project} />
           {project.name}
         </Link>
       ))}
@@ -36,23 +50,15 @@ function ProjectNav({ projects, current }: NavProps) {
   );
 }
 
-function SignOut({ words }: { words?: boolean }) {
-  return (
-    <form action={signOut}>
-      <button className={words ? "ghost row" : "ghost icon"} aria-label="Sign out">
-        <SignOutIcon size={20} aria-hidden />
-        {words && "Sign out"}
-      </button>
-    </form>
-  );
-}
-
 /** A top bar and sidebar on a wide screen, a project menu on a phone. */
 export function Shell({ tools, children, ...props }: ShellProps) {
-  const name = props.projects.find((project) => project.key === props.current)?.name;
+  const open = props.projects.find((project) => project.key === props.current);
 
   return (
     <div className="shell">
+      <a className="skip" href="#content">
+        Skip to content
+      </a>
       <header className="topbar">
         <Link href="/" className="logo on-desktop">
           <GrowthMark status="tree" filled decorative />
@@ -64,34 +70,42 @@ export function Shell({ tools, children, ...props }: ShellProps) {
             triggerClass="ghost brand"
             trigger={
               <>
-                <span className="project-tile" aria-hidden>
-                  {props.current}
-                </span>
-                {name ?? "JoTree"} <CaretDownIcon size={14} aria-hidden />
+                {open ? <ProjectTile project={open} /> : <GrowthMark status="tree" filled decorative />}
+                {open?.name ?? "JoTree"} <CaretDownIcon size={14} aria-hidden />
               </>
             }
           >
             <ProjectNav {...props} />
-            {/* The phone has no tabs, so Settings is here. */}
-            <Link href={`/projects/${props.current}/settings`} className="row">
-              <GearIcon size={20} aria-hidden />
-              Settings
-            </Link>
-            <SignOut words />
+            {/* The phone has no tabs or account menu, so these are here. */}
+            {open && (
+              <Link href={`/projects/${open.key}/settings`} className="row">
+                <GearIcon size={20} aria-hidden />
+                Settings
+              </Link>
+            )}
+            <form action={signOut}>
+              <button className="ghost row">
+                <SignOutIcon size={20} aria-hidden />
+                Sign out
+              </button>
+            </form>
           </Dialog>
         </div>
-        {tools}
-        <div className="account on-desktop">
-          <ShortcutsButton />
-          <SignOut />
-        </div>
+        {tools ?? <span />}
+        <AccountMenu />
       </header>
       <div className="shell-body">
         <aside>
           <ProjectNav {...props} />
         </aside>
-        <div className="content">{children}</div>
+        <div className="content" id="content" tabIndex={-1}>
+          {children}
+        </div>
       </div>
+      <ShortcutKeys />
+      <Suspense>
+        <Toaster />
+      </Suspense>
     </div>
   );
 }

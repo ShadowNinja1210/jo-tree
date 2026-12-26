@@ -1,4 +1,5 @@
 import mongoose, { type InferSchemaType, type Model } from "mongoose";
+import { HUES } from "@/lib/hues";
 import { DEFAULT_TYPE, TICKET_PRIORITIES, TICKET_STATUSES, TICKET_TYPES } from "@/lib/ticket-fields";
 
 const projectSchema = new mongoose.Schema(
@@ -7,6 +8,7 @@ const projectSchema = new mongoose.Schema(
     name: { type: String, required: true },
     description: { type: String, default: "" },
     repo: { type: String, default: "" }, // GitHub "owner/name", or empty
+    hue: { type: String, enum: HUES }, // its colour; projects made before this have none
     // Number of the newest ticket. Only goes up, so keys are never reused.
     lastTicketNumber: { type: Number, default: 0 },
   },

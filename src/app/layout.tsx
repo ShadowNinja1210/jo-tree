@@ -8,7 +8,7 @@ const sans = Geist({ subsets: ["latin"], variable: "--font-sans" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
-  title: "JoTree",
+  title: { default: "JoTree", template: "%s | JoTree" },
   description: "A ticket board for all my projects",
 };
 

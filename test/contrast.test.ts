@@ -72,6 +72,10 @@ describe.each([
     expect(contrast(t["on-stage"], t[`stage-${stage}`])).toBeGreaterThanOrEqual(4.5);
   });
 
+  it.each(["green", "indigo", "rust", "plum", "teal", "slate"])("letters on a %s project tile can be read", (hue) => {
+    expect(contrast(t["on-stage"], t[`hue-${hue}`])).toBeGreaterThanOrEqual(4.5);
+  });
+
   it("text on the accent colour is at least 4.5:1", () => {
     expect(contrast(t["on-accent"], t.accent)).toBeGreaterThanOrEqual(4.5);
   });

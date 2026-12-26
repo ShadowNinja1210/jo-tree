@@ -1,9 +1,17 @@
+import type { Metadata } from "next";
 import { requireSession } from "@/lib/auth";
 import { loadProject } from "../data";
 import { RepoForm } from "../repo-form";
 import { KeySwitch } from "../shortcuts";
 
-export default async function SettingsPage({ params }: { params: Promise<{ projectKey: string }> }) {
+type Props = { params: Promise<{ projectKey: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  await requireSession(); // the title is the project's name
+  return { title: `${(await loadProject((await params).projectKey)).name} settings` };
+}
+
+export default async function SettingsPage({ params }: Props) {
   const { projectKey } = await params;
   await requireSession();
   const project = await loadProject(projectKey);

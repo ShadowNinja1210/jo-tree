@@ -6,6 +6,7 @@ import { signOut } from "./login/actions";
 import { NewProjectForm } from "./new-project-form";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Projects" };
 
 export default async function Home() {
   await requireSession();
