@@ -54,7 +54,7 @@ Every request needs `Authorization: Bearer $JOTREE_API_TOKEN` (`/api/health` doe
 | `GET /api/tickets/JT-1/commits` | GitHub commits that mention the ticket |
 
 A ticket has a `title`, `description`, `status` (`seed`, `sapling`, `growing`, `tree`) and
-`priority` (`low`, `medium`, `high`, `urgent`). Errors come back as `{ "error": "..." }`.
+`priority` (`low`, `medium`, `high`, `veryhigh`, `highest`). Errors come back as `{ "error": "..." }`.
 
 ## Checks
 

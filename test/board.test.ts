@@ -22,7 +22,7 @@ describe("board order and filters", () => {
   });
 
   it("sorts by priority, then oldest first", () => {
-    const cards = [card(3), card(2, { priority: "low" }), card(4, { priority: "urgent" }), card(1)];
+    const cards = [card(3), card(2, { priority: "low" }), card(4, { priority: "highest" }), card(1)];
     expect(keys(sortCards(cards))).toEqual(["JT-4", "JT-1", "JT-3", "JT-2"]);
   });
 

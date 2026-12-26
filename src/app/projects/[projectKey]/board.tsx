@@ -30,11 +30,18 @@ import {
 import { moveTicket } from "@/app/actions";
 import { BuildBadge } from "@/app/build-badge";
 import { GrowthMark } from "@/app/growth-mark";
-import { Priority } from "@/app/priority";
+import { PriorityIcon } from "@/app/priority";
 import { TypeIcon, typeName } from "@/app/ticket-type";
 import type { Build } from "@/lib/builds";
 import { type Card, filterCards, latestCards, sortCards, TREE_LIMIT } from "@/lib/board";
-import { STATUS_HINTS, TICKET_STATUSES, type TicketStatus, type TicketType } from "@/lib/ticket-fields";
+import {
+  PRIORITY_NAMES,
+  STATUS_HINTS,
+  TICKET_STATUSES,
+  type TicketPriority,
+  type TicketStatus,
+  type TicketType,
+} from "@/lib/ticket-fields";
 import { Compose } from "./compose";
 import { CreateButton } from "./create-button";
 import { MoveMenu } from "./move-menu";
@@ -176,7 +183,7 @@ export function Board(props: BoardProps) {
           <p>
             No tickets match
             {query.trim() && ` “${query.trim()}”`}
-            {priority && ` with priority ${title(priority)}`}
+            {priority && ` with priority ${PRIORITY_NAMES[priority as TicketPriority] ?? priority}`}
             {type && ` of type ${typeName(type as TicketType)}`}.
           </p>
           <button
@@ -354,10 +361,9 @@ function TicketCard({
       className={`card ticket${card.status === "tree" ? " done" : ""}${isDragging ? " dragging" : ""}`}
       {...attributes}
       {...listeners}
-      // The type and build icons sit above the title link so their names can show, so they pass
-      // clicks on.
+      // The icons sit above the title link so their names can show, so they pass clicks on.
       onClick={(event) => {
-        if (event.defaultPrevented || !(event.target as Element).closest(".type-mark, .build-mark")) return;
+        if (event.defaultPrevented || !(event.target as Element).closest(".type-mark, .priority-mark, .build-mark")) return;
         event.currentTarget.querySelector<HTMLAnchorElement>("a.title")?.click();
       }}
       aria-label={`${card.key} ${card.title}`}
@@ -400,17 +406,14 @@ function CardBody({
   return (
     <>
       {title}
-      <div className="tags">
-        {/* Medium is the default, so cards leave it out. */}
-        {card.priority !== "medium" && <Priority priority={card.priority} />}
-        <Suspense>
-          <CardBuild ticket={card.key} builds={builds} />
-        </Suspense>
-      </div>
       <footer>
         <GrowthMark status={card.status} filled={card.comments > 0} />
         <TypeIcon type={card.type} />
         <span className="key mono">{card.key}</span>
+        <PriorityIcon priority={card.priority} />
+        <Suspense>
+          <CardBuild ticket={card.key} builds={builds} />
+        </Suspense>
         {card.comments > 0 && (
           <span className="count" aria-label={`${card.comments} comments`}>
             <ChatCircleIcon size={14} aria-hidden />

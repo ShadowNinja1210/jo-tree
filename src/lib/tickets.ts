@@ -3,15 +3,17 @@ import { ApiError } from "@/lib/errors";
 import { Comment, Project, Ticket } from "@/lib/models";
 import { getProject } from "@/lib/projects";
 import { type newTicket, type ticketChanges, ticketStatus } from "@/lib/schemas";
-import { DEFAULT_TYPE, type TicketType } from "@/lib/ticket-fields";
+import { DEFAULT_TYPE, type TicketPriority, type TicketType } from "@/lib/ticket-fields";
 
 const hidden = "-_id -__v";
 const notFound = () => new ApiError(404, "Ticket not found");
 
-// `lean` reads skip schema defaults, so a ticket made before types existed has none.
-const typed = <T extends { type?: string | null }>(ticket: T) => ({
+// `lean` reads skip schema defaults and checks, so older tickets are brought up to date here:
+// one made before types existed has none, and "urgent" is now called "highest".
+const current = <T extends { type?: string | null; priority?: string | null }>(ticket: T) => ({
   ...ticket,
   type: (ticket.type ?? DEFAULT_TYPE) as TicketType,
+  priority: (ticket.priority === "urgent" ? "highest" : ticket.priority) as TicketPriority,
 });
 
 export async function listTickets(projectKey: string, status?: string | null) {
@@ -21,13 +23,13 @@ export async function listTickets(projectKey: string, status?: string | null) {
     .select(hidden)
     .sort({ number: 1 })
     .lean();
-  return tickets.map(typed);
+  return tickets.map(current);
 }
 
 export async function getTicket(key: string) {
   const ticket = await Ticket.findOne({ key: key.toUpperCase() }).select(hidden).lean();
   if (!ticket) throw notFound();
-  return typed(ticket);
+  return current(ticket);
 }
 
 export async function createTicket(projectKey: string, data: z.infer<typeof newTicket>) {
@@ -55,7 +57,7 @@ export async function updateTicket(key: string, changes: z.infer<typeof ticketCh
     .select(hidden)
     .lean();
   if (!ticket) throw notFound();
-  return typed(ticket);
+  return current(ticket);
 }
 
 export async function deleteTicket(key: string) {
