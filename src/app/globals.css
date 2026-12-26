@@ -13,6 +13,10 @@
   --error: #b3261e;
   --high: #a34e00;
   --low: #2a5ea8;
+  --type-bug: #b3261e;
+  --type-story: #1a6b43;
+  --type-task: #2a5ea8;
+  --type-feature: #7b3fb0;
 
   --column: #e8eeeb;
   --card: #ffffff;
@@ -60,6 +64,10 @@
     --error: #ff8f85;
     --high: #f5a55a;
     --low: #8fb4e8;
+    --type-bug: #ff8f85;
+    --type-story: #6fd39c;
+    --type-task: #8fb4e8;
+    --type-feature: #cba8f5;
 
     --column: #18211d;
     --card: #26322c;
@@ -288,6 +296,34 @@ button:disabled {
 
 .ticket.done .key {
   text-decoration: line-through;
+}
+
+/* Type icon: above the stretched title link, so hovering it shows the name. */
+.type-mark {
+  display: flex;
+  flex: none;
+}
+
+.ticket .type-mark {
+  position: relative;
+  z-index: 1;
+  margin-right: -4px; /* it belongs to the key */
+}
+
+.type-mark.bug {
+  color: var(--type-bug);
+}
+
+.type-mark.story {
+  color: var(--type-story);
+}
+
+.type-mark.task {
+  color: var(--type-task);
+}
+
+.type-mark.feature {
+  color: var(--type-feature);
 }
 
 /* Growth mark: a tile in the stage colour. */
@@ -620,6 +656,11 @@ a.logo {
 .project-tabs nav {
   display: flex;
   gap: 24px;
+}
+
+.filters {
+  display: flex;
+  gap: 8px;
 }
 
 .project-tabs nav a {
@@ -1316,13 +1357,15 @@ button.panel-close {
   gap: 4px;
 }
 
-.priority-pick select {
+.priority-pick select,
+.type-pick select {
   font-weight: 500;
   background: none;
   border-color: transparent;
 }
 
-.priority-pick select:hover {
+.priority-pick select:hover,
+.type-pick select:hover {
   border-color: var(--border-input);
 }
 
@@ -1341,7 +1384,8 @@ button.panel-close {
   color: var(--error);
 }
 
-.priority-pick option {
+.priority-pick option,
+.type-pick option {
   color: var(--text);
   background: var(--surface);
 }
@@ -1636,12 +1680,19 @@ button.primary kbd {
 
   .toolbar.show-find .search {
     display: flex;
+    flex-basis: 100%;
     order: 2;
   }
 
   .toolbar.show-find .phone-filter {
     display: block;
+    flex-basis: 100%;
     order: 3;
+  }
+
+  .phone-filter select {
+    flex: 1;
+    min-width: 0;
   }
 
   main.settings {

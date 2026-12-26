@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { TICKET_PRIORITIES, TICKET_STATUSES } from "@/lib/ticket-fields";
+import { TICKET_PRIORITIES, TICKET_STATUSES, TICKET_TYPES } from "@/lib/ticket-fields";
 
 // These messages are shown to the user as they are, so each one is a whole sentence.
 const name = z
@@ -50,6 +50,7 @@ export const newTicket = z.strictObject({
   description: description.optional(),
   status: ticketStatus.optional(),
   priority: z.enum(TICKET_PRIORITIES, "Unknown priority.").optional(),
+  type: z.enum(TICKET_TYPES, "Unknown type.").optional(),
 });
 
 export const ticketChanges = newTicket.partial().refine(changesSomething, "Nothing to change.");

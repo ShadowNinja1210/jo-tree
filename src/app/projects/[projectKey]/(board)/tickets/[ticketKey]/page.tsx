@@ -15,7 +15,7 @@ import { Comments } from "./comments";
 import { CommitSummary, Commits } from "./commits";
 import { CopyKey } from "./copy-key";
 import { DeleteTicket } from "./delete-ticket";
-import { InlineField, PrioritySelect, StatusSteps } from "./fields";
+import { InlineField, PrioritySelect, StatusSteps, TypeSelect } from "./fields";
 import { LocalTime } from "./local-time";
 import { TicketPanel } from "./panel";
 
@@ -54,7 +54,7 @@ export default async function TicketPage({ params }: { params: Promise<Params> }
     loadProject(ticket.projectKey),
     listComments(ticket.key),
   ]);
-  const { key, title, description, status, priority } = ticket;
+  const { key, title, description, status, priority, type } = ticket;
 
   return (
     // A new panel for each ticket, so no typed text carries over.
@@ -106,6 +106,12 @@ export default async function TicketPage({ params }: { params: Promise<Params> }
         <aside className="panel-side">
           <h3>Details</h3>
           <dl>
+            <div className="detail priority-row">
+              <dt>Type</dt>
+              <dd>
+                <TypeSelect ticketKey={key} value={type} />
+              </dd>
+            </div>
             <div className="detail priority-row">
               <dt>Priority</dt>
               <dd>

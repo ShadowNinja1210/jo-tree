@@ -3,11 +3,11 @@
 import { MagnifyingGlassIcon } from "@phosphor-icons/react/ssr";
 import { useRouter, useSearchParams, useSelectedLayoutSegment } from "next/navigation";
 import { useState } from "react";
-import { TICKET_PRIORITIES } from "@/lib/ticket-fields";
+import { TICKET_PRIORITIES, TICKET_TYPES } from "@/lib/ticket-fields";
 import { CreateButton } from "./create-button";
 
 /** Puts a filter in the address, so it survives a reload and can be shared. */
-export function setFilter(name: "q" | "priority", value: string) {
+export function setFilter(name: "q" | "priority" | "type", value: string) {
   const url = new URL(window.location.href);
   if (value) url.searchParams.set(name, value);
   else url.searchParams.delete(name);
@@ -15,22 +15,34 @@ export function setFilter(name: "q" | "priority", value: string) {
   window.history.replaceState(null, "", url);
 }
 
-export function PriorityFilter() {
+const FILTERS = { priority: TICKET_PRIORITIES, type: TICKET_TYPES };
+
+function Filter({ name }: { name: keyof typeof FILTERS }) {
   const params = useSearchParams();
 
   return (
     <select
-      aria-label="Filter by priority"
-      value={params.get("priority") ?? ""}
-      onChange={(event) => setFilter("priority", event.target.value)}
+      aria-label={`Filter by ${name}`}
+      value={params.get(name) ?? ""}
+      onChange={(event) => setFilter(name, event.target.value)}
     >
-      <option value="">Any priority</option>
-      {TICKET_PRIORITIES.map((priority) => (
-        <option key={priority} value={priority}>
-          {priority[0].toUpperCase() + priority.slice(1)}
+      <option value="">Any {name}</option>
+      {FILTERS[name].map((choice) => (
+        <option key={choice} value={choice}>
+          {choice[0].toUpperCase() + choice.slice(1)}
         </option>
       ))}
     </select>
+  );
+}
+
+/** The board's priority and type filters, side by side. */
+export function Filters() {
+  return (
+    <div className="filters">
+      <Filter name="priority" />
+      <Filter name="type" />
+    </div>
   );
 }
 
@@ -41,11 +53,12 @@ export function Toolbar({ projectKey, projectName }: { projectKey: string; proje
   const onSettings = useSelectedLayoutSegment() === "settings";
   // On a phone search and filter hide behind one button until asked for, or in use.
   const [opened, setOpened] = useState(false);
-  const shown = opened || params.has("q") || params.has("priority");
+  const shown = opened || ["q", "priority", "type"].some((name) => params.has(name));
   const toggle = () => {
     if (shown) {
       setFilter("q", "");
       setFilter("priority", "");
+      setFilter("type", "");
     }
     setOpened(!shown);
   };
@@ -84,7 +97,7 @@ export function Toolbar({ projectKey, projectName }: { projectKey: string; proje
       <CreateButton projectKey={projectKey} projectName={projectName} shortcut />
       {!onSettings && (
         <span className="on-phone phone-filter">
-          <PriorityFilter />
+          <Filters />
         </span>
       )}
     </div>

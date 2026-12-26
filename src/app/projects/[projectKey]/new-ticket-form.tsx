@@ -3,7 +3,8 @@
 import { useActionState } from "react";
 import type { FormState } from "@/app/actions";
 import { GrowthMark } from "@/app/growth-mark";
-import { TICKET_PRIORITIES } from "@/lib/ticket-fields";
+import { typeName } from "@/app/ticket-type";
+import { DEFAULT_TYPE, TICKET_PRIORITIES, TICKET_TYPES } from "@/lib/ticket-fields";
 import { useAddTicket } from "./use-add-ticket";
 
 /** A title is enough. Description and priority are one tap away. */
@@ -29,6 +30,16 @@ export function NewTicketForm({ projectKey, onDone }: Props) {
           enterKeyHint="go"
           defaultValue={state.values?.title}
         />
+      </label>
+      <label>
+        Type
+        <select name="type" key={state.values?.type} defaultValue={state.values?.type ?? DEFAULT_TYPE}>
+          {TICKET_TYPES.map((type) => (
+            <option key={type} value={type}>
+              {typeName(type)}
+            </option>
+          ))}
+        </select>
       </label>
       <p className="hint goes">
         <GrowthMark status="seed" filled={false} decorative />

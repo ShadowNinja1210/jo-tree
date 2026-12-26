@@ -3,6 +3,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import * as project from "@/app/api/projects/[projectKey]/route";
 import * as list from "@/app/api/projects/[projectKey]/tickets/route";
 import * as projects from "@/app/api/projects/route";
+import { Ticket } from "@/lib/models";
 import * as one from "@/app/api/tickets/[ticketKey]/route";
 import { call, clearTestDatabase } from "./helpers";
 
@@ -42,6 +43,25 @@ describe("tickets API", () => {
     expect(growing.data).toHaveLength(1);
     const seed = await call(list.GET, { params: inProject, query: "?status=seed" });
     expect(seed.data).toHaveLength(0);
+  });
+
+  it("sets and changes the type, which is Task unless said otherwise", async () => {
+    expect((await create({ title: "a" })).data.type).toBe("task");
+    expect((await create({ title: "b", type: "bug" })).data.type).toBe("bug");
+    const changed = await call(one.PATCH, {
+      method: "PATCH",
+      body: { type: "story" },
+      ...ticket("JT-1"),
+    });
+    expect(changed.data).toMatchObject({ title: "a", type: "story" });
+    expect((await create({ title: "c", type: "chore" })).status).toBe(400);
+  });
+
+  it("counts a ticket made before types existed as a Task", async () => {
+    await create({ title: "old" });
+    await Ticket.collection.updateOne({ key: "JT-1" }, { $unset: { type: "" } });
+    expect((await call(one.GET, ticket("JT-1"))).data.type).toBe("task");
+    expect((await call(list.GET, { params: inProject })).data).toMatchObject([{ type: "task" }]);
   });
 
   it("never reuses the key of a deleted ticket", async () => {

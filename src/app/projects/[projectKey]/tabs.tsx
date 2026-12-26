@@ -3,9 +3,9 @@
 import { GearIcon, KanbanIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { useSearchParams, useSelectedLayoutSegment } from "next/navigation";
-import { PriorityFilter } from "./toolbar";
+import { Filters } from "./toolbar";
 
-/** Board and Settings, with the board's priority filter beside them. Wide screens only. */
+/** Board and Settings, with the board's filters beside them. Wide screens only. */
 export function ProjectTabs({ projectKey }: { projectKey: string }) {
   const onSettings = useSelectedLayoutSegment() === "settings";
   const params = useSearchParams();
@@ -23,7 +23,7 @@ export function ProjectTabs({ projectKey }: { projectKey: string }) {
           Settings
         </Link>
       </nav>
-      {!onSettings && <PriorityFilter />}
+      {!onSettings && <Filters />}
     </div>
   );
 }
