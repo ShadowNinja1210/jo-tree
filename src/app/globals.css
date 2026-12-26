@@ -454,7 +454,7 @@ button.icon {
   flex-direction: column;
 }
 
-.shell nav p {
+.shell .nav-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1264,6 +1264,56 @@ button.warn {
   .sign-in main {
     margin: 0 auto;
   }
+}
+
+/* Not found, could not load and loading. */
+.topbar.plain {
+  display: flex;
+}
+
+.shell > main.blank {
+  margin: auto;
+}
+
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control);
+  padding: 0 16px;
+  color: var(--on-accent);
+  background: var(--accent);
+  border-radius: var(--radius);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+main.loading-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  align-content: start;
+  gap: 12px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 24px;
+}
+
+.loading-board > div {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 12px 8px;
+  background: var(--column);
+  border-radius: var(--radius-card);
+}
+
+.loading-board p {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 12px;
+  background: var(--card);
+  border-radius: var(--radius);
 }
 
 /* Board. Phones: columns stack. Wider screens: side by side. */
@@ -2384,15 +2434,6 @@ button.primary kbd {
   a.commit small {
     display: none;
   }
-}
-
-.skeletons {
-  display: grid;
-  gap: 0.75rem;
-}
-
-main.empty {
-  margin: 2rem auto;
 }
 
 /* Build status: a pill with the word on the ticket, the icon alone on a card. */

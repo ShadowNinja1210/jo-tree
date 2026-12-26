@@ -8,7 +8,7 @@ import { loadProjects } from "./projects/[projectKey]/data";
 import { Shell } from "./shell";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Projects" };
+export const metadata = { title: "Projects | JoTree" };
 
 export default async function Home() {
   await requireSession();
