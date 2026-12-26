@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   addProject,
+  saveRepo,
   addTicket,
   moveTicket,
   postComment,
@@ -50,7 +51,19 @@ describe("web app actions", () => {
     expect(result.error).toContain("capitals");
     expect(result.values).toEqual({ key: "1", name: "x" });
     expect(await moveTicket("JT-9", "tree")).toBe("Ticket not found");
-    expect(await moveTicket("JT-9", "done")).toContain("status");
+    expect(await moveTicket("JT-9", "done")).toBe("Unknown status.");
+  });
+
+  it("says what is wrong in plain words", async () => {
+    await addProject({}, form({ key: "JT", name: "JoTree" }));
+    const blank = form({ title: "  ", description: "", priority: "low" });
+    expect((await addTicket("JT", {}, blank)).error).toBe("A ticket needs a title.");
+    expect((await saveRepo("JT", {}, form({ repo: "not a repo" }))).error).toBe(
+      "Use owner/name, such as me/app.",
+    );
+    expect((await postComment("JT-1", {}, form({ body: " " }))).error).toBe(
+      "Write a comment first.",
+    );
   });
 });
 
@@ -63,7 +76,7 @@ describe("ticket page actions", () => {
   it("saves edits and comments, then deletes and returns to the board", async () => {
     const edits = { title: "New", description: "More", status: "growing", priority: "urgent" };
     expect(await changeTicket("JT-1", edits)).toBeUndefined();
-    expect(await changeTicket("JT-1", { title: "  " })).toContain("title");
+    expect(await changeTicket("JT-1", { title: "  " })).toBe("A ticket needs a title.");
     expect(await getTicket("JT-1")).toMatchObject(edits);
 
     expect(await postComment("JT-1", {}, form({ body: "Looks good" }))).toEqual({});
