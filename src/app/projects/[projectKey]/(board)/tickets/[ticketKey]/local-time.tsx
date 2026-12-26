@@ -11,11 +11,13 @@ const format = new Intl.DateTimeFormat("en-GB", {
   minute: "2-digit",
 });
 
+const dayOnly = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
 /** The server does not know your time zone, so it sends the date and the browser finishes. */
-export function LocalTime({ iso }: { iso: string }) {
+export function LocalTime({ iso, day }: { iso: string; day?: boolean }) {
   const text = useSyncExternalStore(
     never,
-    () => format.format(new Date(iso)),
+    () => (day ? dayOnly : format).format(new Date(iso)),
     () => iso.slice(0, 10),
   );
   return <time dateTime={iso}>{text}</time>;

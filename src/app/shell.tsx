@@ -1,4 +1,4 @@
-import { CaretDownIcon, GearIcon, PlusIcon, SignOutIcon, SquaresFourIcon } from "@phosphor-icons/react/ssr";
+import { CaretDownIcon, GearIcon, SignOutIcon, SquaresFourIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 import type { Hue } from "@/lib/hues";
@@ -6,6 +6,7 @@ import { AccountMenu } from "./account-menu";
 import { Dialog } from "./dialog";
 import { GrowthMark } from "./growth-mark";
 import { signOut } from "./login/actions";
+import { NewProject } from "./new-project";
 import { ShortcutKeys } from "./projects/[projectKey]/shortcuts";
 import { Toaster } from "./projects/[projectKey]/toast";
 
@@ -32,9 +33,7 @@ function ProjectNav({ projects, current }: NavProps) {
       </Link>
       <p>
         Projects
-        <Link href="/" className="add" aria-label="New project">
-          <PlusIcon size={16} aria-hidden />
-        </Link>
+        <NewProject icon />
       </p>
       {projects.map((project) => (
         <Link

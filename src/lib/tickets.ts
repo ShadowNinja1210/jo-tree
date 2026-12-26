@@ -26,6 +26,12 @@ export async function listTickets(projectKey: string, status?: string | null) {
   return tickets.map(current);
 }
 
+/** Every project's tickets, for the projects page. */
+export async function listAllTickets() {
+  const tickets = await Ticket.find().select(hidden).sort({ updatedAt: -1 }).lean();
+  return tickets.map(current);
+}
+
 export async function getTicket(key: string) {
   const ticket = await Ticket.findOne({ key: key.toUpperCase() }).select(hidden).lean();
   if (!ticket) throw notFound();

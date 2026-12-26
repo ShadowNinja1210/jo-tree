@@ -188,18 +188,6 @@ a {
   color: inherit;
 }
 
-.list {
-  display: grid;
-  gap: 0.5rem;
-  padding: 0;
-  list-style: none;
-}
-
-.list a {
-  display: block;
-  text-decoration: none;
-}
-
 .form {
   display: grid;
   gap: 0.75rem;
@@ -477,16 +465,13 @@ button.icon {
   font-weight: 500;
 }
 
-a.add {
+button.add {
   display: grid;
   place-items: center;
   width: var(--control);
   height: var(--control);
-  border-radius: var(--radius);
-}
-
-a.add:hover {
-  background: var(--hover);
+  min-height: 0;
+  padding: 0;
 }
 
 [aria-label="Projects"] {
@@ -870,6 +855,204 @@ main.settings p {
   .phone-menu {
     display: none;
   }
+}
+
+/* Projects page: a card per project, then the work in progress. */
+main.projects-page {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  width: 100%;
+  max-width: 72rem;
+  margin: 0;
+  padding: 24px 24px 6.5rem;
+}
+
+.projects-page > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.projects-page h1,
+.projects-page h2,
+.projects-page p {
+  margin: 0;
+}
+
+.projects-page h1 {
+  font-size: 1.5rem;
+}
+
+.projects-page h2 {
+  margin-top: 16px;
+}
+
+.projects-page button.primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-card {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  height: 100%;
+  padding: 20px;
+  background: var(--card);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  text-decoration: none;
+}
+
+.project-card:hover {
+  background: var(--card-hover);
+  box-shadow:
+    0 0 0 1px var(--hue),
+    var(--shadow-float);
+}
+
+.project-card .top,
+.project-card .go,
+.project-card .number,
+.project-card .foot,
+.project-card .connected {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.project-card .top {
+  gap: 12px;
+}
+
+.project-card .who {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+}
+
+.project-card strong {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 1.0625rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-card .go {
+  color: var(--accent);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.project-card .progress {
+  width: auto;
+}
+
+.project-card .stages {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.project-card .stages > span {
+  display: grid;
+  gap: 2px;
+}
+
+.project-card .number {
+  color: var(--text);
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.project-card .foot {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.working {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 6px;
+  background: var(--column);
+  border-radius: var(--radius-card);
+  list-style: none;
+}
+
+.working a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 10px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  text-decoration: none;
+}
+
+.working a:hover {
+  background: var(--card-hover);
+}
+
+.working .name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.working .mono {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.blank {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 64px 16px;
+  text-align: center;
+}
+
+.blank p {
+  max-width: 44ch;
+  color: var(--muted);
+}
+
+.blank .tile {
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+}
+
+.blank .tile svg {
+  width: 40px;
+  height: 40px;
 }
 
 /* Board. Phones: columns stack. Wider screens: side by side. */

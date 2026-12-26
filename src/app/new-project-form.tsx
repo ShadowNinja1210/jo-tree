@@ -7,8 +7,7 @@ export function NewProjectForm() {
   const [state, action, pending] = useActionState(addProject, {});
 
   return (
-    <form action={action} className="card form">
-      <h2>New project</h2>
+    <form action={action} className="form">
       <label>
         Key
         <input name="key" required maxLength={10} placeholder="JT" defaultValue={state.values?.key} />
