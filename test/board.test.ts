@@ -7,6 +7,7 @@ const card = (number: number, extra: Partial<Card> = {}): Card => ({
   title: `Ticket ${number}`,
   status: "tree",
   priority: "medium",
+  type: "task",
   comments: 0,
   updatedAt: number,
   ...extra,
@@ -14,6 +15,12 @@ const card = (number: number, extra: Partial<Card> = {}): Card => ({
 const keys = (cards: Card[]) => cards.map((c) => c.key);
 
 describe("board order and filters", () => {
+  it("filters by type, and ignores a type that does not exist", () => {
+    const cards = [card(1), card(2, { type: "bug" })];
+    expect(keys(filterCards(cards, "", "", "bug"))).toEqual(["JT-2"]);
+    expect(keys(filterCards(cards, "", "", "chore"))).toEqual(["JT-1", "JT-2"]);
+  });
+
   it("sorts by priority, then oldest first", () => {
     const cards = [card(3), card(2, { priority: "low" }), card(4, { priority: "urgent" }), card(1)];
     expect(keys(sortCards(cards))).toEqual(["JT-4", "JT-1", "JT-3", "JT-2"]);

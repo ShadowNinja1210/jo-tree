@@ -5,12 +5,15 @@ import { useEffect, useState, useTransition } from "react";
 import { changeTicket } from "@/app/actions";
 import { GrowthMark } from "@/app/growth-mark";
 import { Priority } from "@/app/priority";
+import { TypeIcon } from "@/app/ticket-type";
 import {
   STATUS_HINTS,
   TICKET_PRIORITIES,
   TICKET_STATUSES,
+  TICKET_TYPES,
   type TicketPriority,
   type TicketStatus,
+  type TicketType,
 } from "@/lib/ticket-fields";
 
 /** Saves one field and remembers how it went. */
@@ -103,7 +106,7 @@ export function InlineField({ ticketKey, name, label, value }: FieldProps) {
 }
 
 /** Shows the saved value at once, and follows the server when it changes. */
-function useChoice<T extends string>(ticketKey: string, name: "status" | "priority", value: T) {
+function useChoice<T extends string>(ticketKey: string, name: "status" | "priority" | "type", value: T) {
   const [chosen, setChosen] = useState(value);
   const [seen, setSeen] = useState(value);
   const state = useSave(ticketKey);
@@ -152,6 +155,30 @@ export function StatusSteps({ ticketKey, value, filled }: StepsProps) {
         ))}
       </ol>
       <SaveState state={state} retry={() => state.save("status", chosen)} />
+    </div>
+  );
+}
+
+export function TypeSelect({ ticketKey, value }: { ticketKey: string; value: TicketType }) {
+  const { chosen, choose, state } = useChoice(ticketKey, "type", value);
+
+  return (
+    <div className="pick type-pick">
+      <span className="pick-box">
+        <TypeIcon type={chosen} decorative />
+        <select
+          aria-label="Type"
+          value={chosen}
+          onChange={(event) => choose(event.target.value as TicketType)}
+        >
+          {TICKET_TYPES.map((type) => (
+            <option key={type} value={type}>
+              {title(type)}
+            </option>
+          ))}
+        </select>
+      </span>
+      <SaveState state={state} retry={() => state.save("type", chosen)} />
     </div>
   );
 }

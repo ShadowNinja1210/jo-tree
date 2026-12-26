@@ -31,9 +31,10 @@ import { moveTicket } from "@/app/actions";
 import { BuildBadge } from "@/app/build-badge";
 import { GrowthMark } from "@/app/growth-mark";
 import { Priority } from "@/app/priority";
+import { TypeIcon, typeName } from "@/app/ticket-type";
 import type { Build } from "@/lib/builds";
 import { type Card, filterCards, latestCards, sortCards, TREE_LIMIT } from "@/lib/board";
-import { STATUS_HINTS, TICKET_STATUSES, type TicketStatus } from "@/lib/ticket-fields";
+import { STATUS_HINTS, TICKET_STATUSES, type TicketStatus, type TicketType } from "@/lib/ticket-fields";
 import { Compose } from "./compose";
 import { CreateButton } from "./create-button";
 import { MoveMenu } from "./move-menu";
@@ -105,8 +106,9 @@ export function Board(props: BoardProps) {
   const params = useSearchParams();
   const query = params.get("q") ?? "";
   const priority = params.get("priority") ?? "";
-  const filtering = Boolean(query.trim() || priority);
-  const shown = filterCards(cards, query, priority);
+  const type = params.get("type") ?? "";
+  const filtering = Boolean(query.trim() || priority || type);
+  const shown = filterCards(cards, query, priority, type);
   const search = params.size ? `?${params}` : "";
   const floating = cards.find((card) => card.key === dragged);
 
@@ -174,13 +176,15 @@ export function Board(props: BoardProps) {
           <p>
             No tickets match
             {query.trim() && ` “${query.trim()}”`}
-            {priority && ` with priority ${title(priority)}`}.
+            {priority && ` with priority ${title(priority)}`}
+            {type && ` of type ${typeName(type as TicketType)}`}.
           </p>
           <button
             type="button"
             onClick={() => {
               setFilter("q", "");
               setFilter("priority", "");
+              setFilter("type", "");
             }}
           >
             Clear search and filters
@@ -350,6 +354,11 @@ function TicketCard({
       className={`card ticket${card.status === "tree" ? " done" : ""}${isDragging ? " dragging" : ""}`}
       {...attributes}
       {...listeners}
+      // The type icon sits above the title link so its name can show, so it passes clicks on.
+      onClick={(event) => {
+        if (event.defaultPrevented || !(event.target as Element).closest(".type-mark")) return;
+        event.currentTarget.querySelector<HTMLAnchorElement>("a.title")?.click();
+      }}
       aria-label={`${card.key} ${card.title}`}
       data-card
     >
@@ -399,6 +408,7 @@ function CardBody({
       </div>
       <footer>
         <GrowthMark status={card.status} filled={card.comments > 0} />
+        <TypeIcon type={card.type} />
         <span className="key mono">{card.key}</span>
         {card.comments > 0 && (
           <span className="count" aria-label={`${card.comments} comments`}>

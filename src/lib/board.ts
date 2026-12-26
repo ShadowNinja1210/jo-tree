@@ -1,4 +1,10 @@
-import { TICKET_PRIORITIES, type TicketPriority, type TicketStatus } from "@/lib/ticket-fields";
+import {
+  TICKET_PRIORITIES,
+  TICKET_TYPES,
+  type TicketPriority,
+  type TicketStatus,
+  type TicketType,
+} from "@/lib/ticket-fields";
 
 export type Card = {
   key: string;
@@ -6,6 +12,7 @@ export type Card = {
   title: string;
   status: TicketStatus;
   priority: TicketPriority;
+  type: TicketType;
   comments: number;
   updatedAt: number;
 };
@@ -23,13 +30,18 @@ export function latestCards(cards: Card[], limit = TREE_LIMIT) {
   return sortCards([...cards].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, limit));
 }
 
-/** Search looks at the key and the title. An unknown priority filters nothing. */
-export function filterCards(cards: Card[], query: string, priority: string) {
+/** A value from the address counts only if it is one of the choices. */
+const known = (choices: readonly string[], value: string) => (choices.includes(value) ? value : "");
+
+/** Search looks at the key and the title. An unknown priority or type filters nothing. */
+export function filterCards(cards: Card[], query: string, priority: string, type = "") {
   const text = query.trim().toLowerCase();
-  const wanted = (TICKET_PRIORITIES as readonly string[]).includes(priority) ? priority : "";
+  const wanted = known(TICKET_PRIORITIES, priority);
+  const kind = known(TICKET_TYPES, type);
   return cards.filter(
     (card) =>
       (!wanted || card.priority === wanted) &&
+      (!kind || card.type === kind) &&
       (!text || `${card.key} ${card.title}`.toLowerCase().includes(text)),
   );
 }

@@ -26,12 +26,13 @@ export default async function BoardLayout({
   const commits = commitCounts(project.repo ?? "", tickets).catch(() => ({}));
   const keys = tickets.map((ticket) => ticket.key);
   const builds = buildStatuses(project.repo ?? "", keys).catch(() => ({}));
-  const cards = tickets.map(({ key, number, title, status, priority, updatedAt }) => ({
+  const cards = tickets.map(({ key, number, title, status, priority, type, updatedAt }) => ({
     key,
     number,
     title,
     status,
     priority,
+    type,
     comments: comments[key] ?? 0,
     updatedAt: updatedAt.getTime(),
   }));

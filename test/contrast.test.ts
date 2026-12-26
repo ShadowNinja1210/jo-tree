@@ -45,6 +45,12 @@ describe.each([
     }
   });
 
+  it.each(["bug", "story", "task", "feature"])("the %s icon stands out on a card", (type) => {
+    for (const background of ["card", "card-hover"]) {
+      expect(contrast(t[`type-${type}`], t[background]), background).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it.each(["text", "muted", "error"])("%s text is at least 4.5:1 on a card", (name) => {
     for (const background of ["card", "card-hover"]) {
       expect(contrast(t[name], t[background]), background).toBeGreaterThanOrEqual(4.5);

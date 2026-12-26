@@ -1,5 +1,5 @@
 import mongoose, { type InferSchemaType, type Model } from "mongoose";
-import { TICKET_PRIORITIES, TICKET_STATUSES } from "@/lib/ticket-fields";
+import { DEFAULT_TYPE, TICKET_PRIORITIES, TICKET_STATUSES, TICKET_TYPES } from "@/lib/ticket-fields";
 
 const projectSchema = new mongoose.Schema(
   {
@@ -22,6 +22,7 @@ const ticketSchema = new mongoose.Schema(
     description: { type: String, default: "" },
     status: { type: String, enum: TICKET_STATUSES, default: "seed" },
     priority: { type: String, enum: TICKET_PRIORITIES, default: "medium" },
+    type: { type: String, enum: TICKET_TYPES, default: DEFAULT_TYPE },
   },
   { timestamps: true },
 );

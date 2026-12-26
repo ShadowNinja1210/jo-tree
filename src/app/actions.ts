@@ -58,6 +58,8 @@ export async function addTicket(
     priority: field(form, "priority"),
     // A column's Create button names its column.
     ...(form.has("status") && { status: field(form, "status") }),
+    // The inline box has no type, so the default applies.
+    ...(form.has("type") && { type: field(form, "type") }),
   };
   let key: string | undefined;
   const error = await run(async () => {
