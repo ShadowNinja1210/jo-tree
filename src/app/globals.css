@@ -1943,7 +1943,7 @@ a.build-link {
 /* With a mouse, the menu button shows when the card is under the pointer or has focus. */
 @media (min-width: 48rem) {
   .ticket .title {
-    padding-right: 24px;
+    padding-right: 30px; /* the button's width, and a little air */
   }
 
   .ticket .move-slot {
