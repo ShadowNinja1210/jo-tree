@@ -1,21 +1,30 @@
 import { z } from "zod";
 import { TICKET_PRIORITIES, TICKET_STATUSES } from "@/lib/ticket-fields";
 
-const name = z.string().trim().min(1).max(100);
-const title = z.string().trim().min(1).max(200);
-const description = z.string().max(20_000);
+// These messages are shown to the user as they are, so each one is a whole sentence.
+const name = z
+  .string()
+  .trim()
+  .min(1, "A project needs a name.")
+  .max(100, "A project name can be up to 100 characters.");
+const title = z
+  .string()
+  .trim()
+  .min(1, "A ticket needs a title.")
+  .max(200, "A title can be up to 200 characters.");
+const description = z.string().max(20_000, "A description can be up to 20,000 characters.");
 // Goes into a GitHub URL, so only "owner/name" is allowed. A pasted repository link is trimmed to that.
 const repo = z
   .string()
   .trim()
   .transform((value) => value.replace(/^https:\/\/github\.com\//, "").replace(/(\.git)?\/?$/, ""))
   .pipe(
-    z.string().regex(/^$|^[A-Za-z0-9-]+\/(?!\.{1,2}$)[A-Za-z0-9._-]+$/, "Use owner/name, such as me/app"),
+    z.string().regex(/^$|^[A-Za-z0-9-]+\/(?!\.{1,2}$)[A-Za-z0-9._-]+$/, "Use owner/name, such as me/app."),
   );
 const changesSomething = (body: object) => Object.keys(body).length > 0;
 
 export const newProject = z.strictObject({
-  key: z.string().regex(/^[A-Z][A-Z0-9]{1,9}$/, "2-10 capitals or digits, starting with a letter"),
+  key: z.string().regex(/^[A-Z][A-Z0-9]{1,9}$/, "A key is 2-10 capitals or digits, starting with a letter."),
   name,
   description: description.optional(),
   repo: repo.optional(),
@@ -24,17 +33,23 @@ export const newProject = z.strictObject({
 export const projectChanges = z
   .strictObject({ name, description, repo })
   .partial()
-  .refine(changesSomething, "Nothing to change");
+  .refine(changesSomething, "Nothing to change.");
 
-export const newComment = z.strictObject({ body: z.string().trim().min(1).max(10_000) });
+export const newComment = z.strictObject({
+  body: z
+    .string()
+    .trim()
+    .min(1, "Write a comment first.")
+    .max(10_000, "A comment can be up to 10,000 characters."),
+});
 
-export const ticketStatus = z.enum(TICKET_STATUSES);
+export const ticketStatus = z.enum(TICKET_STATUSES, "Unknown status.");
 
 export const newTicket = z.strictObject({
   title,
   description: description.optional(),
   status: ticketStatus.optional(),
-  priority: z.enum(TICKET_PRIORITIES).optional(),
+  priority: z.enum(TICKET_PRIORITIES, "Unknown priority.").optional(),
 });
 
-export const ticketChanges = newTicket.partial().refine(changesSomething, "Nothing to change");
+export const ticketChanges = newTicket.partial().refine(changesSomething, "Nothing to change.");

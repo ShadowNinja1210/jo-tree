@@ -23,7 +23,7 @@ async function run(work: () => Promise<unknown>): Promise<string | undefined> {
     revalidatePath("/", "layout");
   } catch (error) {
     if (error instanceof ApiError) return error.message;
-    if (error instanceof z.ZodError) return z.prettifyError(error);
+    if (error instanceof z.ZodError) return error.issues.map((issue) => issue.message).join(" ");
     console.error(error);
     return "Something went wrong. Please try again.";
   }
