@@ -580,6 +580,10 @@ a.logo {
 @media (prefers-reduced-motion: reduce) {
   .spinning {
     animation: none;
+  }
+
+  /* The refresh button dims instead of turning. A build icon only holds still. */
+  button .spinning {
     opacity: 0.5;
   }
 }
@@ -1880,7 +1884,7 @@ main.empty {
   margin: 2rem auto;
 }
 
-/* Build badge: icon and word, so colour is not the only signal. */
+/* Build status: a pill with the word on the ticket, the icon alone on a card. */
 .build {
   display: inline-flex;
   align-items: center;
@@ -1900,6 +1904,29 @@ main.empty {
 }
 
 .build.failing {
+  color: var(--failing-text);
+  background: var(--failing-fill);
+}
+
+.build-mark {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  color: var(--running-text);
+}
+
+.ticket .build-mark {
+  position: relative;
+  z-index: 1;
+}
+
+.build-mark.passing {
+  color: var(--passing-text);
+}
+
+.build-mark.failing {
   color: var(--failing-text);
   background: var(--failing-fill);
 }

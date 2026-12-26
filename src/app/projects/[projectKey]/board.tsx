@@ -325,7 +325,7 @@ function CommitCount({ ticket, commits }: { ticket: string; commits: CommitCount
 
 function CardBuild({ ticket, builds }: { ticket: string; builds: Builds }) {
   const build = use(builds)[ticket];
-  return build ? <BuildBadge state={build.state} /> : null;
+  return build ? <BuildBadge state={build.state} iconOnly /> : null;
 }
 
 function TicketCard({
@@ -354,9 +354,10 @@ function TicketCard({
       className={`card ticket${card.status === "tree" ? " done" : ""}${isDragging ? " dragging" : ""}`}
       {...attributes}
       {...listeners}
-      // The type icon sits above the title link so its name can show, so it passes clicks on.
+      // The type and build icons sit above the title link so their names can show, so they pass
+      // clicks on.
       onClick={(event) => {
-        if (event.defaultPrevented || !(event.target as Element).closest(".type-mark")) return;
+        if (event.defaultPrevented || !(event.target as Element).closest(".type-mark, .build-mark")) return;
         event.currentTarget.querySelector<HTMLAnchorElement>("a.title")?.click();
       }}
       aria-label={`${card.key} ${card.title}`}
