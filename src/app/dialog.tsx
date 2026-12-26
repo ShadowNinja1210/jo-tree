@@ -43,7 +43,8 @@ export function Dialog(props: Props) {
         ref={ref}
         className={sheetClass ? `sheet ${sheetClass}` : "sheet"}
         aria-labelledby={titleId}
-        onClose={() => setOpen(false)}
+        // A dialog inside this one also reports closing; only our own counts.
+        onClose={(event) => event.target === ref.current && setOpen(false)}
         // A click on the dialog itself, not its contents, is a click on the backdrop.
         onClick={(event) => event.target === ref.current && close()}
       >

@@ -7,9 +7,12 @@ import { requireSession } from "@/lib/auth";
 import { addComment } from "@/lib/comments";
 import { connectDatabase } from "@/lib/db";
 import { ApiError } from "@/lib/errors";
-import { createProject, updateProject } from "@/lib/projects";
+import { createProject, deleteProject, updateProject } from "@/lib/projects";
 import { newComment, newProject, newTicket, projectChanges, ticketChanges } from "@/lib/schemas";
 import { createTicket, deleteTicket, updateTicket } from "@/lib/tickets";
+
+/** `saved` is what Settings stored, which may be tidier than what was typed. */
+export type SettingsState = FormState & { saved?: { name: string; repo: string } };
 
 /** `key` is the ticket a form just created. */
 export type FormState = { error?: string; values?: Record<string, string>; key?: string };
@@ -32,20 +35,46 @@ async function run(work: () => Promise<unknown>): Promise<string | undefined> {
 const field = (form: FormData, name: string) => String(form.get(name) ?? "");
 
 export async function addProject(_state: FormState, form: FormData): Promise<FormState> {
-  const values = { key: field(form, "key").trim().toUpperCase(), name: field(form, "name") };
+  const values = {
+    key: field(form, "key").trim().toUpperCase(),
+    name: field(form, "name"),
+    repo: field(form, "repo"),
+  };
   const error = await run(() => createProject(newProject.parse(values)));
   if (error) return { error, values };
   redirect(`/projects/${values.key}`); // straight to the new board
 }
 
-export async function saveRepo(
+/** The name and repository in Settings. The key never changes. */
+export async function saveProject(
+  projectKey: string,
+  _state: SettingsState,
+  form: FormData,
+): Promise<SettingsState> {
+  const values = { name: field(form, "name"), repo: field(form, "repo") };
+  let saved: { name: string; repo: string } | undefined;
+  const error = await run(async () => {
+    const project = await updateProject(projectKey, projectChanges.parse(values));
+    saved = { name: project.name, repo: project.repo ?? "" };
+  });
+  return error ? { error, values } : { saved };
+}
+
+/** Deletes the board, its tickets and their comments. The key has to be typed to confirm. */
+export async function removeProject(
   projectKey: string,
   _state: FormState,
   form: FormData,
 ): Promise<FormState> {
-  const values = { repo: field(form, "repo") };
-  const error = await run(() => updateProject(projectKey, projectChanges.parse(values)));
-  return error ? { error, values } : {};
+  const key = projectKey.toUpperCase();
+  const values = { confirm: field(form, "confirm").trim().toUpperCase() };
+  const error = await run(async () => {
+    // Checked here too: the disabled button only helps the person using the page.
+    if (values.confirm !== key) throw new ApiError(400, `Type ${key} to confirm.`);
+    await deleteProject(key);
+  });
+  if (error) return { error, values };
+  redirect(`/?deleted=${key}`); // the projects page says what went
 }
 
 export async function addTicket(

@@ -1,6 +1,5 @@
 "use client";
 
-import { KeyboardIcon } from "@phosphor-icons/react/ssr";
 import { useEffect, useSyncExternalStore } from "react";
 import { Dialog } from "@/app/dialog";
 import { SHORTCUTS, shortcutFor } from "@/lib/shortcuts";
@@ -131,15 +130,10 @@ function List() {
   );
 }
 
+/** The list of shortcuts. Its button is hidden: the account menu and the "?" key press it. */
 export function ShortcutsButton() {
   return (
-    <Dialog
-      title="Keyboard shortcuts"
-      triggerClass="ghost icon"
-      triggerLabel="Shortcuts"
-      shortcut="help"
-      trigger={<KeyboardIcon size={20} aria-hidden />}
-    >
+    <Dialog title="Keyboard shortcuts" triggerClass="hidden-trigger" shortcut="help" trigger={null}>
       <List />
     </Dialog>
   );

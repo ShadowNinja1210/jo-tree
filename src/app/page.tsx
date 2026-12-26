@@ -1,34 +1,46 @@
-import Link from "next/link";
 import { requireSession } from "@/lib/auth";
 import { connectDatabase } from "@/lib/db";
-import { listProjects } from "@/lib/projects";
-import { signOut } from "./login/actions";
-import { NewProjectForm } from "./new-project-form";
+import { listAllTickets } from "@/lib/tickets";
+import { GrowthMark } from "./growth-mark";
+import { NewProject } from "./new-project";
+import { ProjectCards } from "./project-cards";
+import { loadProjects } from "./projects/[projectKey]/data";
+import { Shell } from "./shell";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Projects | JoTree" };
 
 export default async function Home() {
   await requireSession();
   await connectDatabase();
-  const projects = await listProjects();
+  const [projects, tickets] = await Promise.all([loadProjects(), listAllTickets()]);
+  const nav = projects.map(({ key, name, hue }) => ({ key, name, hue }));
 
   return (
-    <main>
-      <h1>JoTree</h1>
-      {projects.length === 0 && <p>No projects yet. Create your first one below.</p>}
-      <ul className="list">
-        {projects.map((project) => (
-          <li key={project.key}>
-            <Link href={`/projects/${project.key}`} className="card">
-              <strong>{project.key}</strong> {project.name}
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <NewProjectForm />
-      <form action={signOut}>
-        <button>Sign out</button>
-      </form>
-    </main>
+    <Shell projects={nav}>
+      <main className="projects-page">
+        {projects.length === 0 ? (
+          <div className="blank">
+            <GrowthMark status="seed" filled={false} decorative />
+            <h1>No projects yet</h1>
+            <p>A project is one board with its own tickets. Give it a name to start.</p>
+            <NewProject projects={nav} />
+          </div>
+        ) : (
+          <>
+            <header>
+              <h1>Projects</h1>
+              <span className="on-desktop">
+                <NewProject projects={nav} />
+              </span>
+            </header>
+            <ProjectCards projects={projects.map((p) => ({ ...p, repo: p.repo }))} tickets={tickets} />
+            <div className="bottom-bar">
+              <NewProject projects={nav} />
+            </div>
+          </>
+        )}
+      </main>
+    </Shell>
   );
 }

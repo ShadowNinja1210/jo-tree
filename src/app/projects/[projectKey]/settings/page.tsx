@@ -1,23 +1,40 @@
+import type { Metadata } from "next";
 import { requireSession } from "@/lib/auth";
-import { loadProject } from "../data";
-import { RepoForm } from "../repo-form";
+import { loadProject, loadTickets } from "../data";
+import { DeleteProject } from "../delete-project";
+import { ProjectForm } from "../project-form";
 import { KeySwitch } from "../shortcuts";
 
-export default async function SettingsPage({ params }: { params: Promise<{ projectKey: string }> }) {
+type Props = { params: Promise<{ projectKey: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  await requireSession(); // the title is the project's name
+  return { title: `${(await loadProject((await params).projectKey)).name} settings` };
+}
+
+export default async function SettingsPage({ params }: Props) {
   const { projectKey } = await params;
   await requireSession();
   const project = await loadProject(projectKey);
+  const tickets = await loadTickets(project.key);
 
   return (
     <main className="settings">
       <section>
-        <h2>GitHub repository</h2>
-        <p className="hint">Commits and build status on tickets come from this repository.</p>
-        <RepoForm projectKey={project.key} repo={project.repo ?? ""} />
+        {/* A new form for each project, so one project's typing never shows on another. */}
+        <ProjectForm key={project.key} projectKey={project.key} name={project.name} repo={project.repo ?? ""} />
       </section>
       <section>
         <h2>Keyboard</h2>
         <KeySwitch />
+        <p className="hint">Saved in this browser, for all projects.</p>
+      </section>
+      <section>
+        <h2>Delete project</h2>
+        <p className="hint">Removes the board, its tickets and their comments. It cannot be undone.</p>
+        <div>
+          <DeleteProject key={project.key} projectKey={project.key} name={project.name} tickets={tickets.length} />
+        </div>
       </section>
     </main>
   );
