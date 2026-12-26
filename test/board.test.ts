@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Card, filterCards, latestCards, sortCards } from "@/lib/board";
+import { type Card, filterCards, firstColumn, latestCards, sortCards } from "@/lib/board";
 
 const card = (number: number, extra: Partial<Card> = {}): Card => ({
   key: `JT-${number}`,
@@ -15,6 +15,16 @@ const card = (number: number, extra: Partial<Card> = {}): Card => ({
 const keys = (cards: Card[]) => cards.map((c) => c.key);
 
 describe("board order and filters", () => {
+  it("opens a phone on the work in hand, then what is next", () => {
+    const at = (...statuses: Card["status"][]) =>
+      firstColumn(statuses.map((status, i) => card(i + 1, { status })));
+    expect(at("seed", "growing", "sapling")).toBe("growing");
+    expect(at("tree", "seed", "sapling")).toBe("sapling");
+    expect(at("tree", "seed")).toBe("seed");
+    expect(at("tree")).toBe("tree");
+    expect(at()).toBe("seed");
+  });
+
   it("filters by type, and ignores a type that does not exist", () => {
     const cards = [card(1), card(2, { type: "bug" })];
     expect(keys(filterCards(cards, "", "", "bug"))).toEqual(["JT-2"]);

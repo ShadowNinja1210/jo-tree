@@ -33,7 +33,7 @@ import { GrowthMark } from "@/app/growth-mark";
 import { PriorityIcon } from "@/app/priority";
 import { TypeIcon, typeName } from "@/app/ticket-type";
 import type { Build } from "@/lib/builds";
-import { type Card, filterCards, latestCards, sortCards, TREE_LIMIT } from "@/lib/board";
+import { type Card, filterCards, firstColumn, latestCards, sortCards, TREE_LIMIT } from "@/lib/board";
 import {
   PRIORITY_NAMES,
   STATUS_HINTS,
@@ -109,7 +109,7 @@ export function Board(props: BoardProps) {
   const [dragged, setDragged] = useState<string>();
   const [showOlder, setShowOlder] = useState(false);
   // Which column a phone shows. A wide screen shows all four.
-  const [tab, setTab] = useState<TicketStatus>("growing");
+  const [tab, setTab] = useState<TicketStatus>(() => firstColumn(props.tickets));
   const params = useSearchParams();
   const query = params.get("q") ?? "";
   const priority = params.get("priority") ?? "";
