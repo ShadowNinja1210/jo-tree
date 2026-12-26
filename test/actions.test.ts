@@ -3,6 +3,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   addProject,
   saveProject,
+  removeProject,
   addTicket,
   moveTicket,
   postComment,
@@ -83,6 +84,29 @@ describe("settings", () => {
     expect((await saveProject("JT", {}, form({ name: " ", repo: "" }))).error).toBe(
       "A project needs a name.",
     );
+  });
+});
+
+describe("deleting a project", () => {
+  beforeEach(async () => {
+    await createBoard();
+    await addTicket("JT", {}, form({ title: "Old", description: "", priority: "low" }));
+    await postComment("JT-1", {}, form({ body: "Hello" }));
+  });
+
+  it("does nothing until the key is typed", async () => {
+    const result = await removeProject("JT", {}, form({ confirm: "XX" }));
+    expect(result.error).toBe("Type JT to confirm.");
+    expect((await getTicket("JT-1")).title).toBe("Old");
+  });
+
+  it("removes the project, its tickets and comments, then goes to the projects page", async () => {
+    await expect(removeProject("JT", {}, form({ confirm: "jt" }))).rejects.toMatchObject({
+      digest: expect.stringContaining("/?deleted=JT"),
+    });
+    await expect(getTicket("JT-1")).rejects.toThrow("Ticket not found");
+    await expect(listComments("JT-1")).rejects.toThrow("Ticket not found");
+    await createBoard(); // the key is free again
   });
 });
 

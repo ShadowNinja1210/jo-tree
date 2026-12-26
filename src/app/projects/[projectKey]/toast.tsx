@@ -38,9 +38,9 @@ export function Toaster() {
 
   useEffect(() => onNotice(setNotice), []);
 
-  // Deleting redirects to the board, so the address says which ticket went.
+  // Deleting redirects, so the address says which ticket or project went.
   useEffect(() => {
-    if (!deleted || !/^[A-Z0-9]+-\d+$/.test(deleted)) return;
+    if (!deleted || !/^[A-Z0-9]+(-\d+)?$/.test(deleted)) return;
     notify({ text: `${deleted} deleted` });
     const url = new URL(window.location.href);
     url.searchParams.delete("deleted");

@@ -1100,6 +1100,14 @@ details > label {
   height: 40px;
 }
 
+/* Opens a confirmation, so it warns without shouting. */
+button.warn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--error);
+}
+
 /* Board. Phones: columns stack. Wider screens: side by side. */
 main.board-area {
   max-width: none;
@@ -1785,6 +1793,10 @@ button.danger {
   color: var(--surface);
   background: var(--error);
   border-color: var(--error);
+}
+
+button.danger:disabled {
+  opacity: 0.55;
 }
 
 button.danger:hover:not(:disabled) {

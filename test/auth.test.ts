@@ -105,6 +105,7 @@ describe("a signed-out visitor", () => {
       actions.removeTicket("JT-1", {}),
       actions.postComment("JT-1", {}, form({ body: "x" })),
       actions.saveProject("JT", {}, form({ name: "x", repo: "me/app" })),
+      actions.removeProject("JT", {}, form({ confirm: "JT" })),
     ];
     for (const attempt of attempts) await expect(attempt).rejects.toThrow("NEXT_REDIRECT");
 

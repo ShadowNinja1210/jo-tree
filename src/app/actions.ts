@@ -7,7 +7,7 @@ import { requireSession } from "@/lib/auth";
 import { addComment } from "@/lib/comments";
 import { connectDatabase } from "@/lib/db";
 import { ApiError } from "@/lib/errors";
-import { createProject, updateProject } from "@/lib/projects";
+import { createProject, deleteProject, updateProject } from "@/lib/projects";
 import { newComment, newProject, newTicket, projectChanges, ticketChanges } from "@/lib/schemas";
 import { createTicket, deleteTicket, updateTicket } from "@/lib/tickets";
 
@@ -58,6 +58,23 @@ export async function saveProject(
     saved = { name: project.name, repo: project.repo ?? "" };
   });
   return error ? { error, values } : { saved };
+}
+
+/** Deletes the board, its tickets and their comments. The key has to be typed to confirm. */
+export async function removeProject(
+  projectKey: string,
+  _state: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const key = projectKey.toUpperCase();
+  const values = { confirm: field(form, "confirm").trim().toUpperCase() };
+  const error = await run(async () => {
+    // Checked here too: the disabled button only helps the person using the page.
+    if (values.confirm !== key) throw new ApiError(400, `Type ${key} to confirm.`);
+    await deleteProject(key);
+  });
+  if (error) return { error, values };
+  redirect(`/?deleted=${key}`); // the projects page says what went
 }
 
 export async function addTicket(
