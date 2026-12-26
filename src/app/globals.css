@@ -414,6 +414,10 @@ button.primary:hover:not(:disabled) {
   filter: brightness(1.08);
 }
 
+button.primary:disabled {
+  opacity: 0.55;
+}
+
 button.ghost {
   background: none;
   border-color: transparent;
