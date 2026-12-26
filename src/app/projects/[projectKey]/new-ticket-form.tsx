@@ -1,10 +1,11 @@
 "use client";
 
+import { CaretRightIcon } from "@phosphor-icons/react/ssr";
 import { useActionState, useState } from "react";
 import type { FormState } from "@/app/actions";
 import { GrowthMark } from "@/app/growth-mark";
 import { PriorityPick, priorityOptions } from "@/app/priority";
-import { typeName } from "@/app/ticket-type";
+import { TypeIcon, typeName } from "@/app/ticket-type";
 import { DEFAULT_TYPE, TICKET_TYPES } from "@/lib/ticket-fields";
 import { useAddTicket } from "./use-add-ticket";
 
@@ -43,22 +44,27 @@ export function NewTicketForm({ projectKey, onDone }: Props) {
           defaultValue={state.values?.title}
         />
       </label>
-      <label>
-        Type
-        <select name="type" key={state.values?.type} defaultValue={state.values?.type ?? DEFAULT_TYPE}>
-          {TICKET_TYPES.map((type) => (
-            <option key={type} value={type}>
-              {typeName(type)}
-            </option>
-          ))}
-        </select>
-      </label>
-      <p className="hint goes">
-        <GrowthMark status="seed" filled={false} decorative />
-        Goes to Seed
-      </p>
+      {/* Remounted after a refused save, so the chosen type is checked again. */}
+      <fieldset className="types" key={state.values?.type}>
+        <legend>Type</legend>
+        {TICKET_TYPES.map((type) => (
+          <label key={type}>
+            <input
+              type="radio"
+              name="type"
+              value={type}
+              defaultChecked={type === (state.values?.type ?? DEFAULT_TYPE)}
+            />
+            <TypeIcon type={type} decorative />
+            {typeName(type)}
+          </label>
+        ))}
+      </fieldset>
       <details open={Boolean(state.values?.description)}>
-        <summary>Description and priority</summary>
+        <summary>
+          <CaretRightIcon size={12} weight="bold" aria-hidden />
+          Description and priority
+        </summary>
         <div className="form">
           <label>
             Description
@@ -75,6 +81,10 @@ export function NewTicketForm({ projectKey, onDone }: Props) {
       </details>
       {state.error && <p role="alert" className="down">{state.error}</p>}
       <div className="buttons">
+        <span className="hint goes">
+          <GrowthMark status="seed" filled={false} decorative />
+          Goes to Seed
+        </span>
         <button type="button" onClick={onDone}>
           Cancel
         </button>

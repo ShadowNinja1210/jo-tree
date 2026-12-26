@@ -2318,10 +2318,102 @@ button.primary kbd {
   margin: 0;
 }
 
-.form p.goes {
+.buttons .goes {
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-right: auto;
+}
+
+/* The line of buttons below takes a row of its own on a phone. */
+@media (max-width: 47.99rem) {
+  .buttons:has(.goes) {
+    flex-wrap: wrap;
+  }
+
+  .buttons .goes {
+    flex-basis: 100%;
+  }
+}
+
+/* The type of a new ticket, as four buttons. */
+.types {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.types legend {
+  margin-bottom: 4px;
+  padding: 0;
+}
+
+.form .types label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--control);
+  background: var(--button);
+  border: 1px solid var(--button-border);
+  border-radius: var(--radius);
+  box-shadow:
+    inset 0 1px 0 var(--highlight),
+    var(--raise);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.form .types label:hover {
+  background: var(--button-hover);
+}
+
+.types input {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.form .types label:has(:checked) {
+  color: var(--stage-tree);
+  background: var(--tint-tree);
+  border-color: var(--accent);
+}
+
+.types label:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 47.99rem) {
+  .types {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* One link opens the rest of the form. */
+.form summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  font-weight: 500;
+  list-style: none;
+}
+
+.form summary::-webkit-details-marker {
+  display: none;
+}
+
+.form details[open] summary svg {
+  rotate: 90deg;
 }
 
 /* Phone layout. Kept last, so it wins over the rules above. */
