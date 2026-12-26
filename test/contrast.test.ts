@@ -61,6 +61,12 @@ describe.each([
     expect(contrast(t[`${state}-text`], t[`${state}-fill`])).toBeGreaterThanOrEqual(4.5);
   });
 
+  it.each(["passing", "running"])("the %s build icon stands out on a card", (state) => {
+    for (const background of ["card", "card-hover"]) {
+      expect(contrast(t[`${state}-text`], t[background]), background).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it.each(["seed", "sapling", "growing", "tree"])("the %s label and mark can be read", (stage) => {
     expect(contrast(t[`stage-${stage}`], t[`tint-${stage}`])).toBeGreaterThanOrEqual(4.5);
     expect(contrast(t["on-stage"], t[`stage-${stage}`])).toBeGreaterThanOrEqual(4.5);
