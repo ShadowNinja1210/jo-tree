@@ -13,7 +13,9 @@ export function TicketPanel({ projectKey, label, children }: Props) {
   const close = () => ref.current?.close();
 
   useEffect(() => {
-    if (!ref.current?.open) ref.current?.showModal();
+    if (ref.current?.open) return;
+    ref.current?.showModal();
+    ref.current?.querySelector<HTMLElement>(".panel-body")?.focus({ preventScroll: true });
   }, []);
 
   return (

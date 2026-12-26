@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckIcon, LinkIcon } from "@phosphor-icons/react/ssr";
+import { CheckIcon, CopyIcon } from "@phosphor-icons/react/ssr";
 import { useState } from "react";
 
 /** Copies the key, ready to start a commit message with. */
@@ -20,7 +20,7 @@ export function CopyKey({ ticketKey }: { ticketKey: string }) {
   return (
     <>
       <button type="button" className="ghost icon copy" aria-label="Copy ticket key" onClick={copy}>
-        {copied ? <CheckIcon size={18} aria-hidden /> : <LinkIcon size={18} aria-hidden />}
+        {copied ? <CheckIcon size={18} aria-hidden /> : <CopyIcon size={18} aria-hidden />}
       </button>
       <span role="status" className="sr-only">
         {copied ? `${ticketKey} copied` : ""}

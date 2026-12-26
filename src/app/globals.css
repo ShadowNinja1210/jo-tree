@@ -1809,8 +1809,54 @@ button.panel-close {
   border-bottom: 1px solid var(--border);
 }
 
-.panel-head > .mono {
+.panel-head .copy {
   margin-right: auto;
+}
+
+.panel-body:focus {
+  outline: none;
+}
+
+.panel-side-foot {
+  padding: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.panel-side-foot button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+/* A pencil says the words can be changed, until they are being changed. */
+.editable {
+  position: relative;
+}
+
+.editable svg {
+  position: absolute;
+  top: 12px;
+  right: 8px;
+  color: var(--muted);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.editable:focus-within svg {
+  opacity: 0;
+}
+
+.sheet-body.gone {
+  display: grid;
+  gap: 12px;
+  padding-top: 1.25rem;
+}
+
+.gone h2,
+.gone p {
+  margin: 0;
 }
 
 .crumb {
@@ -2034,7 +2080,7 @@ button.panel-close {
 .inline textarea {
   display: block;
   width: 100%;
-  padding: 0.25rem 0.5rem;
+  padding: 0.25rem 2rem 0.25rem 0.5rem;
   margin-left: -0.5rem;
   field-sizing: content;
   resize: none;

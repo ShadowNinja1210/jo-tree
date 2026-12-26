@@ -80,9 +80,9 @@ export default async function TicketPage({ params }: { params: Promise<Params> }
         <GrowthMark status={status} filled={comments.length > 0} />
         <span className="mono">{key}</span>
         <CopyKey ticketKey={key} />
-        <DeleteTicket ticketKey={key} comments={comments.length} />
       </header>
-      <div className="panel-body">
+      {/* Takes the focus when the ticket opens, so no button is picked out. */}
+      <div className="panel-body" tabIndex={-1}>
         <div className="panel-main">
           <InlineField ticketKey={key} name="title" label="Title" value={title} />
           <StatusSteps ticketKey={key} value={status} filled={comments.length > 0} />
@@ -144,6 +144,9 @@ export default async function TicketPage({ params }: { params: Promise<Params> }
               </dd>
             </div>
           </dl>
+          <div className="panel-side-foot">
+            <DeleteTicket ticketKey={key} comments={comments.length} />
+          </div>
         </aside>
       </div>
     </TicketPanel>
