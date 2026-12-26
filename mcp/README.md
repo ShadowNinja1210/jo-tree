@@ -10,7 +10,7 @@ It calls JoTree's HTTP API and never touches MongoDB.
 | `list_tickets`   | A project's tickets, optionally one column    |
 | `get_ticket`     | One ticket with its comments                  |
 | `create_ticket`  | New ticket                                    |
-| `update_ticket`  | Change title, description, status or priority |
+| `update_ticket`  | Change title, description, status, priority or type |
 | `add_comment`    | Comment on a ticket                           |
 | `ping`           | Check the server is reachable                 |
 

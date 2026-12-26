@@ -45,6 +45,15 @@ pub enum Priority {
     Urgent,
 }
 
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, schemars::JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum TicketType {
+    Bug,
+    Story,
+    Task,
+    Feature,
+}
+
 // The `///` comments on these fields are sent to Claude as their descriptions.
 // An `Option` field may be left out; `skip_serializing_if` then leaves it out of
 // the JSON sent to JoTree too.
@@ -83,6 +92,10 @@ pub struct TicketFields {
     pub status: Option<Status>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub priority: Option<Priority>,
+    /// What kind of work it is. A new ticket is a task unless told otherwise.
+    // `type` is a keyword in Rust, so the field is `kind` here and "type" in JSON.
+    #[serde(rename = "type", skip_serializing_if = "Option::is_none")]
+    pub kind: Option<TicketType>,
 }
 
 #[derive(Deserialize, schemars::JsonSchema)]
@@ -90,7 +103,7 @@ pub struct CreateTicketParams {
     /// Project key, e.g. JT.
     pub project: String,
     pub title: String,
-    // `flatten` puts these three fields next to `title`, not in a nested object.
+    // `flatten` puts these fields next to `title`, not in a nested object.
     #[serde(flatten)]
     pub fields: TicketFields,
 }
@@ -188,7 +201,7 @@ impl JoTree {
     }
 
     #[tool(
-        description = "Create a ticket. It starts in Seed with medium priority unless told otherwise.",
+        description = "Create a ticket. It starts in Seed, as a medium priority task, unless told otherwise.",
         annotations(destructive_hint = false)
     )]
     async fn create_ticket(&self, Parameters(input): Parameters<CreateTicketParams>) -> Reply {
@@ -198,7 +211,7 @@ impl JoTree {
     }
 
     #[tool(
-        description = "Change a ticket's title, description, status or priority. Fields left out stay as they are."
+        description = "Change a ticket's title, description, status, priority or type. Fields left out stay as they are."
     )]
     async fn update_ticket(&self, Parameters(input): Parameters<UpdateTicketParams>) -> Reply {
         let path = format!("/api/tickets/{}", ticket_key(&input.ticket)?);

@@ -58,12 +58,8 @@ async fn start_fake() -> (String, Seen) {
     (url, seen)
 }
 
-/// Calls one tool and returns its text and whether it reported an error.
-async fn call(api: Result<Api, String>, tool: &str, arguments: Value) -> (String, bool) {
-    let message = json!({
-        "jsonrpc": "2.0", "id": 1, "method": "tools/call",
-        "params": {"name": tool, "arguments": arguments}
-    });
+/// Sends one MCP message to the server and returns its reply.
+async fn send(api: Result<Api, String>, message: Value) -> Value {
     let request = Request::post("/mcp")
         .header("authorization", format!("Bearer {MCP_TOKEN}"))
         .header("host", "localhost")
@@ -75,7 +71,16 @@ async fn call(api: Result<Api, String>, tool: &str, arguments: Value) -> (String
     let app = jotree_mcp::app(vec!["localhost".to_string()], token, JoTree::new(api));
     let response = app.oneshot(request).await.unwrap();
     let bytes = response.into_body().collect().await.unwrap().to_bytes();
-    let reply: Value = serde_json::from_slice(&bytes).unwrap();
+    serde_json::from_slice(&bytes).unwrap()
+}
+
+/// Calls one tool and returns its text and whether it reported an error.
+async fn call(api: Result<Api, String>, tool: &str, arguments: Value) -> (String, bool) {
+    let message = json!({
+        "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+        "params": {"name": tool, "arguments": arguments}
+    });
+    let reply = send(api, message).await;
     let text = reply["result"]["content"][0]["text"]
         .as_str()
         .unwrap_or_else(|| panic!("no text in {reply}"));
@@ -100,8 +105,8 @@ async fn each_tool_calls_the_matching_route() {
         ),
         (
             "create_ticket",
-            json!({"project": "JT", "title": "New", "priority": "high"}),
-            r#"POST /api/projects/JT/tickets {"priority":"high","title":"New"}"#,
+            json!({"project": "JT", "title": "New", "priority": "high", "type": "bug"}),
+            r#"POST /api/projects/JT/tickets {"priority":"high","title":"New","type":"bug"}"#,
         ),
         (
             "update_ticket",
@@ -124,6 +129,18 @@ async fn each_tool_calls_the_matching_route() {
             "{tool}"
         );
     }
+}
+
+#[tokio::test]
+async fn an_unknown_ticket_type_never_reaches_jotree() {
+    let (url, seen) = start_fake().await;
+    let message = json!({
+        "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+        "params": {"name": "update_ticket", "arguments": {"ticket": "JT-8", "type": "chore"}}
+    });
+    let reply = send(Api::new(&url, API_TOKEN), message).await;
+    assert_eq!(reply["result"]["isError"], json!(true), "{reply}");
+    assert!(seen.lock().unwrap().is_empty());
 }
 
 #[tokio::test]
