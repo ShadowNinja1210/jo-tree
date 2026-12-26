@@ -24,19 +24,19 @@ export default async function Home() {
             <GrowthMark status="seed" filled={false} decorative />
             <h1>No projects yet</h1>
             <p>A project is one board with its own tickets. Give it a name to start.</p>
-            <NewProject />
+            <NewProject projects={nav} />
           </div>
         ) : (
           <>
             <header>
               <h1>Projects</h1>
               <span className="on-desktop">
-                <NewProject />
+                <NewProject projects={nav} />
               </span>
             </header>
             <ProjectCards projects={projects.map((p) => ({ ...p, repo: p.repo }))} tickets={tickets} />
             <div className="bottom-bar">
-              <NewProject />
+              <NewProject projects={nav} />
             </div>
           </>
         )}

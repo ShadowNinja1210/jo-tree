@@ -55,7 +55,7 @@ describe("web app actions", () => {
   it("returns readable errors and keeps what was typed", async () => {
     const result = await addProject({}, form({ key: "1", name: "x" }));
     expect(result.error).toContain("capitals");
-    expect(result.values).toEqual({ key: "1", name: "x" });
+    expect(result.values).toEqual({ key: "1", name: "x", repo: "" });
     expect(await moveTicket("JT-9", "tree")).toBe("Ticket not found");
     expect(await moveTicket("JT-9", "done")).toBe("Unknown status.");
   });

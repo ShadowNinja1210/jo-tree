@@ -32,7 +32,11 @@ async function run(work: () => Promise<unknown>): Promise<string | undefined> {
 const field = (form: FormData, name: string) => String(form.get(name) ?? "");
 
 export async function addProject(_state: FormState, form: FormData): Promise<FormState> {
-  const values = { key: field(form, "key").trim().toUpperCase(), name: field(form, "name") };
+  const values = {
+    key: field(form, "key").trim().toUpperCase(),
+    name: field(form, "name"),
+    repo: field(form, "repo"),
+  };
   const error = await run(() => createProject(newProject.parse(values)));
   if (error) return { error, values };
   redirect(`/projects/${values.key}`); // straight to the new board

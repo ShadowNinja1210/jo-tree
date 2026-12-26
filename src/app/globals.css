@@ -1031,6 +1031,45 @@ main.projects-page {
   white-space: nowrap;
 }
 
+/* The new project dialog. */
+.key-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: var(--column);
+  border-radius: 8px;
+}
+
+.key-preview > span:last-child {
+  display: grid;
+  min-width: 0;
+  color: var(--muted);
+}
+
+.key-preview strong {
+  overflow: hidden;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+input.short {
+  width: 9rem;
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+.form p.down:empty {
+  display: none;
+}
+
+details > label {
+  margin-block: 8px 4px;
+}
+
 .blank {
   display: grid;
   justify-items: center;

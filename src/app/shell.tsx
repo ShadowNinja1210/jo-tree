@@ -33,7 +33,7 @@ function ProjectNav({ projects, current }: NavProps) {
       </Link>
       <p>
         Projects
-        <NewProject icon />
+        <NewProject projects={projects} icon />
       </p>
       {projects.map((project) => (
         <Link

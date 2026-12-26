@@ -3,9 +3,10 @@
 import { PlusIcon } from "@phosphor-icons/react/ssr";
 import { Dialog } from "./dialog";
 import { NewProjectForm } from "./new-project-form";
+import type { NavProject } from "./shell";
 
 /** The "New project" button and its dialog. `icon` is the small one beside the sidebar heading. */
-export function NewProject({ icon }: { icon?: boolean }) {
+export function NewProject({ projects, icon }: { projects: NavProject[]; icon?: boolean }) {
   return (
     <Dialog
       title="New project"
@@ -18,7 +19,7 @@ export function NewProject({ icon }: { icon?: boolean }) {
         </>
       }
     >
-      <NewProjectForm />
+      {(close) => <NewProjectForm projects={projects} onCancel={close} />}
     </Dialog>
   );
 }
