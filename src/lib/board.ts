@@ -4,7 +4,7 @@ import {
   type TicketPriority,
   type TicketStatus,
   type TicketType,
-} from "@/lib/ticket-fields";
+} from "./ticket-fields";
 
 export type Card = {
   key: string;
