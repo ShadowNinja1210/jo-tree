@@ -50,6 +50,10 @@ export const projectChanges = z
   .partial()
   .refine(changesSomething, "Nothing to change.");
 
+export const signIn = z.strictObject({
+  password: z.string().max(1000, "That password is too long."),
+});
+
 export const newComment = z.strictObject({
   body: z
     .string()
