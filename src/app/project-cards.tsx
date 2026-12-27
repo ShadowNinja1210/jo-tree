@@ -1,6 +1,12 @@
 import { ArrowRightIcon, GithubLogoIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
-import { STATUS_HINTS, TICKET_STATUSES, type TicketStatus, type TicketType } from "@/lib/ticket-fields";
+import {
+  STATUS_HINTS,
+  type StageNames,
+  TICKET_STATUSES,
+  type TicketStatus,
+  type TicketType,
+} from "@/lib/ticket-fields";
 import type { TicketPriority } from "@/lib/ticket-fields";
 import { GrowthMark } from "./growth-mark";
 import { PriorityIcon } from "./priority";
@@ -17,7 +23,7 @@ type Ticket = {
   type: TicketType;
   updatedAt: Date;
 };
-type Project = NavProject & { repo?: string | null };
+type Project = NavProject & { repo?: string | null; stageNames?: StageNames | null };
 
 const IN_PROGRESS_LIMIT = 5;
 
@@ -57,7 +63,7 @@ function Card({ project, tickets }: { project: Project; tickets: Ticket[] }) {
                 <GrowthMark status={status} filled={false} decorative />
                 {count}
               </span>
-              {STATUS_HINTS[status]}
+              {project.stageNames?.[status] || STATUS_HINTS[status]}
             </span>
           ))}
         </span>

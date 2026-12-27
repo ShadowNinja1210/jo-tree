@@ -7,6 +7,7 @@ import { GrowthMark } from "@/app/growth-mark";
 import { PriorityPick, priorityOptions } from "@/app/priority";
 import { TypeIcon, typeName } from "@/app/ticket-type";
 import { DEFAULT_TYPE, TICKET_TYPES } from "@/lib/ticket-fields";
+import { useStages } from "./stages";
 import { useAddTicket } from "./use-add-ticket";
 
 function PrioritySelect({ initial }: { initial: string }) {
@@ -25,6 +26,7 @@ type Props = { projectKey: string; onDone: () => void };
 
 export function NewTicketForm({ projectKey, onDone }: Props) {
   const add = useAddTicket(projectKey);
+  const stages = useStages();
   const [state, action, pending] = useActionState(async (previous: FormState, form: FormData) => {
     const next = await add(previous, form);
     if (!next.error) onDone();
@@ -83,7 +85,7 @@ export function NewTicketForm({ projectKey, onDone }: Props) {
       <div className="buttons">
         <span className="hint goes">
           <GrowthMark status="seed" filled={false} decorative />
-          Goes to Seed
+          Goes to {stages.name("seed")}
         </span>
         <button type="button" onClick={onDone}>
           Cancel

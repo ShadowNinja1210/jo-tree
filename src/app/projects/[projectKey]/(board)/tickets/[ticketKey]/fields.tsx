@@ -8,13 +8,13 @@ import { GrowthMark } from "@/app/growth-mark";
 import { PriorityIcon, priorityOptions } from "@/app/priority";
 import { TypeIcon } from "@/app/ticket-type";
 import {
-  STATUS_HINTS,
   TICKET_STATUSES,
   TICKET_TYPES,
   type TicketPriority,
   type TicketStatus,
   type TicketType,
 } from "@/lib/ticket-fields";
+import { useStages } from "../../../stages";
 
 /** Saves one field and remembers how it went. */
 function useSave(ticketKey: string) {
@@ -134,6 +134,7 @@ type StepsProps = { ticketKey: string; value: TicketStatus; filled: boolean };
 export function StatusSteps({ ticketKey, value, filled }: StepsProps) {
   const { chosen, choose, state } = useChoice(ticketKey, "status", value);
   const at = TICKET_STATUSES.indexOf(chosen);
+  const stages = useStages();
 
   return (
     <div className="status-steps">
@@ -151,8 +152,8 @@ export function StatusSteps({ ticketKey, value, filled }: StepsProps) {
               onClick={() => index !== at && choose(status)}
             >
               <GrowthMark status={status} filled={filled} decorative />
-              <span className="name">{title(status)}</span>
-              <small>{STATUS_HINTS[status]}</small>
+              <span className="name">{stages.name(status)}</span>
+              <small>{stages.hint(status)}</small>
             </button>
           </li>
         ))}

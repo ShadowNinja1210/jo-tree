@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { addTicket, type FormState } from "@/app/actions";
 import { type Card, filterCards } from "@/lib/board";
 import { DEFAULT_TYPE, type TicketStatus } from "@/lib/ticket-fields";
+import { useStages } from "./stages";
 import { notify } from "./toast";
 
 /** Whether the filters in the address would leave the new ticket off the board. */
@@ -22,13 +23,14 @@ function hidden(key: string, form: FormData) {
 /** Creates a ticket and says where it went, with a way to open it. */
 export function useAddTicket(projectKey: string) {
   const router = useRouter();
+  const stages = useStages();
 
   return async (previous: FormState, form: FormData) => {
     const next = await addTicket(projectKey, previous, form);
     if (next.key) {
       const status = (form.get("status") ?? "seed") as TicketStatus;
       notify({
-        text: `${next.key} added to ${status[0].toUpperCase() + status.slice(1)}${
+        text: `${next.key} added to ${stages.name(status)}${
           hidden(next.key, form) ? ", but your filters hide it" : ""
         }`,
         added: status,
