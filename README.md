@@ -59,6 +59,19 @@ the password ends it. The app uses that, so the token never leaves the server si
 A ticket has a `title`, `description`, `status` (`seed`, `sapling`, `growing`, `tree`) and
 `priority` (`low`, `medium`, `high`, `veryhigh`, `highest`). Errors come back as `{ "error": "..." }`.
 
+## Android app
+
+The app is in `mobile/` (Expo). Run these from that folder.
+
+- `pnpm start` opens it in Expo Go on an emulator or phone. Set `EXPO_PUBLIC_API_URL`
+  to use a server other than the live one (`http://10.0.2.2:3000` is this computer, seen
+  from the emulator).
+- `eas build -p android --profile preview` makes an APK to install.
+- `eas update --channel preview --environment preview --message "..."` sends changes to
+  installed apps. They download when the app opens and apply the next time it opens.
+- After adding a native library or upgrading Expo, raise `version` in `app.json` and
+  build a new APK. An update only reaches apps with the same version.
+
 ## Checks
 
 Tests use the `jotree_test` database and clear it, never your real data.
