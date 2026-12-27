@@ -20,6 +20,7 @@ function Screens() {
       <Stack.Protected guard={token !== null}>
         <Stack.Screen name="index" options={{ title: "Projects" }} />
         <Stack.Screen name="projects/[projectKey]" options={{ title: "" }} />
+        <Stack.Screen name="tickets/[ticketKey]" options={{ title: "" }} />
       </Stack.Protected>
       <Stack.Protected guard={token === null}>
         <Stack.Screen name="sign-in" options={{ headerShown: false }} />

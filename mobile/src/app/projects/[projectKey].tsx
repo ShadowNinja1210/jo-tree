@@ -1,5 +1,5 @@
-import { Stack, useLocalSearchParams } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { type Card, firstColumn, latestCards, sortCards, TREE_LIMIT } from "../../../../src/lib/board";
@@ -11,10 +11,11 @@ import {
   TICKET_STATUSES,
   type TicketStatus,
 } from "../../../../src/lib/ticket-fields";
-import { ApiError, request } from "../../api";
-import { useSession } from "../../session";
-import { Sheet } from "../../sheet";
+import { request } from "../../api";
+import { useProblemText, useSession } from "../../session";
+import { Choice, Sheet } from "../../sheet";
 import { useTheme } from "../../theme";
+import { typeName } from "../../words";
 
 type Project = { name: string; stageNames?: StageNames };
 type Ticket = Omit<Card, "comments" | "updatedAt"> & { updatedAt: string };
@@ -24,7 +25,9 @@ const card = (ticket: Ticket): Card => ({ ...ticket, comments: 0, updatedAt: Dat
 
 export default function Board() {
   const { projectKey } = useLocalSearchParams<{ projectKey: string }>();
-  const { token, signOut } = useSession();
+  const { token } = useSession();
+  const problemText = useProblemText();
+  const router = useRouter();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const [project, setProject] = useState<Project>();
@@ -36,15 +39,6 @@ export default function Board() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string>();
   const [notice, setNotice] = useState<string>();
-
-  // What went wrong, in words. A session that ran out goes back to the sign-in screen instead.
-  const problemText = useCallback(
-    (problem: unknown) => {
-      if (problem instanceof ApiError && problem.status === 401) signOut();
-      return problem instanceof Error ? problem.message : "Something went wrong.";
-    },
-    [signOut],
-  );
 
   const load = useCallback(async () => {
     try {
@@ -63,9 +57,12 @@ export default function Board() {
     }
   }, [projectKey, token, problemText]);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  // Read again on coming back, since a ticket may have changed on its own screen.
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load]),
+  );
 
   async function refresh() {
     setRefreshing(true);
@@ -171,10 +168,18 @@ export default function Board() {
               { backgroundColor: theme.surface, borderColor: theme.border, borderLeftColor: theme.stages[item.status] },
             ]}
           >
-            <Text style={[styles.title, { color: theme.text }]}>{item.title}</Text>
-            <View style={styles.meta}>
-              <Text style={[styles.about, { color: theme.muted }]}>
-                {item.key} · {item.type[0].toUpperCase() + item.type.slice(1)} · {PRIORITY_NAMES[item.priority]}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Open ${item.key} ${item.title}`}
+              onPress={() => router.push({ pathname: "/tickets/[ticketKey]", params: { ticketKey: item.key } })}
+              style={StyleSheet.absoluteFill}
+            />
+            <Text pointerEvents="none" style={[styles.title, { color: theme.text }]}>
+              {item.title}
+            </Text>
+            <View pointerEvents="box-none" style={styles.meta}>
+              <Text pointerEvents="none" style={[styles.about, { color: theme.muted }]}>
+                {item.key} · {typeName(item.type)} · {PRIORITY_NAMES[item.priority]}
               </Text>
               <Pressable
                 accessibilityRole="button"
@@ -214,19 +219,14 @@ export default function Board() {
       {moving && (
         <Sheet title={`Move ${moving.key} to`} close={() => setMoving(undefined)}>
           {TICKET_STATUSES.map((status) => (
-            <Pressable
+            <Choice
               key={status}
-              accessibilityRole="button"
-              accessibilityState={{ selected: status === moving.status }}
-              onPress={() => move(moving, status)}
-              style={[styles.choice, { borderColor: status === moving.status ? theme.accent : theme.border }]}
-            >
-              <View style={[styles.dot, { backgroundColor: theme.stages[status] }]} />
-              <Text style={[styles.title, styles.about, { color: theme.text }]}>{name(status)}</Text>
-              <Text style={{ color: theme.muted }}>
-                {status === moving.status ? "Here now" : stageHint(status, project?.stageNames)}
-              </Text>
-            </Pressable>
+              label={name(status)}
+              note={stageHint(status, project?.stageNames)}
+              dot={theme.stages[status]}
+              chosen={status === moving.status}
+              press={() => move(moving, status)}
+            />
           ))}
         </Sheet>
       )}
@@ -310,15 +310,5 @@ const styles = StyleSheet.create({
   action: { fontSize: 16, fontWeight: "600" },
   bar: { paddingHorizontal: 16, paddingTop: 12, borderTopWidth: 1 },
   primary: { minHeight: 48, borderRadius: 6, alignItems: "center", justifyContent: "center" },
-  choice: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    minHeight: 52,
-    paddingHorizontal: 12,
-    borderWidth: 1,
-    borderRadius: 6,
-  },
-  dot: { width: 12, height: 12, borderRadius: 6 },
   input: { minHeight: 48, borderWidth: 1, borderRadius: 6, paddingHorizontal: 12, fontSize: 16 },
 });
