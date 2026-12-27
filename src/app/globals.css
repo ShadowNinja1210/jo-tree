@@ -2114,6 +2114,50 @@ button.panel-close {
   line-height: 1.5;
 }
 
+/* A description with a checklist, as it reads. */
+.checklist {
+  display: flow-root;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.checklist > button {
+  float: right;
+  margin-left: 0.5rem;
+  color: var(--muted);
+}
+
+.checklist p {
+  min-height: 1.5em;
+  margin: 0;
+  white-space: pre-wrap;
+  cursor: text;
+}
+
+.checklist label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding-block: 0.125rem;
+  cursor: pointer;
+}
+
+.checklist input {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  min-height: 0;
+  margin: 0.1875rem 0 0;
+  padding: 0;
+  accent-color: var(--accent);
+}
+
+@media (pointer: coarse) {
+  .checklist label {
+    padding-block: 0.625rem;
+  }
+}
+
 /* Takes no room until there is something to say. */
 .save-state {
   display: block;

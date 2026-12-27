@@ -14,6 +14,7 @@ import {
   type TicketStatus,
   type TicketType,
 } from "@/lib/ticket-fields";
+import { checklistBlocks, hasChecklist, setItem } from "@/lib/checklist";
 import { useStages } from "../../../stages";
 
 /** Saves one field and remembers how it went. */
@@ -68,6 +69,7 @@ export function InlineField({ ticketKey, name, label, value }: FieldProps) {
   const [saved, setSaved] = useState(value);
   const [seen, setSeen] = useState(value);
   const state = useSave(ticketKey);
+  const [editing, setEditing] = useState(false);
 
   // The server has a new value: show it, unless there is unsaved typing here.
   if (value !== seen) {
@@ -76,9 +78,27 @@ export function InlineField({ ticketKey, name, label, value }: FieldProps) {
     if (text === saved) setText(value);
   }
 
-  const save = () => {
-    if (text !== saved) state.save(name, text, () => setSaved(text));
+  const store = (next: string) => {
+    if (next !== saved) state.save(name, next, () => setSaved(next));
   };
+  const save = () => store(text);
+
+  // A description with a checklist reads as one until it is being edited.
+  if (name === "description" && !editing && hasChecklist(text)) {
+    return (
+      <div className={`inline ${name}`}>
+        <Checklist
+          source={text}
+          edit={() => setEditing(true)}
+          change={(next) => {
+            setText(next);
+            store(next);
+          }}
+        />
+        <SaveState state={state} retry={save} />
+      </div>
+    );
+  }
 
   return (
     <div className={`inline ${name}`}>
@@ -89,8 +109,13 @@ export function InlineField({ ticketKey, name, label, value }: FieldProps) {
           maxLength={name === "title" ? 200 : 20_000}
           placeholder={name === "title" ? "Title" : "Add a description"}
           value={text}
+          autoFocus={editing} // opened from the checklist
+          onFocus={() => setEditing(true)}
           onChange={(event) => setText(event.target.value)}
-          onBlur={save}
+          onBlur={() => {
+            setEditing(false);
+            save();
+          }}
           onKeyDown={(event) => {
             if (event.key === "Escape") {
               event.preventDefault(); // undo the typing, and keep the panel open
@@ -104,6 +129,35 @@ export function InlineField({ ticketKey, name, label, value }: FieldProps) {
         <PencilSimpleIcon size={16} aria-hidden />
       </div>
       <SaveState state={state} retry={save} />
+    </div>
+  );
+}
+
+type ChecklistProps = { source: string; edit: () => void; change: (next: string) => void };
+
+/** Boxes that can be ticked. A click on the other words, or the pencil, edits the text. */
+function Checklist({ source, edit, change }: ChecklistProps) {
+  return (
+    <div className="checklist">
+      <button type="button" className="ghost icon" aria-label="Edit description" title="Edit" onClick={edit}>
+        <PencilSimpleIcon size={16} aria-hidden />
+      </button>
+      {checklistBlocks(source).map((block, index) =>
+        block.kind === "text" ? (
+          <p key={index} onClick={() => !window.getSelection()?.toString() && edit()}>
+            {block.text}
+          </p>
+        ) : (
+          <label key={index} style={{ marginLeft: `${block.depth * 1.5}rem` }}>
+            <input
+              type="checkbox"
+              checked={block.done}
+              onChange={(event) => change(setItem(source, block.line, event.target.checked))}
+            />
+            <span>{block.text}</span>
+          </label>
+        ),
+      )}
     </div>
   );
 }
