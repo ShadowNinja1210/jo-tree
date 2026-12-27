@@ -1,12 +1,13 @@
 # What Expo's cloud build gets. This file replaces .gitignore for that upload,
-# so anything secret has to be left out here too. Only mobile/ is needed.
+# so anything secret has to be left out here too. Only mobile/ and src/lib/ are needed.
 .env*
 node_modules/
 .next/
 .expo/
 dist/
 /mcp/
-/src/
+/src/*
+!/src/lib
 /test/
 /docs/
 /.claude/
