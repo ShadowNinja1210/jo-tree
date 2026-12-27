@@ -914,6 +914,11 @@ main.settings p {
   align-items: center;
 }
 
+/* An empty "Saved" still takes a gap, which would push a full-width button inwards. */
+.panel-form .buttons .ok:empty {
+  margin-right: -0.5rem;
+}
+
 @media (min-width: 48rem) {
   .topbar {
     display: grid;
