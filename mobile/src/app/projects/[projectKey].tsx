@@ -1,7 +1,8 @@
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { type ReactNode, useCallback, useState } from "react";
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import type { BuildState } from "../../../../src/lib/shapes";
 import { type Card, firstColumn, latestCards, sortCards, TREE_LIMIT } from "../../../../src/lib/board";
 import {
   PRIORITY_NAMES,
@@ -12,6 +13,7 @@ import {
   type TicketStatus,
 } from "../../../../src/lib/ticket-fields";
 import { request } from "../../api";
+import { Icon, type IconName, PriorityShape } from "../../icons";
 import { useProblemText, useSession } from "../../session";
 import { Choice, Sheet } from "../../sheet";
 import { useTheme } from "../../theme";
@@ -19,8 +21,13 @@ import { typeName } from "../../words";
 
 type Project = { name: string; stageNames?: StageNames };
 type Ticket = Omit<Card, "comments" | "updatedAt"> & { updatedAt: string };
+type Activity = {
+  comments: Record<string, number>;
+  commits: Record<string, number>;
+  builds: Record<string, { state: BuildState }>;
+};
 
-// The list of tickets has no comment counts, and the sorting rules do not look at them.
+// Comment counts come with the activity, and the sorting rules do not look at them.
 const card = (ticket: Ticket): Card => ({ ...ticket, comments: 0, updatedAt: Date.parse(ticket.updatedAt) });
 
 export default function Board() {
@@ -32,6 +39,7 @@ export default function Board() {
   const insets = useSafeAreaInsets();
   const [project, setProject] = useState<Project>();
   const [cards, setCards] = useState<Card[]>();
+  const [activity, setActivity] = useState<Activity>();
   const [tab, setTab] = useState<TicketStatus>();
   const [showOlder, setShowOlder] = useState(false);
   const [moving, setMoving] = useState<Card>();
@@ -52,6 +60,8 @@ export default function Board() {
       // Chosen once, so a refresh does not move away from the stage being read.
       setTab((current) => current ?? firstColumn(loaded));
       setError(undefined);
+      // Asked after the cards, since GitHub can be slow. Without it they show no counts.
+      request<Activity>(`/projects/${projectKey}/activity`, { token: token! }).then(setActivity, () => {});
     } catch (problem) {
       setError(`${problemText(problem)} Pull down to try again.`);
     }
@@ -178,9 +188,12 @@ export default function Board() {
               {item.title}
             </Text>
             <View pointerEvents="box-none" style={styles.meta}>
-              <Text pointerEvents="none" style={[styles.about, { color: theme.muted }]}>
-                {item.key} · {typeName(item.type)} · {PRIORITY_NAMES[item.priority]}
-              </Text>
+              <CardMarks
+                card={item}
+                comments={activity?.comments[item.key]}
+                commits={activity?.commits[item.key]}
+                build={activity?.builds[item.key]?.state}
+              />
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`Move ${item.key}`}
@@ -234,6 +247,41 @@ export default function Board() {
       {creating && tab && (
         <NewTicket stage={name(tab)} close={() => setCreating(false)} create={(title) => create(tab, title)} />
       )}
+    </View>
+  );
+}
+
+const counted = (count: number, one: string) => `${count} ${one}${count === 1 ? "" : "s"}`;
+const BUILD_WORDS: Record<BuildState, string> = { passing: "passed", running: "running", failing: "failed" };
+
+type MarksProps = { card: Card; comments?: number; commits?: number; build?: BuildState };
+
+/** The icons a card shows on the website, each named for screen readers. */
+function CardMarks({ card, comments, commits, build }: MarksProps) {
+  const theme = useTheme();
+  const mark = (label: string, icon: ReactNode, count?: number) => (
+    <View accessible accessibilityRole="image" accessibilityLabel={label} style={styles.mark}>
+      {icon}
+      {count !== undefined && <Text style={{ color: theme.muted }}>{count}</Text>}
+    </View>
+  );
+  const plain = (name: IconName) => <Icon name={name} color={theme.muted} />;
+
+  return (
+    <View pointerEvents="none" style={styles.marks}>
+      {mark(typeName(card.type), <Icon name={card.type} color={theme.types[card.type]} />)}
+      <Text style={{ color: theme.muted }}>{card.key}</Text>
+      {mark(
+        `${PRIORITY_NAMES[card.priority]} priority`,
+        <PriorityShape priority={card.priority} color={theme.priorities[card.priority]} />,
+      )}
+      {build && (
+        <View style={[styles.build, build === "failing" && { backgroundColor: theme.failingFill }]}>
+          {mark(`Build ${BUILD_WORDS[build]}`, <Icon name={build} color={theme.builds[build]} />)}
+        </View>
+      )}
+      {!!comments && mark(counted(comments, "comment"), plain("comment"), comments)}
+      {!!commits && mark(counted(commits, "commit"), plain("commit"), commits)}
     </View>
   );
 }
@@ -305,7 +353,9 @@ const styles = StyleSheet.create({
   card: { paddingTop: 12, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderLeftWidth: 4 },
   title: { fontSize: 16, fontWeight: "600" },
   meta: { flexDirection: "row", alignItems: "center", gap: 8 },
-  about: { flex: 1 },
+  marks: { flex: 1, flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
+  mark: { flexDirection: "row", alignItems: "center", gap: 2 },
+  build: { borderRadius: 4, padding: 2 },
   button: { minHeight: 44, minWidth: 44, paddingHorizontal: 8, alignItems: "center", justifyContent: "center" },
   action: { fontSize: 16, fontWeight: "600" },
   bar: { paddingHorizontal: 16, paddingTop: 12, borderTopWidth: 1 },

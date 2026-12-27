@@ -1,8 +1,9 @@
 import { github, mentions, scan } from "@/lib/github";
 import { getProject } from "@/lib/projects";
 import { getTicket } from "@/lib/tickets";
+import type { BuildState } from "@/lib/shapes";
 
-export type Build = { state: "passing" | "running" | "failing"; url: string };
+export type Build = { state: BuildState; url: string };
 
 // Commit statuses cost one request per commit, so only the newest tickets get one.
 const MAX_STATUS_REQUESTS = 30;

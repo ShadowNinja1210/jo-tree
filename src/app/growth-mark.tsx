@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { TREE_CROWN, TREE_FRUIT } from "@/lib/shapes";
 import type { TicketStatus } from "@/lib/ticket-fields";
 
 // Shapes from the JT-11 wireframes. The shape is the status; filled means it has comments.
@@ -15,15 +16,6 @@ const GROWING_LEAVES = [
   "M12.500 17.300c3.700.3 6.200-1.200 7.300-4.500-3.900-.5-6.500 1.100-7.300 4.500Z",
   "M11.500 10.600c-3.200.2-5.300-1.100-6.200-4 3.400-.4 5.500 1 6.200 4Z",
   "M12.500 10.600c3.200.2 5.300-1.100 6.200-4-3.400-.4-5.500 1-6.200 4Z",
-];
-const CROWN =
-  "M12 1.800c3.400 0 5.900 2 6.400 4.800 2.100.6 3.400 2.400 3.400 4.500 0 2.900-2.200 4.900-5.100 4.900H7.300c-2.900 0-5.100-2-5.100-4.900 0-2.100 1.300-3.900 3.400-4.500C6.100 3.800 8.600 1.800 12 1.800Z";
-const FRUIT = [
-  [7.4, 11.2],
-  [16.6, 11.2],
-  [12, 11.7],
-  [9.6, 6.9],
-  [14.4, 6.9],
 ];
 
 // The svg takes its stage colour from the stylesheet.
@@ -73,8 +65,8 @@ export function GrowthMark({ status, filled, decorative, label = status }: Props
     tree: (
       <>
         <path d="M12 19.500v-3" strokeWidth={2.5} />
-        <path d={CROWN} />
-        {filled && FRUIT.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={1.9} fill={ink} stroke="none" />)}
+        <path d={TREE_CROWN} />
+        {filled && TREE_FRUIT.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={1.9} fill={ink} stroke="none" />)}
       </>
     ),
   };
