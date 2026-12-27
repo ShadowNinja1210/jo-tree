@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { requireSession } from "@/lib/auth";
+import type { StageNames } from "@/lib/ticket-fields";
 import { loadProject, loadTickets } from "../data";
 import { DeleteProject } from "../delete-project";
 import { ProjectForm } from "../project-form";
 import { KeySwitch } from "../shortcuts";
+import { StageForm } from "../stage-form";
 
 type Props = { params: Promise<{ projectKey: string }> };
 
@@ -23,6 +25,9 @@ export default async function SettingsPage({ params }: Props) {
       <section>
         {/* A new form for each project, so one project's typing never shows on another. */}
         <ProjectForm key={project.key} projectKey={project.key} name={project.name} repo={project.repo ?? ""} />
+      </section>
+      <section>
+        <StageForm key={project.key} projectKey={project.key} names={(project.stageNames ?? {}) as StageNames} />
       </section>
       <section>
         <h2>Keyboard</h2>
