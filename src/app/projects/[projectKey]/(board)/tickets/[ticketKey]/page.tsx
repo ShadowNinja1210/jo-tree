@@ -9,6 +9,7 @@ import { ticketBuild } from "@/lib/builds";
 import { listComments } from "@/lib/comments";
 import { connectDatabase } from "@/lib/db";
 import { ApiError } from "@/lib/errors";
+import { stageName } from "@/lib/ticket-fields";
 import { getTicket } from "@/lib/tickets";
 import { loadProject } from "../../../data";
 import { Activity } from "./activity";
@@ -77,7 +78,7 @@ export default async function TicketPage({ params }: { params: Promise<Params> }
           {project.name}
           <span aria-hidden>/</span>
         </span>
-        <GrowthMark status={status} filled={comments.length > 0} />
+        <GrowthMark status={status} filled={comments.length > 0} label={stageName(status, project.stageNames)} />
         <span className="mono">{key}</span>
         <CopyKey ticketKey={key} />
       </header>

@@ -4,7 +4,8 @@ import { CaretDownIcon, CheckIcon, CopyIcon, DotsThreeIcon } from "@phosphor-ico
 import { type KeyboardEvent, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Dialog } from "@/app/dialog";
 import { GrowthMark } from "@/app/growth-mark";
-import { STATUS_HINTS, TICKET_STATUSES, type TicketStatus } from "@/lib/ticket-fields";
+import { TICKET_STATUSES, type TicketStatus } from "@/lib/ticket-fields";
+import { useStages } from "./stages";
 import { notify } from "./toast";
 
 type Props = { ticket: string; status: TicketStatus; move: (status: TicketStatus) => void };
@@ -27,6 +28,7 @@ type StagesProps = Pick<Props, "status"> & {
 };
 
 function Stages({ status, role, pick }: StagesProps) {
+  const stages = useStages();
   return TICKET_STATUSES.map((target) => (
     <li key={target} role={role && "none"}>
       <button
@@ -37,8 +39,8 @@ function Stages({ status, role, pick }: StagesProps) {
         onClick={() => pick(target)}
       >
         <GrowthMark status={target} filled={false} />
-        <span className="name">{target}</span>
-        <span className="hint">{STATUS_HINTS[target]}</span>
+        <span className="name">{stages.name(target)}</span>
+        <span className="hint">{stages.hint(target)}</span>
         {target === status && <CheckIcon size={16} weight="bold" className="chosen" aria-hidden />}
       </button>
     </li>

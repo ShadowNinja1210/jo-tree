@@ -899,6 +899,12 @@ main.settings p {
   gap: 12px;
 }
 
+.stage-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .panel-form input:disabled {
   color: var(--muted);
   border-style: dashed;
@@ -1045,12 +1051,14 @@ main.projects-page {
   gap: 8px;
   color: var(--muted);
   font-size: 0.8125rem;
-  white-space: nowrap;
 }
 
 .project-card .stages > span {
   display: grid;
+  align-content: start;
   gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .project-card .number {
@@ -1648,10 +1656,6 @@ dialog.sheet::backdrop {
   background: var(--hover);
 }
 
-.choices .name {
-  text-transform: capitalize;
-}
-
 .choices .chosen {
   margin-left: auto;
   color: var(--accent);
@@ -1697,10 +1701,6 @@ dialog.sheet::backdrop {
   padding: 0 10px;
   color: var(--text);
   text-align: left;
-}
-
-.card-menu .name {
-  text-transform: capitalize;
 }
 
 .card-menu .hint {
@@ -1951,6 +1951,8 @@ button.panel-close {
 
 .status-steps li {
   position: relative;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .status-steps button {
@@ -2592,6 +2594,9 @@ button.primary kbd {
     border-radius: 0;
     box-shadow: none;
     font-weight: 500;
+    min-width: 0;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
   }
 
   .tabs button[aria-pressed="true"] {

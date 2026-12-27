@@ -36,7 +36,6 @@ import type { Build } from "@/lib/builds";
 import { type Card, filterCards, firstColumn, latestCards, sortCards, TREE_LIMIT } from "@/lib/board";
 import {
   PRIORITY_NAMES,
-  STATUS_HINTS,
   TICKET_STATUSES,
   type TicketPriority,
   type TicketStatus,
@@ -45,6 +44,7 @@ import {
 import { Compose } from "./compose";
 import { CreateButton } from "./create-button";
 import { MoveMenu } from "./move-menu";
+import { useStages } from "./stages";
 import { notify, onNotice } from "./toast";
 import { clearFilters } from "./toolbar";
 
@@ -80,8 +80,6 @@ function swallowNextClick() {
   setTimeout(() => window.removeEventListener("click", swallow, { capture: true }), 100);
 }
 
-const title = (word: string) => word[0].toUpperCase() + word.slice(1);
-
 const EMPTY: Record<TicketStatus, string> = {
   seed: "No ideas waiting. A new ticket starts here.",
   sapling: "Nothing to do. Move a ticket here when it is ready.",
@@ -98,6 +96,7 @@ type BoardProps = {
 };
 
 export function Board(props: BoardProps) {
+  const stages = useStages();
   // Show the move at once; React falls back to the saved tickets if saving fails.
   const [cards, showMove] = useOptimistic(
     props.tickets,
@@ -140,13 +139,13 @@ export function Board(props: BoardProps) {
       });
       if (error) {
         notify({
-          text: `${key} is back in ${title(from)}. Not saved.`,
+          text: `${key} is back in ${stages.name(from)}. Not saved.`,
           action: "Try again",
           run: () => save(key, from, to, undoable),
         });
       } else if (undoable) {
         notify({
-          text: `${key} moved to ${title(to)}`,
+          text: `${key} moved to ${stages.name(to)}`,
           action: "Undo",
           run: () => save(key, to, from, false),
         });
@@ -170,7 +169,7 @@ export function Board(props: BoardProps) {
       <div className="empty">
         <GrowthMark status="seed" filled={false} />
         <h2>No tickets yet</h2>
-        <p>A title is enough. It starts in Seed.</p>
+        <p>A title is enough. It starts in {stages.name("seed")}.</p>
         <CreateButton projectKey={props.projectKey} projectName={props.projectName} />
       </div>
     );
@@ -218,9 +217,9 @@ export function Board(props: BoardProps) {
               onClick={() => setTab(status)}
             >
               <span>
-                {title(status)} {shown.filter((card) => card.status === status).length}
+                {stages.name(status)} {shown.filter((card) => card.status === status).length}
               </span>
-              <small>{STATUS_HINTS[status]}</small>
+              <small>{stages.hint(status)}</small>
             </button>
           ))}
         </div>
@@ -262,7 +261,7 @@ export function Board(props: BoardProps) {
                     <button
                       type="button"
                       className="ghost column-create on-desktop"
-                      aria-label={`Create in ${title(status)}`}
+                      aria-label={`Create in ${stages.name(status)}`}
                       onClick={() => setComposing(status)}
                     >
                       <PlusIcon size={16} aria-hidden />
@@ -300,6 +299,7 @@ type ColumnProps = {
 
 function Column(props: ColumnProps) {
   const { setNodeRef, isOver } = useDroppable({ id: props.status });
+  const stages = useStages();
 
   return (
     <section
@@ -308,8 +308,8 @@ function Column(props: ColumnProps) {
       className={`column${isOver ? " over" : ""}${props.active ? " active" : ""}`}
     >
       <header>
-        <h2>{title(props.status)}</h2>
-        <span className="hint">{STATUS_HINTS[props.status]}</span>
+        <h2>{stages.name(props.status)}</h2>
+        <span className="hint">{stages.hint(props.status)}</span>
         {props.status === "tree" && <CheckIcon size={16} weight="bold" aria-hidden />}
         <span className="total">{props.count}</span>
       </header>
@@ -402,11 +402,13 @@ function CardBody({
   commits: CommitCounts;
   builds: Builds;
 }) {
+  const stages = useStages();
+
   return (
     <>
       {title}
       <footer>
-        <GrowthMark status={card.status} filled={card.comments > 0} />
+        <GrowthMark status={card.status} filled={card.comments > 0} label={stages.name(card.status)} />
         <TypeIcon type={card.type} />
         <span className="key mono">{card.key}</span>
         <PriorityIcon priority={card.priority} />

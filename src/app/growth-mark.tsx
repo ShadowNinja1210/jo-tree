@@ -46,9 +46,11 @@ type Props = {
   filled: boolean;
   /** For the logo, which says nothing about a ticket. */
   decorative?: boolean;
+  /** The project's own name for the stage, for screen readers. */
+  label?: string;
 };
 
-export function GrowthMark({ status, filled, decorative }: Props) {
+export function GrowthMark({ status, filled, decorative, label = status }: Props) {
   const shape: Record<TicketStatus, ReactNode> = {
     seed: (
       <g transform="rotate(38 12 14)">
@@ -85,7 +87,7 @@ export function GrowthMark({ status, filled, decorative }: Props) {
         viewBox="0 0 24 24"
         role={decorative ? undefined : "img"}
       aria-hidden={decorative}
-        aria-label={decorative ? undefined : `${status}, ${filled ? "has comments" : "no comments"}`}
+        aria-label={decorative ? undefined : `${label}, ${filled ? "has comments" : "no comments"}`}
         fill="none"
         stroke="currentColor"
         strokeWidth={1.9}
