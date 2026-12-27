@@ -1,0 +1,14 @@
+# What Expo's cloud build gets. This file replaces .gitignore for that upload,
+# so anything secret has to be left out here too. Only mobile/ is needed.
+.env*
+node_modules/
+.next/
+.expo/
+dist/
+/mcp/
+/src/
+/test/
+/docs/
+/.claude/
+/graphify-out/
+*.tsbuildinfo

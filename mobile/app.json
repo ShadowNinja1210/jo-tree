@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "JoTree",
+    "slug": "jo-tree",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "android": {
+      "package": "com.shadowninja1210.jotree",
+      "adaptiveIcon": {
+        "backgroundColor": "#1f7a4d",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-foreground.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "runtimeVersion": {
+        "policy": "appVersion"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-secure-store"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "5cd9e004-957b-49b7-8f1b-3eefd52b3d0c"
+      }
+    },
+    "owner": "refactrix",
+    "scheme": "jotree",
+    "updates": {
+      "url": "https://u.expo.dev/5cd9e004-957b-49b7-8f1b-3eefd52b3d0c"
+    }
+  }
+}
