@@ -1,26 +1,48 @@
-import { useRouter } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { PRIORITY_NAMES, stageHint, type StageNames, stageName, TICKET_STATUSES, type TicketPriority, type TicketStatus, type TicketType } from "../../../src/lib/ticket-fields";
 import { ApiError, request } from "../api";
+import { Icon, PriorityShape } from "../icons";
 import { useSession } from "../session";
 import { type Theme, useTheme } from "../theme";
 import { Version } from "../version";
+import { typeName } from "../words";
 
-type Project = { key: string; name: string; hue: keyof Theme["hues"]; repo?: string };
+type Ticket = {
+  key: string;
+  title: string;
+  status: TicketStatus;
+  priority: TicketPriority;
+  type: TicketType;
+  updatedAt: string;
+};
+type Project = { key: string; name: string; hue: keyof Theme["hues"]; repo?: string; stageNames?: StageNames };
+type Found = Project & { tickets: Ticket[] };
+
+const IN_PROGRESS_LIMIT = 5;
 
 export default function Projects() {
   const { token, signOut } = useSession();
   const theme = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const [projects, setProjects] = useState<Project[]>();
+  const [projects, setProjects] = useState<Found[]>();
   const [error, setError] = useState<string>();
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      setProjects(await request<Project[]>("/projects", { token: token! }));
+      const found = await request<Project[]>("/projects", { token: token! });
+      setProjects(
+        await Promise.all(
+          found.map(async (project) => ({
+            ...project,
+            tickets: await request<Ticket[]>(`/projects/${project.key}/tickets`, { token: token! }),
+          })),
+        ),
+      );
       setError(undefined);
     } catch (problem) {
       // The session ran out, or the password changed.
@@ -29,9 +51,18 @@ export default function Projects() {
     }
   }, [token, signOut]);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  // Read again on coming back, so the counts follow what was done on a board.
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load]),
+  );
+
+  const working = (projects ?? [])
+    .flatMap((project) => project.tickets)
+    .filter((ticket) => ticket.status === "growing")
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+    .slice(0, IN_PROGRESS_LIMIT);
 
   async function refresh() {
     setRefreshing(true);
@@ -66,17 +97,50 @@ export default function Projects() {
             { backgroundColor: theme.surface, borderColor: pressed ? theme.accent : theme.border },
           ]}
         >
-          <View style={[styles.tile, { backgroundColor: theme.hues[item.hue] ?? theme.accent }]}>
-            <Text style={[styles.tileText, { color: theme.onAccent }]}>{item.key}</Text>
+          <View style={styles.top}>
+            <View style={[styles.tile, { backgroundColor: theme.hues[item.hue] ?? theme.accent }]}>
+              <Text style={[styles.tileText, { color: theme.onAccent }]}>{item.key}</Text>
+            </View>
+            <View style={styles.who}>
+              <Text style={[styles.name, { color: theme.text }]}>{item.name}</Text>
+              <Text style={{ color: theme.muted }}>
+                {item.tickets.length === 1 ? "1 ticket" : `${item.tickets.length} tickets`}
+              </Text>
+            </View>
+            <Icon name="next" color={theme.muted} size={20} />
           </View>
-          <View style={styles.who}>
-            <Text style={[styles.name, { color: theme.text }]}>{item.name}</Text>
-            {!!item.repo && <Text style={{ color: theme.muted }}>{item.repo}</Text>}
-          </View>
+          <Stages project={item} />
         </Pressable>
       )}
       ListFooterComponent={
         <View style={styles.foot}>
+          {!!projects?.length && (
+            <View style={styles.working}>
+              <Text accessibilityRole="header" style={[styles.name, { color: theme.text }]}>
+                In progress
+              </Text>
+              {working.length === 0 && <Text style={{ color: theme.muted }}>Nothing in progress.</Text>}
+              {working.map((ticket) => (
+                <Pressable
+                  key={ticket.key}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Open ${ticket.key} ${ticket.title}, ${typeName(ticket.type)}, ${PRIORITY_NAMES[ticket.priority]} priority`}
+                  onPress={() => router.push({ pathname: "/tickets/[ticketKey]", params: { ticketKey: ticket.key } })}
+                  style={({ pressed }) => [
+                    styles.row,
+                    { backgroundColor: theme.surface, borderColor: pressed ? theme.accent : theme.border },
+                  ]}
+                >
+                  <Icon name={ticket.type} color={theme.types[ticket.type]} />
+                  <Text numberOfLines={2} style={[styles.rowTitle, { color: theme.text }]}>
+                    {ticket.title}
+                  </Text>
+                  <PriorityShape priority={ticket.priority} color={theme.priorities[ticket.priority]} />
+                  <Text style={{ color: theme.muted }}>{ticket.key}</Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
           <Pressable accessibilityRole="button" onPress={signOut} style={styles.signOut}>
             <Text style={{ color: theme.accent, fontWeight: "600" }}>Sign out</Text>
           </Pressable>
@@ -87,9 +151,50 @@ export default function Projects() {
   );
 }
 
+/** A bar in the stage colours, and the number of tickets in each stage under its name. */
+function Stages({ project }: { project: Found }) {
+  const theme = useTheme();
+  const counts = TICKET_STATUSES.map((status) => ({
+    status,
+    count: project.tickets.filter((ticket) => ticket.status === status).length,
+  }));
+
+  return (
+    <>
+      {project.tickets.length > 0 && (
+        <View style={styles.bar}>
+          {counts.map(
+            ({ status, count }) =>
+              count > 0 && <View key={status} style={{ flex: count, backgroundColor: theme.stages[status] }} />,
+          )}
+        </View>
+      )}
+      <View style={styles.stages}>
+        {counts.map(({ status, count }) => (
+          <View key={status} style={styles.stage}>
+            <Text style={[styles.count, { color: theme.stages[status] }]}>{count}</Text>
+            <Text numberOfLines={1} style={[styles.stageName, { color: theme.muted }]}>
+              {stageHint(status, project.stageNames) || stageName(status, project.stageNames)}
+            </Text>
+          </View>
+        ))}
+      </View>
+    </>
+  );
+}
+
 const styles = StyleSheet.create({
   list: { padding: 16, gap: 12 },
-  card: { flexDirection: "row", alignItems: "center", gap: 12, padding: 16, borderRadius: 10, borderWidth: 1 },
+  card: { gap: 12, padding: 16, borderRadius: 10, borderWidth: 1 },
+  top: { flexDirection: "row", alignItems: "center", gap: 12 },
+  bar: { flexDirection: "row", gap: 2, height: 6, borderRadius: 3, overflow: "hidden" },
+  stages: { flexDirection: "row", gap: 8 },
+  stage: { flex: 1 },
+  count: { fontSize: 18, fontWeight: "700" },
+  stageName: { fontSize: 12 },
+  working: { alignSelf: "stretch", gap: 8, marginBottom: 12 },
+  row: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 52, padding: 12, borderRadius: 10, borderWidth: 1 },
+  rowTitle: { flex: 1, fontSize: 16 },
   tile: { width: 44, height: 44, borderRadius: 6, alignItems: "center", justifyContent: "center" },
   tileText: { fontWeight: "700" },
   who: { flex: 1, gap: 2 },

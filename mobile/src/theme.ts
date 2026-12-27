@@ -12,6 +12,10 @@ const light = {
   border: "#d5ddd8",
   borderInput: "#75837c",
   error: "#b3261e",
+  types: { bug: "#b3261e", story: "#1a6b43", task: "#2a5ea8", feature: "#7b3fb0" },
+  priorities: { low: "#2a5ea8", medium: "#52605a", high: "#a34e00", veryhigh: "#b3261e", highest: "#b3261e" },
+  builds: { passing: "#1a6b43", running: "#15687f", failing: "#8c1d17" },
+  failingFill: "#fbe9e7",
   stages: { seed: "#8f5410", sapling: "#586b10", growing: "#15687f", tree: "#1a6b43" },
   hues: { green: "#1a6b43", indigo: "#4a55a3", rust: "#a1452a", plum: "#8a3f73", teal: "#17697a", slate: "#4d5f6b" },
 };
@@ -27,6 +31,10 @@ const dark: typeof light = {
   border: "#2c3832",
   borderInput: "#7a8c82",
   error: "#ff8f85",
+  types: { bug: "#ff8f85", story: "#6fd39c", task: "#8fb4e8", feature: "#cba8f5" },
+  priorities: { low: "#8fb4e8", medium: "#a7b6ae", high: "#f5a55a", veryhigh: "#ff8f85", highest: "#ff8f85" },
+  builds: { passing: "#5cc98f", running: "#5bb8d4", failing: "#ff8f85" },
+  failingFill: "#46201d",
   stages: { seed: "#e0a458", sapling: "#b5cc4f", growing: "#5bb8d4", tree: "#5cc98f" },
   hues: { green: "#5cc98f", indigo: "#a5aef0", rust: "#ee9d80", plum: "#d79ac4", teal: "#7cc7d6", slate: "#a9bdc9" },
 };
