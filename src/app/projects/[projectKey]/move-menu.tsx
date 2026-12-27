@@ -38,7 +38,7 @@ function Stages({ status, role, pick }: StagesProps) {
         aria-current={target === status ? "true" : undefined}
         onClick={() => pick(target)}
       >
-        <GrowthMark status={target} filled={false} />
+        <GrowthMark status={target} filled={false} decorative />
         <span className="name">{stages.name(target)}</span>
         <span className="hint">{stages.hint(target)}</span>
         {target === status && <CheckIcon size={16} weight="bold" className="chosen" aria-hidden />}

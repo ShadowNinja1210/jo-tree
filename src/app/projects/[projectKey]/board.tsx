@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  type Announcements,
   type CollisionDetection,
   DndContext,
   type DragEndEvent,
@@ -25,6 +26,7 @@ import {
   use,
   useEffect,
   useOptimistic,
+  useRef,
   useState,
 } from "react";
 import { moveTicket } from "@/app/actions";
@@ -80,6 +82,8 @@ function swallowNextClick() {
   setTimeout(() => window.removeEventListener("click", swallow, { capture: true }), 100);
 }
 
+const counted = (count: number, one: string) => `${count} ${one}${count === 1 ? "" : "s"}`;
+
 const EMPTY: Record<TicketStatus, string> = {
   seed: "No ideas waiting. A new ticket starts here.",
   sapling: "Nothing to do. Move a ticket here when it is ready.",
@@ -118,6 +122,15 @@ export function Board(props: BoardProps) {
   const search = params.size ? `?${params}` : "";
   const floating = cards.find((card) => card.key === dragged);
 
+  // Undo's button goes away with its message, so the focus goes back to the card.
+  const refocus = useRef<string>(undefined);
+  useEffect(() => {
+    if (!refocus.current) return;
+    const element = document.querySelector<HTMLElement>(`[data-card][aria-label^="${refocus.current} "]`);
+    element?.focus();
+    if (element && document.activeElement === element) refocus.current = undefined;
+  });
+
   // A phone shows one column, so switch to the one a new ticket went to.
   useEffect(() => onNotice((notice) => notice.added && setTab(notice.added)), []);
 
@@ -147,11 +160,26 @@ export function Board(props: BoardProps) {
         notify({
           text: `${key} moved to ${stages.name(to)}`,
           action: "Undo",
-          run: () => save(key, to, from, false),
+          run: () => {
+            refocus.current = key;
+            setTab(from); // a phone can only focus a card it is showing
+            save(key, to, from, false);
+          },
         });
       }
     });
   }
+
+  // What a screen reader hears while a card is carried, in the board's own words.
+  const column = (id: string | number) => stages.name(id as TicketStatus);
+  const announcements: Announcements = {
+    onDragStart: ({ active }) => `Picked up ${active.id}.`,
+    onDragOver: ({ active, over }) =>
+      over ? `${active.id} is over ${column(over.id)}.` : `${active.id} is not over a column.`,
+    onDragEnd: ({ active, over }) =>
+      over ? `${active.id} dropped in ${column(over.id)}.` : `${active.id} was not moved.`,
+    onDragCancel: ({ active }) => `${active.id} was not moved.`,
+  };
 
   const move: Move = (key, status) => {
     const from = cards.find((card) => card.key === key)?.status;
@@ -198,6 +226,7 @@ export function Board(props: BoardProps) {
     <>
       <DndContext
         id="board"
+        accessibility={{ announcements }}
         sensors={sensors}
         collisionDetection={underPointer}
         onDragStart={({ active }) => setDragged(String(active.id))}
@@ -322,7 +351,7 @@ function CommitCount({ ticket, commits }: { ticket: string; commits: CommitCount
   const count = use(commits)[ticket];
   if (!count) return null;
   return (
-    <span className="count" aria-label={`${count} commits`}>
+    <span className="count" aria-label={counted(count, "commit")}>
       <GitCommitIcon size={14} aria-hidden />
       {count}
     </span>
@@ -416,7 +445,7 @@ function CardBody({
           <CardBuild ticket={card.key} builds={builds} />
         </Suspense>
         {card.comments > 0 && (
-          <span className="count" aria-label={`${card.comments} comments`}>
+          <span className="count" aria-label={counted(card.comments, "comment")}>
             <ChatCircleIcon size={14} aria-hidden />
             {card.comments}
           </span>
