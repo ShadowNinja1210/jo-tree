@@ -10,11 +10,13 @@ export class ApiError extends Error {
   }
 }
 
-export async function request<T>(path: string, { token, body }: { token?: string; body?: unknown } = {}) {
+type Options = { token?: string; body?: unknown; method?: "GET" | "POST" | "PATCH" };
+
+export async function request<T>(path: string, { token, body, method }: Options = {}) {
   let response: Response;
   try {
     response = await fetch(`${BASE}/api${path}`, {
-      method: body === undefined ? "GET" : "POST",
+      method: method ?? (body === undefined ? "GET" : "POST"),
       headers: token ? { authorization: `Bearer ${token}` } : undefined,
       body: body === undefined ? undefined : JSON.stringify(body),
     });

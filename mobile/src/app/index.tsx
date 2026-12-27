@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -11,6 +12,7 @@ type Project = { key: string; name: string; hue: keyof Theme["hues"]; repo?: str
 export default function Projects() {
   const { token, signOut } = useSession();
   const theme = useTheme();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const [projects, setProjects] = useState<Project[]>();
   const [error, setError] = useState<string>();
@@ -56,7 +58,14 @@ export default function Projects() {
         )
       }
       renderItem={({ item }) => (
-        <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push({ pathname: "/projects/[projectKey]", params: { projectKey: item.key } })}
+          style={({ pressed }) => [
+            styles.card,
+            { backgroundColor: theme.surface, borderColor: pressed ? theme.accent : theme.border },
+          ]}
+        >
           <View style={[styles.tile, { backgroundColor: theme.hues[item.hue] ?? theme.accent }]}>
             <Text style={[styles.tileText, { color: theme.onAccent }]}>{item.key}</Text>
           </View>
@@ -64,7 +73,7 @@ export default function Projects() {
             <Text style={[styles.name, { color: theme.text }]}>{item.name}</Text>
             {!!item.repo && <Text style={{ color: theme.muted }}>{item.repo}</Text>}
           </View>
-        </View>
+        </Pressable>
       )}
       ListFooterComponent={
         <View style={styles.foot}>

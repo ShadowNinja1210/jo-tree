@@ -19,6 +19,7 @@ function Screens() {
       {/* Signed out, only the sign-in screen exists, so nothing else can be opened. */}
       <Stack.Protected guard={token !== null}>
         <Stack.Screen name="index" options={{ title: "Projects" }} />
+        <Stack.Screen name="projects/[projectKey]" options={{ title: "" }} />
       </Stack.Protected>
       <Stack.Protected guard={token === null}>
         <Stack.Screen name="sign-in" options={{ headerShown: false }} />
