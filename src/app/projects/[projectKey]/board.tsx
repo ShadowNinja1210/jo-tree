@@ -80,6 +80,8 @@ function swallowNextClick() {
   setTimeout(() => window.removeEventListener("click", swallow, { capture: true }), 100);
 }
 
+const counted = (count: number, one: string) => `${count} ${one}${count === 1 ? "" : "s"}`;
+
 const EMPTY: Record<TicketStatus, string> = {
   seed: "No ideas waiting. A new ticket starts here.",
   sapling: "Nothing to do. Move a ticket here when it is ready.",
@@ -322,7 +324,7 @@ function CommitCount({ ticket, commits }: { ticket: string; commits: CommitCount
   const count = use(commits)[ticket];
   if (!count) return null;
   return (
-    <span className="count" aria-label={`${count} commits`}>
+    <span className="count" aria-label={counted(count, "commit")}>
       <GitCommitIcon size={14} aria-hidden />
       {count}
     </span>
@@ -416,7 +418,7 @@ function CardBody({
           <CardBuild ticket={card.key} builds={builds} />
         </Suspense>
         {card.comments > 0 && (
-          <span className="count" aria-label={`${card.comments} comments`}>
+          <span className="count" aria-label={counted(card.comments, "comment")}>
             <ChatCircleIcon size={14} aria-hidden />
             {card.comments}
           </span>
