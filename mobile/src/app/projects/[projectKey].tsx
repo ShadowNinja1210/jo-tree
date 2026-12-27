@@ -5,12 +5,17 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { BuildState } from "../../../../src/lib/shapes";
 import { type Card, firstColumn, latestCards, sortCards, TREE_LIMIT } from "../../../../src/lib/board";
 import {
+  DEFAULT_TYPE,
   PRIORITY_NAMES,
   stageHint,
   type StageNames,
   stageName,
+  TICKET_PRIORITIES,
   TICKET_STATUSES,
+  TICKET_TYPES,
+  type TicketPriority,
   type TicketStatus,
+  type TicketType,
 } from "../../../../src/lib/ticket-fields";
 import { request } from "../../api";
 import { Icon, type IconName, PriorityShape } from "../../icons";
@@ -101,11 +106,11 @@ export default function Board() {
   }
 
   /** Saves a ticket in the stage being read. Resolves to what went wrong, if anything did. */
-  async function create(status: TicketStatus, title: string) {
+  async function create(status: TicketStatus, ticket: NewFields) {
     try {
       const made = await request<Ticket>(`/projects/${projectKey}/tickets`, {
         token: token!,
-        body: { title, status },
+        body: { ...ticket, status },
       });
       setCards((all) => [...(all ?? []), card(made)]);
       setError(undefined);
@@ -245,7 +250,7 @@ export default function Board() {
       )}
 
       {creating && tab && (
-        <NewTicket stage={name(tab)} close={() => setCreating(false)} create={(title) => create(tab, title)} />
+        <NewTicket stage={name(tab)} close={() => setCreating(false)} create={(ticket) => create(tab, ticket)} />
       )}
     </View>
   );
@@ -286,17 +291,21 @@ function CardMarks({ card, comments, commits, build }: MarksProps) {
   );
 }
 
+type NewFields = { title: string; type: TicketType; priority: TicketPriority };
+
 type NewTicketProps = {
   stage: string;
   close: () => void;
   /** Resolves to what went wrong, or to nothing once the ticket is saved. */
-  create: (title: string) => Promise<string | undefined>;
+  create: (ticket: NewFields) => Promise<string | undefined>;
 };
 
 /** Keeps what was typed until it is saved. */
 function NewTicket({ stage, close, create }: NewTicketProps) {
   const theme = useTheme();
   const [title, setTitle] = useState("");
+  const [type, setType] = useState<TicketType>(DEFAULT_TYPE);
+  const [priority, setPriority] = useState<TicketPriority>("medium");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const off = busy || !title.trim();
@@ -305,7 +314,7 @@ function NewTicket({ stage, close, create }: NewTicketProps) {
     if (off) return;
     setBusy(true);
     setError(undefined);
-    const problem = await create(title.trim());
+    const problem = await create({ title: title.trim(), type, priority });
     if (!problem) return;
     setError(problem);
     setBusy(false);
@@ -325,6 +334,20 @@ function NewTicket({ stage, close, create }: NewTicketProps) {
         onSubmitEditing={submit}
         style={[styles.input, { color: theme.text, backgroundColor: theme.field, borderColor: theme.borderInput }]}
       />
+      <View accessibilityRole="radiogroup" accessibilityLabel="Type" style={styles.chips}>
+        {TICKET_TYPES.map((each) => (
+          <Chip key={each} label={typeName(each)} chosen={each === type} press={() => setType(each)}>
+            <Icon name={each} color={theme.types[each]} />
+          </Chip>
+        ))}
+      </View>
+      <View accessibilityRole="radiogroup" accessibilityLabel="Priority" style={styles.chips}>
+        {TICKET_PRIORITIES.map((each) => (
+          <Chip key={each} label={PRIORITY_NAMES[each]} chosen={each === priority} press={() => setPriority(each)}>
+            <PriorityShape priority={each} color={theme.priorities[each]} />
+          </Chip>
+        ))}
+      </View>
       {error && (
         <Text accessibilityRole="alert" style={{ color: theme.error }}>
           {error}
@@ -343,6 +366,27 @@ function NewTicket({ stage, close, create }: NewTicketProps) {
   );
 }
 
+type ChipProps = { label: string; chosen: boolean; press: () => void; children: ReactNode };
+
+function Chip({ label, chosen, press, children }: ChipProps) {
+  const theme = useTheme();
+
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ checked: chosen }}
+      onPress={press}
+      style={[
+        styles.chip,
+        { borderColor: chosen ? theme.accent : theme.border, backgroundColor: chosen ? theme.field : theme.surface },
+      ]}
+    >
+      {children}
+      <Text style={{ color: theme.text, fontWeight: chosen ? "700" : "400" }}>{label}</Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   tabs: { flexDirection: "row", borderBottomWidth: 1 },
@@ -356,6 +400,8 @@ const styles = StyleSheet.create({
   marks: { flex: 1, flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
   mark: { flexDirection: "row", alignItems: "center", gap: 2 },
   build: { borderRadius: 4, padding: 2 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  chip: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: 12, borderWidth: 1.5, borderRadius: 6 },
   button: { minHeight: 44, minWidth: 44, paddingHorizontal: 8, alignItems: "center", justifyContent: "center" },
   action: { fontSize: 16, fontWeight: "600" },
   bar: { paddingHorizontal: 16, paddingTop: 12, borderTopWidth: 1 },
