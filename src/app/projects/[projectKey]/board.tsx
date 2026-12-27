@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  type Announcements,
   type CollisionDetection,
   DndContext,
   type DragEndEvent,
@@ -155,6 +156,17 @@ export function Board(props: BoardProps) {
     });
   }
 
+  // What a screen reader hears while a card is carried, in the board's own words.
+  const column = (id: string | number) => stages.name(id as TicketStatus);
+  const announcements: Announcements = {
+    onDragStart: ({ active }) => `Picked up ${active.id}.`,
+    onDragOver: ({ active, over }) =>
+      over ? `${active.id} is over ${column(over.id)}.` : `${active.id} is not over a column.`,
+    onDragEnd: ({ active, over }) =>
+      over ? `${active.id} dropped in ${column(over.id)}.` : `${active.id} was not moved.`,
+    onDragCancel: ({ active }) => `${active.id} was not moved.`,
+  };
+
   const move: Move = (key, status) => {
     const from = cards.find((card) => card.key === key)?.status;
     if (from && from !== status) save(key, from, status, true);
@@ -200,6 +212,7 @@ export function Board(props: BoardProps) {
     <>
       <DndContext
         id="board"
+        accessibility={{ announcements }}
         sensors={sensors}
         collisionDetection={underPointer}
         onDragStart={({ active }) => setDragged(String(active.id))}
