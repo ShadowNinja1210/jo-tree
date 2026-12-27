@@ -26,6 +26,7 @@ import {
   use,
   useEffect,
   useOptimistic,
+  useRef,
   useState,
 } from "react";
 import { moveTicket } from "@/app/actions";
@@ -121,6 +122,15 @@ export function Board(props: BoardProps) {
   const search = params.size ? `?${params}` : "";
   const floating = cards.find((card) => card.key === dragged);
 
+  // Undo's button goes away with its message, so the focus goes back to the card.
+  const refocus = useRef<string>(undefined);
+  useEffect(() => {
+    if (!refocus.current) return;
+    const element = document.querySelector<HTMLElement>(`[data-card][aria-label^="${refocus.current} "]`);
+    element?.focus();
+    if (element && document.activeElement === element) refocus.current = undefined;
+  });
+
   // A phone shows one column, so switch to the one a new ticket went to.
   useEffect(() => onNotice((notice) => notice.added && setTab(notice.added)), []);
 
@@ -150,7 +160,11 @@ export function Board(props: BoardProps) {
         notify({
           text: `${key} moved to ${stages.name(to)}`,
           action: "Undo",
-          run: () => save(key, to, from, false),
+          run: () => {
+            refocus.current = key;
+            setTab(from); // a phone can only focus a card it is showing
+            save(key, to, from, false);
+          },
         });
       }
     });
