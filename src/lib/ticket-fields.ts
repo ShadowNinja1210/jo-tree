@@ -23,3 +23,16 @@ export const STATUS_HINTS: Record<TicketStatus, string> = {
   growing: "In progress",
   tree: "Done",
 };
+
+/** A project's own names for its columns. A stage without one keeps the default. */
+export type StageNames = Partial<Record<TicketStatus, string | null>>;
+export const STAGE_NAME_LIMIT = 20;
+
+export const defaultStageName = (status: TicketStatus) => status[0].toUpperCase() + status.slice(1);
+
+export const stageName = (status: TicketStatus, names?: StageNames | null) =>
+  names?.[status] || defaultStageName(status);
+
+/** A custom name stands for the stage and its plain meaning, so nothing goes beside it. */
+export const stageHint = (status: TicketStatus, names?: StageNames | null) =>
+  names?.[status] ? "" : STATUS_HINTS[status];

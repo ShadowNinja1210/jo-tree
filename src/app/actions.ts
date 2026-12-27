@@ -9,10 +9,13 @@ import { connectDatabase } from "@/lib/db";
 import { ApiError } from "@/lib/errors";
 import { createProject, deleteProject, updateProject } from "@/lib/projects";
 import { newComment, newProject, newTicket, projectChanges, ticketChanges } from "@/lib/schemas";
+import { type StageNames, TICKET_STATUSES } from "@/lib/ticket-fields";
 import { createTicket, deleteTicket, updateTicket } from "@/lib/tickets";
 
 /** `saved` is what Settings stored, which may be tidier than what was typed. */
 export type SettingsState = FormState & { saved?: { name: string; repo: string } };
+
+export type StagesState = FormState & { saved?: StageNames };
 
 /** `key` is the ticket a form just created. */
 export type FormState = { error?: string; values?: Record<string, string>; key?: string };
@@ -56,6 +59,21 @@ export async function saveProject(
   const error = await run(async () => {
     const project = await updateProject(projectKey, projectChanges.parse(values));
     saved = { name: project.name, repo: project.repo ?? "" };
+  });
+  return error ? { error, values } : { saved };
+}
+
+/** The column names in Settings. An empty box goes back to the default. */
+export async function saveStageNames(
+  projectKey: string,
+  _state: StagesState,
+  form: FormData,
+): Promise<StagesState> {
+  const values = Object.fromEntries(TICKET_STATUSES.map((status) => [status, field(form, status)]));
+  let saved: StageNames | undefined;
+  const error = await run(async () => {
+    const project = await updateProject(projectKey, projectChanges.parse({ stageNames: values }));
+    saved = (project.stageNames ?? {}) as StageNames;
   });
   return error ? { error, values } : { saved };
 }

@@ -9,8 +9,10 @@ import {
   postComment,
   removeTicket,
   changeTicket,
+  saveStageNames,
 } from "@/app/actions";
 import { listComments } from "@/lib/comments";
+import { getProject } from "@/lib/projects";
 import { createSession } from "@/lib/session";
 import { getTicket } from "@/lib/tickets";
 import { clearTestDatabase } from "./helpers";
@@ -127,5 +129,29 @@ describe("ticket page actions", () => {
 
     await expect(removeTicket("JT-1", {})).rejects.toThrow("NEXT_REDIRECT");
     await expect(getTicket("JT-1")).rejects.toThrow("Ticket not found");
+  });
+});
+
+describe("stage names", () => {
+  it("stores a project's own names, and drops the empty ones", async () => {
+    await createBoard();
+    const names = { seed: " Backlog ", sapling: "", growing: "Doing", tree: "  " };
+    expect(await saveStageNames("JT", {}, form(names))).toEqual({
+      saved: { seed: "Backlog", growing: "Doing" },
+    });
+    expect((await getProject("JT")).stageNames).toEqual({ seed: "Backlog", growing: "Doing" });
+
+    // Emptying every box puts all the defaults back.
+    await saveStageNames("JT", {}, form({ seed: "", sapling: "", growing: "", tree: "" }));
+    expect((await getProject("JT")).stageNames?.seed).toBeUndefined();
+  });
+
+  it("refuses a long name and leaves ticket statuses alone", async () => {
+    await createBoard();
+    await addTicket("JT", {}, form({ title: "One", description: "", priority: "low" }));
+    const long = await saveStageNames("JT", {}, form({ seed: "x".repeat(21) }));
+    expect(long.error).toBe("A stage name can be up to 20 characters.");
+    await saveStageNames("JT", {}, form({ seed: "Backlog", sapling: "", growing: "", tree: "" }));
+    expect((await getTicket("JT-1")).status).toBe("seed");
   });
 });

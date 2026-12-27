@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { TICKET_PRIORITIES, TICKET_STATUSES, TICKET_TYPES } from "@/lib/ticket-fields";
+import {
+  STAGE_NAME_LIMIT,
+  type StageNames,
+  TICKET_PRIORITIES,
+  TICKET_STATUSES,
+  TICKET_TYPES,
+} from "@/lib/ticket-fields";
 
 // These messages are shown to the user as they are, so each one is a whole sentence.
 const name = z
@@ -21,6 +27,15 @@ const repo = z
   .pipe(
     z.string().regex(/^$|^[A-Za-z0-9-]+\/(?!\.{1,2}$)[A-Za-z0-9._-]+$/, "Use owner/name, such as me/app."),
   );
+const stage = z
+  .string()
+  .trim()
+  .max(STAGE_NAME_LIMIT, `A stage name can be up to ${STAGE_NAME_LIMIT} characters.`)
+  .optional();
+// Replaces all four at once. An empty one is left out, which puts the default back.
+const stageNames = z
+  .strictObject({ seed: stage, sapling: stage, growing: stage, tree: stage })
+  .transform((names): StageNames => Object.fromEntries(Object.entries(names).filter(([, value]) => value)));
 const changesSomething = (body: object) => Object.keys(body).length > 0;
 
 export const newProject = z.strictObject({
@@ -31,7 +46,7 @@ export const newProject = z.strictObject({
 });
 
 export const projectChanges = z
-  .strictObject({ name, description, repo })
+  .strictObject({ name, description, repo, stageNames })
   .partial()
   .refine(changesSomething, "Nothing to change.");
 
