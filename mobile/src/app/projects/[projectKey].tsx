@@ -144,18 +144,20 @@ export default function Board() {
       <FlatList
         data={limited ? latestCards(here) : sortCards(here)}
         keyExtractor={(each) => each.key}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[styles.list, tab === "tree" && { paddingBottom: insets.bottom + 16 }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
         ListHeaderComponent={
-          <View accessibilityLiveRegion="polite" style={styles.head}>
-            {!!error && (
-              <Text accessibilityRole="alert" style={{ color: theme.error }}>
-                {error}
-              </Text>
-            )}
-            {!!notice && <Text style={{ color: theme.accent }}>{notice}</Text>}
-            {!!hint && <Text style={{ color: theme.muted }}>{hint}</Text>}
-          </View>
+          error || notice || hint ? (
+            <View accessibilityLiveRegion="polite" style={styles.head}>
+              {!!error && (
+                <Text accessibilityRole="alert" style={{ color: theme.error }}>
+                  {error}
+                </Text>
+              )}
+              {!!notice && <Text style={{ color: theme.accent }}>{notice}</Text>}
+              {!!hint && <Text style={{ color: theme.muted }}>{hint}</Text>}
+            </View>
+          ) : undefined
         }
         ListEmptyComponent={
           error && !cards ? undefined : (
@@ -204,7 +206,7 @@ export default function Board() {
             onPress={() => setCreating(true)}
             style={[styles.primary, { backgroundColor: theme.accent }]}
           >
-            <Text style={[styles.action, { color: theme.onAccent }]}>Create in {name(tab)}</Text>
+            <Text style={[styles.action, { color: theme.onAccent }]}>Create ticket</Text>
           </Pressable>
         </View>
       )}
