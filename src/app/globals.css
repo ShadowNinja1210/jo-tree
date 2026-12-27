@@ -2871,6 +2871,21 @@ a.build-link {
   }
 }
 
+/* A column can be narrow: tighten the row so a type, priority, build and both counts stay on one line. */
+@media (min-width: 48rem) {
+  .ticket footer {
+    column-gap: 4px;
+  }
+
+  .ticket footer .count {
+    gap: 2px;
+  }
+
+  .ticket .build-mark {
+    width: 18px;
+  }
+}
+
 /* With a mouse, the menu button shows when the card is under the pointer or has focus. */
 @media (min-width: 48rem) {
   .ticket .title {
