@@ -1,6 +1,6 @@
 import * as SecureStore from "expo-secure-store";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { request } from "./api";
+import { ApiError, request } from "./api";
 
 // Kept in Android's encrypted storage. The password itself is never saved.
 const KEY = "jotree_session";
@@ -36,6 +36,19 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(() => ({ token, signIn, signOut }), [token, signIn, signOut]);
   return <Context value={value}>{children}</Context>;
+}
+
+/** What went wrong, in words. A session that ran out goes back to the sign-in screen instead. */
+export function useProblemText() {
+  const { signOut } = useSession();
+
+  return useCallback(
+    (problem: unknown) => {
+      if (problem instanceof ApiError && problem.status === 401) signOut();
+      return problem instanceof Error ? problem.message : "Something went wrong.";
+    },
+    [signOut],
+  );
 }
 
 export function useSession() {
