@@ -42,10 +42,13 @@ and Commit statuses. Set `GITHUB_TOKEN_<OWNER>` (for example `GITHUB_TOKEN_REFAC
 
 ## API
 
-Every request needs `Authorization: Bearer $JOTREE_API_TOKEN` (`/api/health` does not).
+Every request needs `Authorization: Bearer $JOTREE_API_TOKEN` (`/api/health` does not). A
+session from `POST /api/session` works in place of the token; it lasts 30 days, and changing
+the password ends it. The app uses that, so the token never leaves the server side.
 
 | Method and path | Does |
 |---|---|
+| `POST /api/session` | Sign in with `password`; returns `token` and `expiresAt` |
 | `GET`, `POST /api/projects` | List or create projects (`key`, `name`, `description`, `repo`) |
 | `GET`, `PATCH`, `DELETE /api/projects/JT` | Read, change or delete a project and its tickets |
 | `GET`, `POST /api/projects/JT/tickets` | List (`?status=seed`) or create tickets |
