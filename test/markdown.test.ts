@@ -15,6 +15,19 @@ describe("formatted text", () => {
     expect(inline("2 ** 3 and a lone ` mark")).toEqual(text("2 ** 3 and a lone ` mark"));
   });
 
+  it("makes links of http and https addresses only", () => {
+    const link = (href: string, words = href) => ({ kind: "link", href, parts: text(words) });
+    expect(inline("see https://a.dev/x?q=1#y.")).toEqual([...text("see "), link("https://a.dev/x?q=1#y"), ...text(".")]);
+    expect(inline("(http://a.dev)")).toEqual([...text("("), link("http://a.dev"), ...text(")")]);
+    expect(inline("https://a.dev/wiki/Tree_(data)")).toEqual([link("https://a.dev/wiki/Tree_(data)")]);
+    expect(inline("[the docs](https://a.dev/b_(c))")).toEqual([link("https://a.dev/b_(c)", "the docs")]);
+    expect(inline("**https://a.dev**")).toEqual([{ kind: "bold", parts: [link("https://a.dev")] }]);
+    for (const plain of ["[x](javascript:alert(1))", "ftp://a.dev", "www.a.dev", "data:text/html,a"]) {
+      expect(inline(plain), plain).toEqual(text(plain));
+    }
+    expect(inline("`https://a.dev`")).toEqual([{ kind: "code", text: "https://a.dev" }]);
+  });
+
   it("keeps the line breaks of plain text, and splits paragraphs at empty lines", () => {
     expect(markdown("one\r\ntwo\r\n\r\nthree")).toEqual([
       { kind: "paragraph", parts: text("one\ntwo") },

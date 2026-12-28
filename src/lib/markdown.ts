@@ -1,11 +1,12 @@
 // The formatting descriptions and comments understand: headings, bold, lists, tick boxes,
-// tables and code. Anything else, HTML included, stays as typed. The web app and the
+// tables, code and links. Anything else, HTML included, stays as typed. The web app and the
 // phone app both draw what this returns, so neither ever builds HTML from the words.
 
 export type Inline =
   | { kind: "text"; text: string }
   | { kind: "code"; text: string }
-  | { kind: "bold"; parts: Inline[] };
+  | { kind: "bold"; parts: Inline[] }
+  | { kind: "link"; href: string; parts: Inline[] };
 
 export type Item = {
   parts: Inline[];
@@ -30,7 +31,17 @@ const NUMBER = /^([ \t]*)(\d{1,9})[.)] +(.*)$/;
 const ROW = /^\s*\|/;
 const RULE = /^\s*\|(\s*:?-+:?\s*\|)+\s*$/;
 
-const INLINE = /`([^`\n]+)`|\*\*(?=\S)([^]*?\S)\*\*/g;
+// Code, bold, [words](address), then a bare address. Only http and https make a link.
+const INLINE =
+  /`([^`\n]+)`|\*\*(?=\S)([^]*?\S)\*\*|\[([^\]\n]+)\]\((https?:\/\/(?:[^\s()]|\([^\s()]*\))+)\)|\b(https?:\/\/[^\s<>"`*]+)/g;
+
+/** A full stop or bracket after an address belongs to the sentence, not to the address. */
+function address(found: string) {
+  const count = (mark: string) => href.split(mark).length;
+  let href = found;
+  while (/[.,:;!?'\]]$/.test(href) || (href.endsWith(")") && count(")") > count("("))) href = href.slice(0, -1);
+  return href;
+}
 
 export function inline(source: string): Inline[] {
   const parts: Inline[] = [];
@@ -38,11 +49,18 @@ export function inline(source: string): Inline[] {
   const text = (to: number) => to > from && parts.push({ kind: "text", text: source.slice(from, to) });
 
   for (const match of source.matchAll(INLINE)) {
-    const [all, code, bold] = match;
+    const [all, code, bold, label, target, bare] = match;
     text(match.index);
+    let used = all.length;
     if (code !== undefined) parts.push({ kind: "code", text: code });
-    else parts.push({ kind: "bold", parts: inline(bold) });
-    from = match.index + all.length;
+    else if (bold !== undefined) parts.push({ kind: "bold", parts: inline(bold) });
+    else if (target !== undefined) parts.push({ kind: "link", href: target, parts: inline(label) });
+    else {
+      const href = address(bare);
+      parts.push({ kind: "link", href, parts: [{ kind: "text", text: href }] });
+      used = href.length;
+    }
+    from = match.index + used;
   }
   text(source.length);
   return parts;

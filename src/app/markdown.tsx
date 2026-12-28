@@ -12,7 +12,12 @@ const words = (parts: Inline[]) =>
   parts.map((part, index) => {
     if (part.kind === "text") return part.text;
     if (part.kind === "code") return <code key={index}>{part.text}</code>;
-    return <strong key={index}>{words(part.parts)}</strong>;
+    if (part.kind === "bold") return <strong key={index}>{words(part.parts)}</strong>;
+    return (
+      <a key={index} href={part.href} target="_blank" rel="noreferrer">
+        {words(part.parts)}
+      </a>
+    );
   });
 
 const indent = (depth: number) => (depth ? { marginLeft: `${depth * 1.25}rem` } : undefined);

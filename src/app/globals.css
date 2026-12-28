@@ -2235,6 +2235,13 @@ dialog.panel::backdrop {
   font-size: 0.875em;
 }
 
+.md a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
 /* Wide code and tables scroll by themselves, not the ticket. */
 .md pre {
   overflow-x: auto;
