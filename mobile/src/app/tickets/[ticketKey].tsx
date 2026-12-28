@@ -28,6 +28,7 @@ import {
 import { request } from "../../api";
 import { useProblemText, useSession } from "../../session";
 import { Choice, Sheet } from "../../sheet";
+import { Loading, Sk, SkLine } from "../../skeleton";
 import { useTheme } from "../../theme";
 import { typeName } from "../../words";
 
@@ -52,7 +53,8 @@ type Draft = { title?: string; description?: string };
 const when = (iso: string) => new Date(iso).toLocaleString();
 
 export default function TicketScreen() {
-  const { ticketKey } = useLocalSearchParams<{ ticketKey: string }>();
+  // A board or list passes the title it was showing, so it is there at once.
+  const { ticketKey, title: known } = useLocalSearchParams<{ ticketKey: string; title?: string }>();
   const { token } = useSession();
   const problemText = useProblemText();
   const theme = useTheme();
@@ -208,6 +210,31 @@ export default function TicketScreen() {
     );
   }
 
+  const box = { backgroundColor: theme.surface, borderColor: theme.border };
+
+  /** The screen before the ticket arrives: words that never change are real, the rest are blocks. */
+  const waiting = (
+    <Loading what="ticket">
+      <View style={styles.waiting}>
+        <View style={field}>
+          {known ? <Text style={[styles.title, { color: theme.text }]}>{known}</Text> : <SkLine w="70%" line={26} h={18} />}
+        </View>
+        {["Stage", "Type", "Priority"].map((label) => (
+          <View key={label} style={[styles.row, box]}>
+            <Text style={[styles.label, muted]}>{label}</Text>
+            <Sk w={96} />
+          </View>
+        ))}
+        <Text style={heading}>Description</Text>
+        <Sk w="100%" h={120} r={6} />
+        <Text style={heading}>Comments</Text>
+        <Sk w="100%" h={72} r={6} />
+        <Text style={heading}>Commits</Text>
+        <Sk w="100%" h={64} r={10} />
+      </View>
+    </Loading>
+  );
+
   return (
     <View ref={screen} style={styles.screen} onLayout={() => screen.current?.measureInWindow((_x, y) => setTop(y))}>
       <Stack.Screen options={{ title: ticketKey }} />
@@ -224,7 +251,7 @@ export default function TicketScreen() {
           )}
 
           {!ticket ? (
-            !error && <Text style={muted}>Loading ticket</Text>
+            !error && waiting
           ) : (
             <>
               <TextInput
@@ -289,7 +316,9 @@ export default function TicketScreen() {
               {commitsError ? (
                 <Text style={{ color: theme.error }}>{commitsError}</Text>
               ) : !commits ? (
-                <Text style={muted}>Loading commits</Text>
+                <Loading what="commits">
+                  <Sk w="100%" h={64} r={10} />
+                </Loading>
               ) : commits.commits.length === 0 ? (
                 <Text style={muted}>
                   {commits.repo ? `No commit mentions ${ticket.key} yet.` : "This project has no repository."}
@@ -359,6 +388,7 @@ export default function TicketScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   page: { padding: 16, gap: 10 },
+  waiting: { gap: 10 },
   input: { minHeight: 48, borderWidth: 1, borderRadius: 6, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16 },
   title: { fontSize: 20, fontWeight: "700" },
   long: { minHeight: 120, textAlignVertical: "top" },

@@ -1,24 +1,28 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import { PlainFrame } from "./plain-frame";
+import { BoardSkeleton, ProjectHeadSkeleton, ProjectsSkeleton, SettingsSkeleton, ShellSkeleton } from "./screens";
 
-// Placeholder cards in each of the four columns, in the shape of a board.
-const COLUMNS = [3, 2, 1, 4];
-
+/** Stands in for a whole page, in the shape of the one being opened. */
 export default function Loading() {
+  const path = usePathname();
+  const [, section, key, page] = path.split("/");
+
+  if (path === "/") {
+    return (
+      <ShellSkeleton>
+        <ProjectsSkeleton />
+      </ShellSkeleton>
+    );
+  }
+  if (section !== "projects" || !key) return <PlainFrame>{null}</PlainFrame>;
+
+  const onSettings = page === "settings";
   return (
-    <PlainFrame>
-      <main className="loading-board" role="status" aria-label="Loading">
-        {COLUMNS.map((cards, column) => (
-          <div key={column}>
-            <span className="skeleton" />
-            {Array.from({ length: cards }, (_, card) => (
-              <p key={card}>
-                <span className="skeleton" />
-                <span className="skeleton" />
-              </p>
-            ))}
-          </div>
-        ))}
-      </main>
-    </PlainFrame>
+    <ShellSkeleton current={key.toUpperCase()}>
+      <ProjectHeadSkeleton onSettings={onSettings} />
+      {onSettings ? <SettingsSkeleton /> : <BoardSkeleton />}
+    </ShellSkeleton>
   );
 }

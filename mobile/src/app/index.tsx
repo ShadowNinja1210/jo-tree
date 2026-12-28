@@ -6,6 +6,7 @@ import { PRIORITY_NAMES, stageHint, type StageNames, stageName, TICKET_STATUSES,
 import { ApiError, BASE, request } from "../api";
 import { Icon, PriorityShape } from "../icons";
 import { useSession } from "../session";
+import { Loading, Sk, SkLine } from "../skeleton";
 import { type Theme, useTheme } from "../theme";
 import { Version } from "../version";
 import { typeName } from "../words";
@@ -84,14 +85,18 @@ export default function Projects() {
         ) : undefined
       }
       ListEmptyComponent={
-        error ? undefined : (
-          <Text style={{ color: theme.muted }}>{projects ? "No projects yet." : "Loading projects"}</Text>
+        error ? undefined : projects ? (
+          <Text style={{ color: theme.muted }}>No projects yet.</Text>
+        ) : (
+          <ProjectsSkeleton />
         )
       }
       renderItem={({ item }) => (
         <Pressable
           accessibilityRole="button"
-          onPress={() => router.push({ pathname: "/projects/[projectKey]", params: { projectKey: item.key } })}
+          onPress={() =>
+            router.push({ pathname: "/projects/[projectKey]", params: { projectKey: item.key, name: item.name } })
+          }
           style={({ pressed }) => [
             styles.card,
             { backgroundColor: theme.surface, borderColor: pressed ? theme.accent : theme.border },
@@ -137,7 +142,12 @@ export default function Projects() {
                   key={ticket.key}
                   accessibilityRole="button"
                   accessibilityLabel={`Open ${ticket.key} ${ticket.title}, ${typeName(ticket.type)}, ${PRIORITY_NAMES[ticket.priority]} priority`}
-                  onPress={() => router.push({ pathname: "/tickets/[ticketKey]", params: { ticketKey: ticket.key } })}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/tickets/[ticketKey]",
+                      params: { ticketKey: ticket.key, title: ticket.title },
+                    })
+                  }
                   style={({ pressed }) => [
                     styles.row,
                     { backgroundColor: theme.surface, borderColor: pressed ? theme.accent : theme.border },
@@ -160,6 +170,44 @@ export default function Projects() {
         </View>
       }
     />
+  );
+}
+
+/** Project cards and the list under them, before anything has arrived. */
+function ProjectsSkeleton() {
+  const theme = useTheme();
+  const box = { backgroundColor: theme.surface, borderColor: theme.border };
+
+  return (
+    <Loading what="projects">
+      <View style={styles.waiting}>
+        {["55%", "40%", "65%"].map((width) => (
+          <View key={width} style={[styles.card, box]}>
+            <View style={styles.top}>
+              <Sk w={44} h={44} r={6} />
+              <View style={styles.who}>
+                <SkLine w={width as `${number}%`} line={24} h={16} />
+                <SkLine w={64} />
+              </View>
+            </View>
+            <Sk w="100%" h={6} r={3} />
+            <View style={styles.stages}>
+              {TICKET_STATUSES.map((status) => (
+                <View key={status} style={styles.stage}>
+                  <SkLine w={16} line={24} h={16} />
+                  <SkLine w="80%" line={17} h={10} />
+                </View>
+              ))}
+            </View>
+          </View>
+        ))}
+        <Text style={[styles.name, { color: theme.text }]}>In progress</Text>
+        <View style={[styles.row, box]}>
+          <Sk w={20} h={20} />
+          <Sk w="60%" />
+        </View>
+      </View>
+    </Loading>
   );
 }
 
@@ -197,6 +245,7 @@ function Stages({ project }: { project: Found }) {
 
 const styles = StyleSheet.create({
   list: { padding: 16, gap: 12 },
+  waiting: { gap: 12 },
   card: { gap: 12, padding: 16, borderRadius: 10, borderWidth: 1 },
   top: { flexDirection: "row", alignItems: "center", gap: 12 },
   bar: { flexDirection: "row", gap: 2, height: 6, borderRadius: 3, overflow: "hidden" },
