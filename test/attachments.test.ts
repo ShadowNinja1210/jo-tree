@@ -4,7 +4,7 @@ import * as item from "@/app/api/tickets/[ticketKey]/attachments/[attachmentId]/
 import * as list from "@/app/api/tickets/[ticketKey]/attachments/route";
 import { Attachment } from "@/lib/models";
 import { createProject, deleteProject } from "@/lib/projects";
-import { FILE_LIMIT, STORAGE_LIMIT } from "@/lib/schemas";
+import { FILE_LIMIT, STORAGE_LIMIT } from "@/lib/file-limits";
 import { createTicket, deleteTicket } from "@/lib/tickets";
 import { call, clearTestDatabase } from "./helpers";
 

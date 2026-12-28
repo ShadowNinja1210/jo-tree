@@ -3,8 +3,9 @@ import mongoose from "mongoose";
 import type { z } from "zod";
 import { readStored, removeStored, storedSize, uploadLink } from "@/lib/blob";
 import { ApiError } from "@/lib/errors";
+import { FILE_LIMIT, STORAGE_LIMIT } from "@/lib/file-limits";
 import { Attachment } from "@/lib/models";
-import { FILE_LIMIT, type newAttachment, STORAGE_LIMIT } from "@/lib/schemas";
+import type { newAttachment } from "@/lib/schemas";
 import { getTicket } from "@/lib/tickets";
 
 // An upload that was never finished is cleared away after this long.

@@ -5,9 +5,13 @@ import { useActionState } from "react";
 import { removeTicket } from "@/app/actions";
 import { Dialog } from "@/app/dialog";
 
-export function DeleteTicket({ ticketKey, comments }: { ticketKey: string; comments: number }) {
+type Props = { ticketKey: string; comments: number; files: number };
+
+export function DeleteTicket({ ticketKey, comments, files }: Props) {
   const [state, action, pending] = useActionState(removeTicket.bind(null, ticketKey), {});
-  const lost = comments === 1 ? " and its 1 comment" : comments ? ` and its ${comments} comments` : "";
+  const counted = (count: number, what: string) => count && `${count} ${what}${count === 1 ? "" : "s"}`;
+  const extras = [counted(comments, "comment"), counted(files, "file")].filter(Boolean).join(" and ");
+  const lost = extras && ` and its ${extras}`;
 
   return (
     <Dialog

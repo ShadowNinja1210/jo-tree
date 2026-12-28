@@ -36,7 +36,7 @@ export default async function SettingsPage({ params }: Props) {
       </section>
       <section>
         <h2>Delete project</h2>
-        <p className="hint">Removes the board, its tickets and their comments. It cannot be undone.</p>
+        <p className="hint">Removes the board, its tickets and their comments and files. It cannot be undone.</p>
         <div>
           <DeleteProject key={project.key} projectKey={project.key} name={project.name} tickets={tickets.length} />
         </div>

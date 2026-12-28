@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { FILE_LIMIT } from "@/lib/file-limits";
 import {
   STAGE_NAME_LIMIT,
   type StageNames,
@@ -68,10 +69,6 @@ export const newComment = z.strictObject({
     .min(1, "Write a comment first.")
     .max(10_000, "A comment can be up to 10,000 characters."),
 });
-
-export const FILE_LIMIT = 10 * 1024 * 1024;
-// Below the free plan's 1 GB: going over it locks the whole store for 30 days.
-export const STORAGE_LIMIT = 900 * 1024 * 1024;
 
 export const newAttachment = z.strictObject({
   name: z.string().trim().min(1, "A file needs a name.").max(200, "A file name can be up to 200 characters."),
