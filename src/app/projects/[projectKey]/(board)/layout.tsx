@@ -1,4 +1,5 @@
 import { type ReactNode, Suspense } from "react";
+import { attachmentCounts } from "@/lib/attachments";
 import { requireSession } from "@/lib/auth";
 import { buildStatuses } from "@/lib/builds";
 import { commentCounts } from "@/lib/comments";
@@ -18,9 +19,10 @@ export default async function BoardLayout({
   const { projectKey } = await params;
   await requireSession();
   const project = await loadProject(projectKey);
-  const [tickets, comments] = await Promise.all([
+  const [tickets, comments, files] = await Promise.all([
     loadTickets(project.key),
     commentCounts(project.key),
+    attachmentCounts(project.key),
   ]);
   // Not awaited: the board shows first and the counts follow. No GitHub, no counts.
   const commits = commitCounts(project.repo ?? "", tickets).catch(() => ({}));
@@ -34,6 +36,7 @@ export default async function BoardLayout({
     priority,
     type,
     comments: comments[key] ?? 0,
+    files: files[key] ?? 0,
     updatedAt: updatedAt.getTime(),
   }));
 

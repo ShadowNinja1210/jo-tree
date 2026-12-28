@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import { removeAttachments } from "@/lib/attachment-cleanup";
 import { ApiError } from "@/lib/errors";
 import { type Hue, nextHue } from "@/lib/hues";
 import { Comment, Project, Ticket } from "@/lib/models";
@@ -64,10 +65,11 @@ export async function updateProject(key: string, changes: z.infer<typeof project
   return withIcon(project);
 }
 
-/** Deletes the project and all of its tickets and comments. */
+/** Deletes the project and all of its tickets, comments and files. */
 export async function deleteProject(key: string) {
   const { deletedCount } = await Project.deleteOne({ key: key.toUpperCase() });
   if (!deletedCount) throw notFound();
   await Ticket.deleteMany({ projectKey: key.toUpperCase() });
   await Comment.deleteMany({ projectKey: key.toUpperCase() });
+  await removeAttachments({ projectKey: key.toUpperCase() });
 }

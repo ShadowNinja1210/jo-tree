@@ -3,12 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { deleteAttachment, finishUpload, startUpload } from "@/lib/attachments";
 import { requireSession } from "@/lib/auth";
 import { addComment } from "@/lib/comments";
 import { connectDatabase } from "@/lib/db";
 import { ApiError } from "@/lib/errors";
 import { createProject, deleteProject, updateProject } from "@/lib/projects";
-import { newComment, newProject, newTicket, projectChanges, ticketChanges } from "@/lib/schemas";
+import { newAttachment, newComment, newProject, newTicket, projectChanges, ticketChanges } from "@/lib/schemas";
 import { type StageNames, TICKET_STATUSES } from "@/lib/ticket-fields";
 import { createTicket, deleteTicket, updateTicket } from "@/lib/tickets";
 
@@ -138,6 +139,23 @@ export async function postComment(
   const values = { body: field(form, "body") };
   const error = await run(() => addComment(ticketKey, newComment.parse(values)));
   return error ? { error, values } : {};
+}
+
+/** Step one of attaching a file: a link for the browser to send it to. */
+export async function startFile(ticketKey: string, file: { name: string; type: string; size: number }) {
+  let upload: { id: string; uploadUrl: string } | undefined;
+  const error = await run(async () => {
+    upload = await startUpload(ticketKey, newAttachment.parse(file));
+  });
+  return { error, upload };
+}
+
+export async function finishFile(ticketKey: string, id: string) {
+  return run(() => finishUpload(ticketKey, id));
+}
+
+export async function removeFile(ticketKey: string, id: string) {
+  return run(() => deleteAttachment(ticketKey, id));
 }
 
 export async function moveTicket(ticketKey: string, status: string) {

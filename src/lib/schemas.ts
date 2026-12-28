@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { FILE_LIMIT } from "@/lib/file-limits";
 import {
   STAGE_NAME_LIMIT,
   type StageNames,
@@ -67,6 +68,20 @@ export const newComment = z.strictObject({
     .trim()
     .min(1, "Write a comment first.")
     .max(10_000, "A comment can be up to 10,000 characters."),
+});
+
+export const newAttachment = z.strictObject({
+  name: z.string().trim().min(1, "A file needs a name.").max(200, "A file name can be up to 200 characters."),
+  // A browser leaves this empty for a type it does not know.
+  type: z
+    .string()
+    .max(200)
+    .transform((value) => value.toLowerCase() || "application/octet-stream"),
+  size: z
+    .number()
+    .int()
+    .min(1, "That file is empty.")
+    .max(FILE_LIMIT, "A file can be up to 10 MB."),
 });
 
 export const ticketStatus = z.enum(TICKET_STATUSES, "Unknown status.");

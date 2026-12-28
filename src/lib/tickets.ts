@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import { removeAttachments } from "@/lib/attachment-cleanup";
 import { ApiError } from "@/lib/errors";
 import { Comment, Project, Ticket } from "@/lib/models";
 import { getProject } from "@/lib/projects";
@@ -70,4 +71,5 @@ export async function deleteTicket(key: string) {
   const { deletedCount } = await Ticket.deleteOne({ key: key.toUpperCase() });
   if (!deletedCount) throw notFound();
   await Comment.deleteMany({ ticketKey: key.toUpperCase() });
+  await removeAttachments({ ticketKey: key.toUpperCase() });
 }

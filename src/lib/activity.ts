@@ -1,3 +1,4 @@
+import { attachmentCounts } from "@/lib/attachments";
 import { buildStatuses, type Build } from "@/lib/builds";
 import { commentCounts } from "@/lib/comments";
 import { commitCounts } from "@/lib/github";
@@ -10,10 +11,11 @@ export async function projectActivity(projectKey: string) {
   const tickets = await listTickets(project.key);
   const repo = project.repo ?? "";
   const keys = tickets.map((ticket) => ticket.key);
-  const [comments, commits, builds] = await Promise.all([
+  const [comments, files, commits, builds] = await Promise.all([
     commentCounts(project.key),
+    attachmentCounts(project.key),
     commitCounts(repo, tickets).catch((): Record<string, number> => ({})),
     buildStatuses(repo, keys).catch((): Record<string, Build> => ({})),
   ]);
-  return { comments, commits, builds };
+  return { comments, files, commits, builds };
 }

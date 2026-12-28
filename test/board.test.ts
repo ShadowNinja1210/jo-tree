@@ -9,6 +9,7 @@ const card = (number: number, extra: Partial<Card> = {}): Card => ({
   priority: "medium",
   type: "task",
   comments: 0,
+  files: 0,
   updatedAt: number,
   ...extra,
 });

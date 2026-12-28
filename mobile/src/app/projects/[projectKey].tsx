@@ -25,7 +25,7 @@ import { useTheme } from "../../theme";
 import { typeName } from "../../words";
 
 type Project = { name: string; stageNames?: StageNames };
-type Ticket = Omit<Card, "comments" | "updatedAt"> & { updatedAt: string };
+type Ticket = Omit<Card, "comments" | "files" | "updatedAt"> & { updatedAt: string };
 type Activity = {
   comments: Record<string, number>;
   commits: Record<string, number>;
@@ -33,7 +33,7 @@ type Activity = {
 };
 
 // Comment counts come with the activity, and the sorting rules do not look at them.
-const card = (ticket: Ticket): Card => ({ ...ticket, comments: 0, updatedAt: Date.parse(ticket.updatedAt) });
+const card = (ticket: Ticket): Card => ({ ...ticket, comments: 0, files: 0, updatedAt: Date.parse(ticket.updatedAt) });
 
 export default function Board() {
   const { projectKey } = useLocalSearchParams<{ projectKey: string }>();
