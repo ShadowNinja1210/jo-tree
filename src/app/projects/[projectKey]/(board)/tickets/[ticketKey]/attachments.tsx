@@ -3,15 +3,10 @@
 import { FileIcon, PaperclipIcon, XIcon } from "@phosphor-icons/react/ssr";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { finishFile, removeFile, startFile } from "@/app/actions";
-import { FILE_LIMIT } from "@/lib/file-limits";
+import { FILE_LIMIT, PICTURES, sizeText } from "@/lib/file-limits";
 
 type Attachment = { id: string; name: string; type: string; size: number };
 type Props = { ticketKey: string; attachments: Attachment[] };
-
-const PICTURES = new Set(["image/png", "image/jpeg", "image/gif", "image/webp", "image/avif"]);
-
-const sizeText = (bytes: number) =>
-  bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
 /** Sends one file: ask for a link, send the bytes straight to storage, then confirm. */
 async function send(ticketKey: string, file: File) {
