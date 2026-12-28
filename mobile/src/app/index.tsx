@@ -18,7 +18,7 @@ type Ticket = {
   type: TicketType;
   updatedAt: string;
 };
-type Project = { key: string; name: string; hue: keyof Theme["hues"]; repo?: string; stageNames?: StageNames };
+type Project = { key: string; name: string; icon: string; hue: keyof Theme["hues"]; repo?: string; stageNames?: StageNames };
 type Found = Project & { tickets: Ticket[] };
 
 const IN_PROGRESS_LIMIT = 5;
@@ -99,10 +99,12 @@ export default function Projects() {
         >
           <View style={styles.top}>
             <View style={[styles.tile, { backgroundColor: theme.hues[item.hue] ?? theme.accent }]}>
-              <Text style={[styles.tileText, { color: theme.onAccent }]}>{item.key}</Text>
+              <Text style={[styles.tileText, { color: theme.onAccent }]}>{item.icon}</Text>
             </View>
             <View style={styles.who}>
-              <Text style={[styles.name, { color: theme.text }]}>{item.name}</Text>
+              <Text numberOfLines={1} style={[styles.name, { color: theme.text }]}>
+                {item.name}
+              </Text>
               <Text style={{ color: theme.muted }}>
                 {item.tickets.length === 1 ? "1 ticket" : `${item.tickets.length} tickets`}
               </Text>
