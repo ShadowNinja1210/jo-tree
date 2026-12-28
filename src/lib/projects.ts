@@ -22,6 +22,12 @@ const withIcon = <T extends { key: string; name: string; icon?: string | null; i
   image: project.image?.split("/").pop(),
 });
 
+/** The spelling another project already uses for this group, so "iot" joins "IOT". */
+async function groupName(group: string, key: string) {
+  const others = await Project.find({ key: { $ne: key }, group: { $exists: true } }).select("group").lean();
+  return others.find((other) => other.group!.toLowerCase() === group.toLowerCase())?.group ?? group;
+}
+
 export async function listProjects() {
   const projects = await Project.find().select(hidden).sort({ key: 1 }).lean();
   // Older projects have no colour stored, so they take one in the order they were made.
@@ -47,7 +53,8 @@ export async function createProject(data: z.infer<typeof newProject>) {
   try {
     // An icon that the name gives anyway is not stored, so it follows a rename.
     const icon = data.icon === iconFromName(data.name, data.key) ? undefined : data.icon || undefined;
-    await Project.create({ ...data, icon, hue: nextHue((await listProjects()).map(({ hue }) => hue)) });
+    const group = data.group ? await groupName(data.group, data.key) : undefined;
+    await Project.create({ ...data, icon, group, hue: nextHue((await listProjects()).map(({ hue }) => hue)) });
   } catch (error) {
     if ((error as { code?: number }).code === 11000) {
       throw new ApiError(409, `Project ${data.key} already exists`);
@@ -58,13 +65,19 @@ export async function createProject(data: z.infer<typeof newProject>) {
 }
 
 export async function updateProject(key: string, changes: z.infer<typeof projectChanges>) {
-  const { icon, ...rest } = changes;
-  let update: object = { $set: rest };
+  const { icon, group, ...rest } = changes;
+  const set: Record<string, unknown> = { ...rest };
+  const unset: Record<string, 1> = {};
   if (icon !== undefined) {
     const name = rest.name ?? (await getProject(key)).name;
-    const fromName = !icon || icon === iconFromName(name, key.toUpperCase());
-    update = fromName ? { $set: rest, $unset: { icon: 1 } } : { $set: { ...rest, icon } };
+    if (!icon || icon === iconFromName(name, key.toUpperCase())) unset.icon = 1;
+    else set.icon = icon;
   }
+  if (group !== undefined) {
+    if (group) set.group = await groupName(group, key.toUpperCase());
+    else unset.group = 1;
+  }
+  const update = { $set: set, ...(Object.keys(unset).length > 0 && { $unset: unset }) };
   const project = await Project.findOneAndUpdate({ key: key.toUpperCase() }, update, { returnDocument: "after" })
     .select(hidden)
     .lean();
