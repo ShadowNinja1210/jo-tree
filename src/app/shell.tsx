@@ -5,6 +5,7 @@ import type { Hue } from "@/lib/hues";
 import { AccountMenu } from "./account-menu";
 import { Dialog } from "./dialog";
 import { GrowthMark } from "./growth-mark";
+import { RememberNav } from "./nav-memory";
 import { signOut } from "./login/actions";
 import { NewProject } from "./new-project";
 import { ShortcutKeys } from "./projects/[projectKey]/shortcuts";
@@ -63,6 +64,7 @@ export function Shell({ tools, children, ...props }: ShellProps) {
 
   return (
     <div className="shell">
+      <RememberNav projects={props.projects} />
       <a className="skip" href="#content">
         Skip to content
       </a>

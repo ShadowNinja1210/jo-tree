@@ -60,6 +60,7 @@
   --raise: 0 1px 2px rgb(26 29 30 / 16%);
   --dialog: #ffffff;
   --backdrop: rgb(16 18 19 / 50%);
+  --skeleton: #dfe2e3;
   --shadow-dialog: 0 0 0 1px rgb(26 29 30 / 12%), 0 24px 64px rgb(0 0 0 / 50%);
 
   --radius: 6px;
@@ -125,6 +126,7 @@
     --raise: 0 1px 2px rgb(0 0 0 / 50%);
     --dialog: #1f2224;
     --backdrop: rgb(5 7 8 / 72%);
+    --skeleton: #363c3f;
     --shadow-dialog: 0 0 0 1px rgb(255 255 255 / 8%), 0 24px 64px rgb(0 0 0 / 50%);
     --shadow-card: inset 0 1px 0 rgb(255 255 255 / 5%), 0 1px 3px rgb(0 0 0 / 50%);
     --shadow-lift: inset 0 1px 0 rgb(255 255 255 / 7%), 0 8px 20px rgb(0 0 0 / 55%);
@@ -1406,34 +1408,6 @@ button.warn {
   text-decoration: none;
 }
 
-main.loading-board {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  align-content: start;
-  gap: 12px;
-  width: 100%;
-  max-width: none;
-  margin: 0;
-  padding: 24px;
-}
-
-.loading-board > div {
-  display: grid;
-  align-content: start;
-  gap: 8px;
-  padding: 12px 8px;
-  background: var(--column);
-  border-radius: var(--radius-card);
-}
-
-.loading-board p {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 12px;
-  background: var(--card);
-  border-radius: var(--radius);
-}
 
 /* Board. Phones: columns stack. Wider screens: side by side. */
 main.board-area {
@@ -2292,15 +2266,93 @@ button.danger:hover:not(:disabled) {
   box-shadow: var(--shadow-dialog), 0 0 0 100vmax var(--backdrop);
 }
 
-.skeleton {
+/* Loading (JT-48). One block for every screen, inside the same boxes as the real thing. */
+.sk {
   display: block;
-  height: 1rem;
-  border-radius: var(--radius);
-  background: var(--border);
+  flex: none;
+  max-width: 100%;
+  border-radius: 4px;
+  background: var(--skeleton);
+  animation: sk-pulse 1.2s ease-in-out infinite alternate;
 }
 
-.skeleton:first-child {
-  width: 40%;
+@keyframes sk-pulse {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk {
+    animation: none;
+  }
+}
+
+.sk-group {
+  display: contents;
+}
+
+.sk-line {
+  display: flex;
+  align-items: center;
+}
+
+.sk-brand,
+.sk-nav,
+.sk-working {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sk-nav {
+  min-height: 40px;
+  padding: 0 8px;
+}
+
+.sk-working {
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.sk-field,
+.sk-tab,
+.sk-step {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sk-tab,
+.sk-step {
+  align-items: center;
+  justify-content: center;
+}
+
+.sk-tab {
+  min-height: 56px;
+}
+
+.sk-step {
+  padding: 8px 0;
+}
+
+.sk-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 2.25rem;
+}
+
+/* The way out of a ticket that is taking its time. */
+.sk-close {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  z-index: 1;
+  color: var(--muted);
 }
 
 @media (min-width: 48rem) {

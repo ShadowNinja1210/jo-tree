@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BuildBadge } from "@/app/build-badge";
 import { GrowthMark } from "@/app/growth-mark";
+import { Loading, Sk, SkLine } from "@/app/skeleton";
 import { ProjectTile } from "@/app/shell";
 import { listAttachments } from "@/lib/attachments";
 import { requireSession } from "@/lib/auth";
@@ -117,7 +118,15 @@ export default async function TicketPage({ params }: { params: Promise<Params> }
               />
             }
             commits={
-              <Suspense fallback={<p className="hint">Loading commits…</p>}>
+              <Suspense
+                fallback={
+                  <Loading what="commits">
+                    {["85%", "60%"].map((width) => (
+                      <SkLine key={width} w={width} line={28} />
+                    ))}
+                  </Loading>
+                }
+              >
                 <Commits ticketKey={key} />
               </Suspense>
             }
@@ -138,7 +147,19 @@ export default async function TicketPage({ params }: { params: Promise<Params> }
                 <PrioritySelect ticketKey={key} value={priority} />
               </dd>
             </div>
-            <Suspense>
+            <Suspense
+              // Without a repository there is never a build, so no place is held for one.
+              fallback={
+                project.repo ? (
+                  <div className="detail build-row">
+                    <dt>Build</dt>
+                    <dd>
+                      <Sk w={72} h={22} />
+                    </dd>
+                  </div>
+                ) : null
+              }
+            >
               <BuildRow ticketKey={key} />
             </Suspense>
             <div className="detail">
