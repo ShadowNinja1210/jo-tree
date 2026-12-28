@@ -40,7 +40,7 @@ export async function listAttachments(ticketKey: string) {
 /** Step one of an upload: note the file and hand out a link to send it to. */
 export async function startUpload(ticketKey: string, data: z.infer<typeof newAttachment>) {
   const { key, projectKey } = await getTicket(ticketKey);
-  await clearStale();
+  await clearStale().catch(console.error);
 
   const [used] = await Attachment.aggregate<{ total: number }>([
     { $group: { _id: null, total: { $sum: "$size" } } },

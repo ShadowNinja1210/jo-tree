@@ -3,19 +3,23 @@ import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import * as item from "@/app/api/tickets/[ticketKey]/attachments/[attachmentId]/route";
 import * as list from "@/app/api/tickets/[ticketKey]/attachments/route";
 import { Attachment } from "@/lib/models";
-import { createProject } from "@/lib/projects";
+import { createProject, deleteProject } from "@/lib/projects";
 import { FILE_LIMIT, STORAGE_LIMIT } from "@/lib/schemas";
-import { createTicket } from "@/lib/tickets";
+import { createTicket, deleteTicket } from "@/lib/tickets";
 import { call, clearTestDatabase } from "./helpers";
 
 // Stands in for Vercel Blob: a map from path to file contents.
 const store = vi.hoisted(() => new Map<string, string>());
+const broken = vi.hoisted(() => ({ remove: false }));
 vi.mock("@/lib/blob", () => ({
   uploadLink: async (pathname: string) => `https://blob.test/${pathname}`,
   storedSize: async (pathname: string) => store.get(pathname)?.length ?? null,
   readStored: async (pathname: string) =>
     store.has(pathname) ? new Response(store.get(pathname)).body : null,
-  removeStored: async (pathnames: string[]) => pathnames.forEach((pathname) => store.delete(pathname)),
+  removeStored: async (pathnames: string[]) => {
+    if (broken.remove) throw new Error("store unreachable");
+    pathnames.forEach((pathname) => store.delete(pathname));
+  },
 }));
 
 const params = { ticketKey: "JT-1" };
@@ -37,6 +41,7 @@ async function upload(body = file, contents = "hello") {
 
 beforeEach(async () => {
   store.clear();
+  broken.remove = false;
   await clearTestDatabase();
   await createProject({ key: "JT", name: "JoTree" });
   await createTicket("JT", { title: "Attachments" });
@@ -97,6 +102,30 @@ describe("attachments API", () => {
     const elsewhere = await call(item.GET, { params: { ticketKey: "JT-2", attachmentId: id } });
     expect(elsewhere.status).toBe(404);
     expect((await call(item.GET, { params: one("nonsense") })).status).toBe(404);
+  });
+
+  it.each([
+    ["ticket", () => deleteTicket("JT-1")],
+    ["project", () => deleteProject("JT")],
+  ])("deletes files along with their %s", async (_name, remove) => {
+    await upload();
+    await remove();
+    expect(store.size).toBe(0);
+    expect(await Attachment.countDocuments()).toBe(0);
+  });
+
+  it("still deletes the ticket when the store is down, and removes the file later", async () => {
+    await upload();
+    broken.remove = true;
+    vi.spyOn(console, "error").mockImplementationOnce(() => {});
+    await deleteTicket("JT-1");
+    expect(store.size).toBe(1);
+
+    broken.remove = false;
+    await createTicket("JT", { title: "Next" });
+    await call(list.POST, { method: "POST", params: { ticketKey: "JT-2" }, body: file });
+    expect(store.size).toBe(0);
+    expect(await Attachment.countDocuments()).toBe(1); // only the new one
   });
 
   it("deletes the file along with its record", async () => {
