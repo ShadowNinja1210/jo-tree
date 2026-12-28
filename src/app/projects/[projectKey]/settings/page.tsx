@@ -24,7 +24,7 @@ export default async function SettingsPage({ params }: Props) {
     <main className="settings">
       <section>
         {/* A new form for each project, so one project's typing never shows on another. */}
-        <ProjectForm key={project.key} projectKey={project.key} name={project.name} repo={project.repo ?? ""} />
+        <ProjectForm key={project.key} projectKey={project.key} name={project.name} icon={project.icon} repo={project.repo ?? ""} />
       </section>
       <section>
         <StageForm key={project.key} projectKey={project.key} names={(project.stageNames ?? {}) as StageNames} />
@@ -36,7 +36,7 @@ export default async function SettingsPage({ params }: Props) {
       </section>
       <section>
         <h2>Delete project</h2>
-        <p className="hint">Removes the board, its tickets and their comments. It cannot be undone.</p>
+        <p className="hint">Removes the board, its tickets and their comments and files. It cannot be undone.</p>
         <div>
           <DeleteProject key={project.key} projectKey={project.key} name={project.name} tickets={tickets.length} />
         </div>

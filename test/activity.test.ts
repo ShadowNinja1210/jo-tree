@@ -17,7 +17,7 @@ describe("board activity API", () => {
   it("counts comments, and has no commits or builds without a repository", async () => {
     await addComment("JT-1", { body: "one" });
     const found = await call(activity.GET, { params: { projectKey: "jt" } });
-    expect(found.data).toEqual({ comments: { "JT-1": 1 }, commits: {}, builds: {} });
+    expect(found.data).toEqual({ comments: { "JT-1": 1 }, files: {}, commits: {}, builds: {} });
   });
 
   it("answers 404 for an unknown project", async () => {

@@ -16,7 +16,7 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { ChatCircleIcon, CheckIcon, GitCommitIcon, MagnifyingGlassIcon, PlusIcon } from "@phosphor-icons/react/ssr";
+import { ChatCircleIcon, CheckIcon, GitCommitIcon, MagnifyingGlassIcon, PaperclipIcon, PlusIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { unstable_rethrow, useSearchParams } from "next/navigation";
 import {
@@ -448,6 +448,12 @@ function CardBody({
           <span className="count" aria-label={counted(card.comments, "comment")}>
             <ChatCircleIcon size={14} aria-hidden />
             {card.comments}
+          </span>
+        )}
+        {card.files > 0 && (
+          <span className="count" aria-label={counted(card.files, "file")}>
+            <PaperclipIcon size={14} aria-hidden />
+            {card.files}
           </span>
         )}
         <Suspense>

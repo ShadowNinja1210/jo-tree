@@ -25,6 +25,19 @@ describe("projects API", () => {
     expect((await call(one.GET, { params })).status).toBe(404);
   });
 
+  it("gives each project two characters, from the name unless chosen", async () => {
+    const created = await create({ key: "JT", name: "Jo Tree" });
+    expect(created.data.icon).toBe("JT");
+
+    const change = (body: object) => call(one.PATCH, { method: "PATCH", params, body });
+    expect((await change({ name: "Smart Board" })).data.icon).toBe("SB");
+    expect((await change({ icon: "x1" })).data.icon).toBe("X1");
+    expect((await change({ name: "Jojo" })).data.icon).toBe("X1");
+    expect((await change({ icon: "" })).data.icon).toBe("JO");
+    expect((await change({ icon: "abc" })).status).toBe(400);
+    expect((await call(all.GET)).data[0].icon).toBe("JO");
+  });
+
   it("rejects bad input and duplicate keys", async () => {
     expect((await create({ key: "jt", name: "x" })).status).toBe(400);
     expect((await create({ key: "JT" })).status).toBe(400);

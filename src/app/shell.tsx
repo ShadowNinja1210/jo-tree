@@ -10,7 +10,7 @@ import { NewProject } from "./new-project";
 import { ShortcutKeys } from "./projects/[projectKey]/shortcuts";
 import { Toaster } from "./projects/[projectKey]/toast";
 
-export type NavProject = { key: string; name: string; hue: Hue };
+export type NavProject = { key: string; name: string; icon: string; hue: Hue };
 /** `current` is the open project's key, or nothing on the projects page. */
 type NavProps = { projects: NavProject[]; current?: string };
 /** `tools` is the middle of the top bar. */
@@ -19,7 +19,7 @@ type ShellProps = NavProps & { tools?: ReactNode; children: ReactNode };
 export function ProjectTile({ project, large }: { project: NavProject; large?: boolean }) {
   return (
     <span className={large ? "project-tile large" : "project-tile"} data-hue={project.hue} aria-hidden>
-      {project.key.slice(0, 3)}
+      {project.icon}
     </span>
   );
 }
@@ -42,7 +42,9 @@ function ProjectNav({ projects, current }: NavProps) {
           aria-current={project.key === current ? "page" : undefined}
         >
           <ProjectTile project={project} />
-          {project.name}
+          <span className="name" title={project.name}>
+            {project.name}
+          </span>
         </Link>
       ))}
     </nav>
@@ -70,7 +72,7 @@ export function Shell({ tools, children, ...props }: ShellProps) {
             trigger={
               <>
                 {open ? <ProjectTile project={open} /> : <GrowthMark status="tree" filled decorative />}
-                {open?.name ?? "JoTree"} <CaretDownIcon size={14} aria-hidden />
+                <span className="name">{open?.name ?? "JoTree"}</span> <CaretDownIcon size={14} aria-hidden />
               </>
             }
           >

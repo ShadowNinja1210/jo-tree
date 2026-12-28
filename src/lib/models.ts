@@ -8,6 +8,7 @@ const projectSchema = new mongoose.Schema(
     name: { type: String, required: true },
     description: { type: String, default: "" },
     repo: { type: String, default: "" }, // GitHub "owner/name", or empty
+    icon: String, // only when chosen by hand; otherwise it follows the name
     hue: { type: String, enum: HUES }, // its colour; projects made before this have none
     // Its own names for the columns. Only for display: tickets still store seed to tree.
     stageNames: { seed: String, sapling: String, growing: String, tree: String },
@@ -40,6 +41,20 @@ const commentSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
+// A file on a ticket. The file itself is in Vercel Blob at `pathname`.
+const attachmentSchema = new mongoose.Schema(
+  {
+    projectKey: { type: String, required: true, index: true },
+    ticketKey: { type: String, required: true, index: true },
+    name: { type: String, required: true },
+    type: { type: String, required: true },
+    size: { type: Number, required: true },
+    pathname: { type: String, required: true },
+    ready: { type: Boolean, default: false }, // false until the upload is confirmed
+  },
+  { timestamps: true },
+);
+
 // Wrong passwords from one address. MongoDB removes a row once it expires.
 const loginAttemptSchema = new mongoose.Schema({
   ip: { type: String, required: true, unique: true },
@@ -48,6 +63,7 @@ const loginAttemptSchema = new mongoose.Schema({
 });
 
 type LoginAttemptDoc = InferSchemaType<typeof loginAttemptSchema>;
+type AttachmentDoc = InferSchemaType<typeof attachmentSchema>;
 type CommentDoc = InferSchemaType<typeof commentSchema>;
 type ProjectDoc = InferSchemaType<typeof projectSchema>;
 type TicketDoc = InferSchemaType<typeof ticketSchema>;
@@ -58,6 +74,9 @@ export const Project =
 export const LoginAttempt =
   (mongoose.models.LoginAttempt as Model<LoginAttemptDoc>) ??
   mongoose.model("LoginAttempt", loginAttemptSchema);
+export const Attachment =
+  (mongoose.models.Attachment as Model<AttachmentDoc>) ??
+  mongoose.model("Attachment", attachmentSchema);
 export const Comment =
   (mongoose.models.Comment as Model<CommentDoc>) ?? mongoose.model("Comment", commentSchema);
 export const Ticket =

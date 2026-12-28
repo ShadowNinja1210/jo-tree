@@ -1,11 +1,19 @@
 import type { z } from "zod";
+import { removeAttachments } from "@/lib/attachment-cleanup";
 import { ApiError } from "@/lib/errors";
 import { type Hue, nextHue } from "@/lib/hues";
 import { Comment, Project, Ticket } from "@/lib/models";
+import { iconFromName } from "@/lib/project-icon";
 import type { newProject, projectChanges } from "@/lib/schemas";
 
 const hidden = "-_id -__v -lastTicketNumber";
 const notFound = () => new ApiError(404, "Project not found");
+
+/** Everything that reads a project gets the two characters to show. */
+const withIcon = <T extends { key: string; name: string; icon?: string | null }>(project: T) => ({
+  ...project,
+  icon: project.icon || iconFromName(project.name, project.key),
+});
 
 export async function listProjects() {
   const projects = await Project.find().select(hidden).sort({ key: 1 }).lean();
@@ -18,19 +26,21 @@ export async function listProjects() {
     used.push(hue);
     given.set(project.key, hue);
   }
-  return projects.map((project) => ({ ...project, hue: (project.hue ?? given.get(project.key)!) as Hue }));
+  return projects.map((project) => ({ ...withIcon(project), hue: (project.hue ?? given.get(project.key)!) as Hue }));
 }
 
 export async function getProject(key: string) {
   const project = await Project.findOne({ key: key.toUpperCase() }).select(hidden).lean();
   if (!project) throw notFound();
-  return project;
+  return withIcon(project);
 }
 
 export async function createProject(data: z.infer<typeof newProject>) {
   await Project.init(); // the unique index must exist before we rely on it
   try {
-    await Project.create({ ...data, hue: nextHue((await listProjects()).map(({ hue }) => hue)) });
+    // An icon that the name gives anyway is not stored, so it follows a rename.
+    const icon = data.icon === iconFromName(data.name, data.key) ? undefined : data.icon || undefined;
+    await Project.create({ ...data, icon, hue: nextHue((await listProjects()).map(({ hue }) => hue)) });
   } catch (error) {
     if ((error as { code?: number }).code === 11000) {
       throw new ApiError(409, `Project ${data.key} already exists`);
@@ -41,21 +51,25 @@ export async function createProject(data: z.infer<typeof newProject>) {
 }
 
 export async function updateProject(key: string, changes: z.infer<typeof projectChanges>) {
-  const project = await Project.findOneAndUpdate(
-    { key: key.toUpperCase() },
-    { $set: changes },
-    { returnDocument: "after" },
-  )
+  const { icon, ...rest } = changes;
+  let update: object = { $set: rest };
+  if (icon !== undefined) {
+    const name = rest.name ?? (await getProject(key)).name;
+    const fromName = !icon || icon === iconFromName(name, key.toUpperCase());
+    update = fromName ? { $set: rest, $unset: { icon: 1 } } : { $set: { ...rest, icon } };
+  }
+  const project = await Project.findOneAndUpdate({ key: key.toUpperCase() }, update, { returnDocument: "after" })
     .select(hidden)
     .lean();
   if (!project) throw notFound();
-  return project;
+  return withIcon(project);
 }
 
-/** Deletes the project and all of its tickets and comments. */
+/** Deletes the project and all of its tickets, comments and files. */
 export async function deleteProject(key: string) {
   const { deletedCount } = await Project.deleteOne({ key: key.toUpperCase() });
   if (!deletedCount) throw notFound();
   await Ticket.deleteMany({ projectKey: key.toUpperCase() });
   await Comment.deleteMany({ projectKey: key.toUpperCase() });
+  await removeAttachments({ projectKey: key.toUpperCase() });
 }

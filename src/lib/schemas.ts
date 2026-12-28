@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { FILE_LIMIT } from "@/lib/file-limits";
 import {
   STAGE_NAME_LIMIT,
   type StageNames,
@@ -19,6 +20,12 @@ const title = z
   .min(1, "A ticket needs a title.")
   .max(200, "A title can be up to 200 characters.");
 const description = z.string().max(20_000, "A description can be up to 20,000 characters.");
+// The tile's two characters. Empty goes back to the ones from the name.
+const icon = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .regex(/^$|^[\p{L}\p{N}]{2}$/u, "An icon is two letters or numbers.");
 // Goes into a GitHub URL, so only "owner/name" is allowed. A pasted repository link is trimmed to that.
 const repo = z
   .string()
@@ -43,10 +50,11 @@ export const newProject = z.strictObject({
   name,
   description: description.optional(),
   repo: repo.optional(),
+  icon: icon.optional(),
 });
 
 export const projectChanges = z
-  .strictObject({ name, description, repo, stageNames })
+  .strictObject({ name, description, repo, icon, stageNames })
   .partial()
   .refine(changesSomething, "Nothing to change.");
 
@@ -60,6 +68,20 @@ export const newComment = z.strictObject({
     .trim()
     .min(1, "Write a comment first.")
     .max(10_000, "A comment can be up to 10,000 characters."),
+});
+
+export const newAttachment = z.strictObject({
+  name: z.string().trim().min(1, "A file needs a name.").max(200, "A file name can be up to 200 characters."),
+  // A browser leaves this empty for a type it does not know.
+  type: z
+    .string()
+    .max(200)
+    .transform((value) => value.toLowerCase() || "application/octet-stream"),
+  size: z
+    .number()
+    .int()
+    .min(1, "That file is empty.")
+    .max(FILE_LIMIT, "A file can be up to 10 MB."),
 });
 
 export const ticketStatus = z.enum(TICKET_STATUSES, "Unknown status.");

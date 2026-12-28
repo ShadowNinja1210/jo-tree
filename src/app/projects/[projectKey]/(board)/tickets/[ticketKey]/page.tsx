@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BuildBadge } from "@/app/build-badge";
 import { GrowthMark } from "@/app/growth-mark";
+import { ProjectTile } from "@/app/shell";
+import { listAttachments } from "@/lib/attachments";
 import { requireSession } from "@/lib/auth";
 import { ticketBuild } from "@/lib/builds";
 import { listComments } from "@/lib/comments";
@@ -11,8 +13,9 @@ import { connectDatabase } from "@/lib/db";
 import { ApiError } from "@/lib/errors";
 import { stageName } from "@/lib/ticket-fields";
 import { getTicket } from "@/lib/tickets";
-import { loadProject } from "../../../data";
+import { loadProjects } from "../../../data";
 import { Activity } from "./activity";
+import { Attachments } from "./attachments";
 import { Comments } from "./comments";
 import { CommitSummary, Commits } from "./commits";
 import { CopyKey } from "./copy-key";
@@ -61,10 +64,12 @@ export default async function TicketPage({ params }: { params: Promise<Params> }
   });
   // /projects/AB/tickets/JT-1 is not an address.
   if (ticket.projectKey !== projectKey.toUpperCase()) notFound();
-  const [project, comments] = await Promise.all([
-    loadProject(ticket.projectKey),
+  const [projects, comments, attachments] = await Promise.all([
+    loadProjects(),
     listComments(ticket.key),
+    listAttachments(ticket.key),
   ]);
+  const project = projects.find((each) => each.key === ticket.projectKey)!;
   const { key, title, description, status, priority, type } = ticket;
 
   return (
@@ -72,10 +77,10 @@ export default async function TicketPage({ params }: { params: Promise<Params> }
     <TicketPanel key={key} projectKey={ticket.projectKey} label={`${key} ${title}`}>
       <header className="panel-head">
         <span className="crumb on-desktop">
-          <span className="project-tile" aria-hidden>
-            {project.key}
+          <ProjectTile project={project} />
+          <span className="name" title={project.name}>
+            {project.name}
           </span>
-          {project.name}
           <span aria-hidden>/</span>
         </span>
         <GrowthMark status={status} filled={comments.length > 0} label={stageName(status, project.stageNames)} />
@@ -91,6 +96,10 @@ export default async function TicketPage({ params }: { params: Promise<Params> }
             <h3>Description</h3>
             <InlineField ticketKey={key} name="description" label="Description" value={description} />
           </div>
+          <Attachments
+            ticketKey={key}
+            attachments={attachments.map(({ id, name, type, size }) => ({ id, name, type, size }))}
+          />
           <Activity
             commentCount={comments.length}
             // GitHub can be slow, so the rest of the ticket does not wait for it.
@@ -146,7 +155,7 @@ export default async function TicketPage({ params }: { params: Promise<Params> }
             </div>
           </dl>
           <div className="panel-side-foot">
-            <DeleteTicket ticketKey={key} comments={comments.length} />
+            <DeleteTicket ticketKey={key} comments={comments.length} files={attachments.length} />
           </div>
         </aside>
       </div>

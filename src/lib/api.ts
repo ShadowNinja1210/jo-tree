@@ -44,6 +44,7 @@ export function apiRoute<P = Record<string, never>>(
       if (!open) requireToken(request);
       await connectDatabase();
       const data = await handler(request, await context.params);
+      if (data instanceof Response) return data; // a file, sent as it is
       if (data === undefined) return new NextResponse(null, { status: 204 });
       return NextResponse.json(data, { status });
     } catch (error) {

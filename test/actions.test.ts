@@ -58,7 +58,7 @@ describe("web app actions", () => {
   it("returns readable errors and keeps what was typed", async () => {
     const result = await addProject({}, form({ key: "1", name: "x" }));
     expect(result.error).toContain("capitals");
-    expect(result.values).toEqual({ key: "1", name: "x", repo: "" });
+    expect(result.values).toEqual({ key: "1", name: "x", repo: "", icon: "" });
     expect(await moveTicket("JT-9", "tree")).toBe("Ticket not found");
     expect(await moveTicket("JT-9", "done")).toBe("Unknown status.");
   });
@@ -81,7 +81,7 @@ describe("settings", () => {
     await createBoard();
     const link = "https://github.com/me/app.git";
     expect(await saveProject("JT", {}, form({ name: " Jo Tree ", repo: link }))).toEqual({
-      saved: { name: "Jo Tree", repo: "me/app" },
+      saved: { name: "Jo Tree", repo: "me/app", icon: "JT" },
     });
     expect((await saveProject("JT", {}, form({ name: " ", repo: "" }))).error).toBe(
       "A project needs a name.",

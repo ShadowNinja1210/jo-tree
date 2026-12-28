@@ -33,7 +33,7 @@ export default async function ProjectLayout({
   return (
     <StageNamesProvider names={(project.stageNames ?? {}) as StageNames}>
       <Shell
-        projects={projects.map(({ key, name, hue }) => ({ key, name, hue }))}
+        projects={projects.map(({ key, name, icon, hue }) => ({ key, name, icon, hue }))}
         current={project.key}
         tools={
           // These read the search text from the address, which needs a Suspense boundary.
@@ -44,7 +44,7 @@ export default async function ProjectLayout({
       >
         <div className="project-head on-desktop">
           <ProjectTile project={{ ...project, hue }} large />
-          <h1>{project.name}</h1>
+          <h1 title={project.name}>{project.name}</h1>
           {project.repo ? (
             <a className="repo mono" href={`https://github.com/${project.repo}`} target="_blank" rel="noreferrer">
               <GithubLogoIcon size={16} aria-hidden />

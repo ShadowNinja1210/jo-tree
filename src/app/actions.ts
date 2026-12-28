@@ -3,17 +3,18 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { deleteAttachment, finishUpload, startUpload } from "@/lib/attachments";
 import { requireSession } from "@/lib/auth";
 import { addComment } from "@/lib/comments";
 import { connectDatabase } from "@/lib/db";
 import { ApiError } from "@/lib/errors";
 import { createProject, deleteProject, updateProject } from "@/lib/projects";
-import { newComment, newProject, newTicket, projectChanges, ticketChanges } from "@/lib/schemas";
+import { newAttachment, newComment, newProject, newTicket, projectChanges, ticketChanges } from "@/lib/schemas";
 import { type StageNames, TICKET_STATUSES } from "@/lib/ticket-fields";
 import { createTicket, deleteTicket, updateTicket } from "@/lib/tickets";
 
 /** `saved` is what Settings stored, which may be tidier than what was typed. */
-export type SettingsState = FormState & { saved?: { name: string; repo: string } };
+export type SettingsState = FormState & { saved?: { name: string; repo: string; icon: string } };
 
 export type StagesState = FormState & { saved?: StageNames };
 
@@ -42,23 +43,24 @@ export async function addProject(_state: FormState, form: FormData): Promise<For
     key: field(form, "key").trim().toUpperCase(),
     name: field(form, "name"),
     repo: field(form, "repo"),
+    icon: field(form, "icon"),
   };
   const error = await run(() => createProject(newProject.parse(values)));
   if (error) return { error, values };
   redirect(`/projects/${values.key}`); // straight to the new board
 }
 
-/** The name and repository in Settings. The key never changes. */
+/** The name, icon and repository in Settings. The key never changes. */
 export async function saveProject(
   projectKey: string,
   _state: SettingsState,
   form: FormData,
 ): Promise<SettingsState> {
-  const values = { name: field(form, "name"), repo: field(form, "repo") };
-  let saved: { name: string; repo: string } | undefined;
+  const values = { name: field(form, "name"), repo: field(form, "repo"), icon: field(form, "icon") };
+  let saved: SettingsState["saved"];
   const error = await run(async () => {
     const project = await updateProject(projectKey, projectChanges.parse(values));
-    saved = { name: project.name, repo: project.repo ?? "" };
+    saved = { name: project.name, repo: project.repo ?? "", icon: project.icon };
   });
   return error ? { error, values } : { saved };
 }
@@ -137,6 +139,23 @@ export async function postComment(
   const values = { body: field(form, "body") };
   const error = await run(() => addComment(ticketKey, newComment.parse(values)));
   return error ? { error, values } : {};
+}
+
+/** Step one of attaching a file: a link for the browser to send it to. */
+export async function startFile(ticketKey: string, file: { name: string; type: string; size: number }) {
+  let upload: { id: string; uploadUrl: string } | undefined;
+  const error = await run(async () => {
+    upload = await startUpload(ticketKey, newAttachment.parse(file));
+  });
+  return { error, upload };
+}
+
+export async function finishFile(ticketKey: string, id: string) {
+  return run(() => finishUpload(ticketKey, id));
+}
+
+export async function removeFile(ticketKey: string, id: string) {
+  return run(() => deleteAttachment(ticketKey, id));
 }
 
 export async function moveTicket(ticketKey: string, status: string) {
