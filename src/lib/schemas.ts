@@ -69,6 +69,24 @@ export const newComment = z.strictObject({
     .max(10_000, "A comment can be up to 10,000 characters."),
 });
 
+export const FILE_LIMIT = 10 * 1024 * 1024;
+// Below the free plan's 1 GB: going over it locks the whole store for 30 days.
+export const STORAGE_LIMIT = 900 * 1024 * 1024;
+
+export const newAttachment = z.strictObject({
+  name: z.string().trim().min(1, "A file needs a name.").max(200, "A file name can be up to 200 characters."),
+  // A browser leaves this empty for a type it does not know.
+  type: z
+    .string()
+    .max(200)
+    .transform((value) => value.toLowerCase() || "application/octet-stream"),
+  size: z
+    .number()
+    .int()
+    .min(1, "That file is empty.")
+    .max(FILE_LIMIT, "A file can be up to 10 MB."),
+});
+
 export const ticketStatus = z.enum(TICKET_STATUSES, "Unknown status.");
 
 export const newTicket = z.strictObject({
