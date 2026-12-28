@@ -1,15 +1,19 @@
-/* Colours from the JT-18 wireframes. Dark mode follows the system. */
+/*
+ * Neutral surfaces (JT-47). Green says go, here or done: Create, main buttons, links, focus,
+ * the open page and finished work. A choice that is on gets a bright outline instead.
+ * Dark mode follows the system.
+ */
 :root {
   color-scheme: light;
-  --bg: #f3f6f4;
+  --bg: #f4f5f5;
   --surface: #ffffff;
-  --text: #16211c;
-  --muted: #52605a;
+  --text: #1a1d1e;
+  --muted: #565d5f;
   --accent: #1f7a4d;
   --on-accent: #ffffff;
-  --border: #d5ddd8;
-  --border-input: #75837c;
-  --hover: #e6ede9;
+  --border: #d9dcdd;
+  --border-input: #7a8184;
+  --hover: #e9ebec;
   --error: #b3261e;
   --high: #a34e00;
   --low: #2a5ea8;
@@ -25,9 +29,9 @@
   --hue-teal: #17697a;
   --hue-slate: #4d5f6b;
 
-  --column: #e3eae6;
+  --column: #e6e8e9;
   --card: #ffffff;
-  --card-hover: #f1f5f3;
+  --card-hover: #eff1f1;
   --stage-seed: #8f5410;
   --stage-sapling: #586b10;
   --stage-growing: #15687f;
@@ -43,23 +47,24 @@
   --running-fill: #d8eff6;
   --failing-text: #8c1d17;
   --failing-fill: #fbe9e7;
-  --shadow-card: 0 0 0 1px rgb(22 33 28 / 6%), 0 1px 3px rgb(22 33 28 / 16%);
-  --shadow-lift: 0 0 0 1px rgb(22 33 28 / 8%), 0 8px 20px rgb(22 33 28 / 20%);
+  --shadow-card: 0 0 0 1px rgb(26 29 30 / 6%), 0 1px 3px rgb(26 29 30 / 16%);
+  --shadow-lift: 0 0 0 1px rgb(26 29 30 / 8%), 0 8px 20px rgb(26 29 30 / 20%);
 
   /* A field is cut into the surface. A button stands on it. */
-  --field: #f7faf8;
+  --field: #f8f9f9;
   --button: #ffffff;
-  --button-hover: #eef3f0;
-  --button-border: #a9b6af;
+  --button-hover: #f0f2f2;
+  --button-border: #adb3b5;
   --highlight: transparent;
-  --dip: rgb(22 33 28 / 9%);
-  --raise: 0 1px 2px rgb(22 33 28 / 16%);
+  --dip: rgb(26 29 30 / 9%);
+  --raise: 0 1px 2px rgb(26 29 30 / 16%);
   --dialog: #ffffff;
+  --backdrop: rgb(16 18 19 / 50%);
+  --shadow-dialog: 0 0 0 1px rgb(26 29 30 / 12%), 0 24px 64px rgb(0 0 0 / 50%);
 
   --radius: 6px;
   --radius-card: 10px;
-  --shadow-panel: 0 0 32px rgb(22 33 28 / 14%);
-  --shadow-float: 0 8px 24px rgb(22 33 28 / 18%);
+  --shadow-float: 0 8px 24px rgb(26 29 30 / 18%);
 
   /* Controls are 44px for touch, and tighter with a mouse (below). */
   --control: 2.75rem;
@@ -69,15 +74,15 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --bg: #0e1412;
-    --surface: #161e1a;
-    --text: #eaf1ed;
-    --muted: #a7b6ae;
+    --bg: #101211;
+    --surface: #17191a;
+    --text: #eceeed;
+    --muted: #a9b0ad;
     --accent: #5cc98f;
     --on-accent: #0c1a12;
-    --border: #2c3832;
-    --border-input: #7a8c82;
-    --hover: #232c28;
+    --border: #303537;
+    --border-input: #70797c;
+    --hover: #262a2c;
     --error: #ff8f85;
     --high: #f5a55a;
     --low: #8fb4e8;
@@ -93,9 +98,9 @@
     --hue-teal: #7cc7d6;
     --hue-slate: #a9bdc9;
 
-    --column: #18211d;
-    --card: #26322c;
-    --card-hover: #33423a;
+    --column: #191c1d;
+    --card: #24282a;
+    --card-hover: #2e3335;
     --stage-seed: #e0a458;
     --stage-sapling: #b5cc4f;
     --stage-growing: #5bb8d4;
@@ -111,17 +116,18 @@
     --running-fill: #14343f;
     --failing-text: #ff8f85;
     --failing-fill: #46201d;
-    --field: #0f1613;
-    --button: #34443c;
-    --button-hover: #40534a;
-    --button-border: #4d6057;
+    --field: #121415;
+    --button: #33383b;
+    --button-hover: #3e4447;
+    --button-border: #4d5558;
     --highlight: rgb(255 255 255 / 12%);
     --dip: rgb(0 0 0 / 50%);
     --raise: 0 1px 2px rgb(0 0 0 / 50%);
-    --dialog: #1c2621;
+    --dialog: #1f2224;
+    --backdrop: rgb(5 7 8 / 72%);
+    --shadow-dialog: 0 0 0 1px rgb(255 255 255 / 8%), 0 24px 64px rgb(0 0 0 / 50%);
     --shadow-card: inset 0 1px 0 rgb(255 255 255 / 5%), 0 1px 3px rgb(0 0 0 / 50%);
     --shadow-lift: inset 0 1px 0 rgb(255 255 255 / 7%), 0 8px 20px rgb(0 0 0 / 55%);
-    --shadow-panel: 0 0 32px rgb(0 0 0 / 50%);
     --shadow-float: 0 8px 24px rgb(0 0 0 / 55%);
   }
 }
@@ -861,9 +867,9 @@ button.hidden-trigger {
 
 /* A filter that is narrowing the board says so. */
 .filters select.on {
-  color: var(--stage-tree);
-  background: var(--tint-tree);
-  border-color: var(--accent);
+  background: var(--button-hover);
+  border-color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--text);
 }
 
 .project-tabs nav a {
@@ -1626,11 +1632,11 @@ dialog.sheet {
   background: var(--dialog);
   border: 0;
   border-radius: var(--radius-card) var(--radius-card) 0 0;
-  box-shadow: var(--shadow-float);
+  box-shadow: var(--shadow-dialog);
 }
 
 dialog.sheet::backdrop {
-  background: rgb(16 21 19 / 45%);
+  background: var(--backdrop);
 }
 
 .sheet-body {
@@ -1797,13 +1803,13 @@ dialog.panel {
   margin: 0 0 0 auto;
   padding: 0;
   color: var(--text);
-  background: var(--surface);
+  background: var(--dialog);
   border: 0;
-  box-shadow: var(--shadow-panel);
+  box-shadow: var(--shadow-dialog);
 }
 
 dialog.panel::backdrop {
-  background: rgb(16 21 19 / 25%);
+  background: var(--backdrop);
 }
 
 /* The header stays put; only the body below it scrolls. */
@@ -2067,8 +2073,9 @@ button.panel-close {
 }
 
 .activity-head button[aria-pressed="true"] {
-  color: var(--stage-tree);
-  background: var(--tint-tree);
+  color: var(--text);
+  background: var(--button);
+  box-shadow: inset 0 0 0 1px var(--button-border);
 }
 
 .activity ul {
@@ -2092,6 +2099,7 @@ button.panel-close {
 }
 
 .comment-form textarea {
+  min-height: 84px;
   padding-block: 10px;
   field-sizing: content;
   resize: none;
@@ -2187,45 +2195,29 @@ button.panel-close {
 }
 
 .pick-box {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 4px;
+  margin-block: 4px;
 }
 
-.priority-pick select,
-.type-pick select {
+/* The icon sits inside the select and brings the colour, so the word stays easy to read. */
+.pick-box .priority-mark,
+.pick-box .type-mark {
+  position: absolute;
+  left: 11px;
+  pointer-events: none;
+}
+
+.pick-box select {
+  width: 100%;
+  padding-left: 34px;
   font-weight: 500;
-  background: none;
-  border-color: transparent;
-  box-shadow: none;
 }
 
-.priority-pick select:hover,
-.type-pick select:hover {
-  border-color: var(--button-border);
-}
-
-.priority-pick.low .pick-box,
-.priority-pick.low select {
-  color: var(--low);
-}
-
-.priority-pick.high .pick-box,
-.priority-pick.high select {
-  color: var(--high);
-}
-
-.priority-pick.veryhigh .pick-box,
-.priority-pick.veryhigh select,
-.priority-pick.highest .pick-box,
-.priority-pick.highest select {
-  color: var(--error);
-}
-
-.priority-pick option,
-.type-pick option {
+.pick option {
   color: var(--text);
-  background: var(--surface);
+  background: var(--dialog);
 }
 
 a.build-link {
@@ -2282,15 +2274,16 @@ button.danger:hover:not(:disabled) {
   gap: 0.75rem;
   width: 100%;
   padding: 1.5rem;
-  background: var(--surface);
-  box-shadow: var(--shadow-panel);
+  background: var(--dialog);
+  /* The wide ring is the backdrop, so the page is dim before the ticket arrives. */
+  box-shadow: var(--shadow-dialog), 0 0 0 100vmax var(--backdrop);
 }
 
 .skeleton {
   display: block;
   height: 1rem;
   border-radius: var(--radius);
-  background: var(--hover);
+  background: var(--border);
 }
 
 .skeleton:first-child {
@@ -2305,10 +2298,6 @@ button.danger:hover:not(:disabled) {
     /* Keeps the scrollbar inside the rounded corners. */
     overflow: hidden;
     border-radius: var(--radius-card);
-  }
-
-  dialog.panel::backdrop {
-    background: rgb(16 21 19 / 50%);
   }
 
   .panel-loading {
@@ -2496,9 +2485,9 @@ button.primary kbd {
 }
 
 .form .types label:has(:checked) {
-  color: var(--stage-tree);
-  background: var(--tint-tree);
-  border-color: var(--accent);
+  background: var(--button-hover);
+  border-color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--text);
 }
 
 .types label:has(:focus-visible) {
