@@ -7,5 +7,5 @@ export function proxy(request: NextRequest) {
   return NextResponse.redirect(new URL("/login", request.url));
 }
 
-// The API has its own token check, and the login page must stay reachable.
-export const config = { matcher: ["/((?!api/|login$|_next/|favicon.ico).*)"] };
+// The API has its own token check. The login page and the icons must stay reachable.
+export const config = { matcher: ["/((?!api/|login$|_next/|favicon.ico|icon\\.svg$|apple-icon\\.png$).*)"] };
