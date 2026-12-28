@@ -80,6 +80,16 @@ describe("formatted text", () => {
     expect(markdown("```\nnever closed")).toEqual([{ kind: "code", text: "never closed" }]);
   });
 
+  it("keeps HTML as the words that were typed", () => {
+    const source = '<script>alert(1)</script> <img src=x onerror="alert(1)"> <a href="https://a.dev">no</a>';
+    const [block] = markdown(source);
+    expect(block.kind).toBe("paragraph");
+    // Only the address inside it is a link; every other character is still text.
+    const parts = block.kind === "paragraph" ? block.parts : [];
+    expect(parts.map((part) => part.kind)).toEqual(["text", "link", "text"]);
+    expect(parts.map((part) => (part.kind === "link" ? part.href : part.kind === "text" ? part.text : "")).join("")).toBe(source);
+  });
+
   it("ticks and unticks one line and keeps the rest", () => {
     const source = "## Wanted\r\n\r\n- [ ] one\r\n  - [x] two [x]\r\n- not a box";
     expect(setItem(source, 2, true)).toBe(source.replace("- [ ] one", "- [x] one"));
