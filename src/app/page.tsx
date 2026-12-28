@@ -14,7 +14,7 @@ export default async function Home() {
   await requireSession();
   await connectDatabase();
   const [projects, tickets] = await Promise.all([loadProjects(), listAllTickets()]);
-  const nav = projects.map(({ key, name, icon, hue }) => ({ key, name, icon, hue }));
+  const nav = projects.map(({ key, name, icon, image, hue }) => ({ key, name, icon, image, hue }));
 
   return (
     <Shell projects={nav}>

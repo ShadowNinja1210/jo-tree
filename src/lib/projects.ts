@@ -4,15 +4,22 @@ import { ApiError } from "@/lib/errors";
 import { type Hue, nextHue } from "@/lib/hues";
 import { Comment, Project, Ticket } from "@/lib/models";
 import { iconFromName } from "@/lib/project-icon";
+import { forgetImage } from "@/lib/project-image";
 import type { newProject, projectChanges } from "@/lib/schemas";
 
 const hidden = "-_id -__v -lastTicketNumber";
 const notFound = () => new ApiError(404, "Project not found");
 
-/** Everything that reads a project gets the two characters to show. */
-const withIcon = <T extends { key: string; name: string; icon?: string | null }>(project: T) => ({
+/**
+ * Everything that reads a project gets the two characters to show. A picture is given as the
+ * last part of its path, which is only good for telling one picture from the next.
+ */
+const withIcon = <T extends { key: string; name: string; icon?: string | null; image?: string | null }>(
+  project: T,
+) => ({
   ...project,
   icon: project.icon || iconFromName(project.name, project.key),
+  image: project.image?.split("/").pop(),
 });
 
 export async function listProjects() {
@@ -67,8 +74,9 @@ export async function updateProject(key: string, changes: z.infer<typeof project
 
 /** Deletes the project and all of its tickets, comments and files. */
 export async function deleteProject(key: string) {
-  const { deletedCount } = await Project.deleteOne({ key: key.toUpperCase() });
-  if (!deletedCount) throw notFound();
+  const deleted = await Project.findOneAndDelete({ key: key.toUpperCase() }).lean();
+  if (!deleted) throw notFound();
+  await forgetImage(deleted.image);
   await Ticket.deleteMany({ projectKey: key.toUpperCase() });
   await Comment.deleteMany({ projectKey: key.toUpperCase() });
   await removeAttachments({ projectKey: key.toUpperCase() });

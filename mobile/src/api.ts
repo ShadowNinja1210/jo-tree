@@ -1,5 +1,5 @@
 // The same API the website's server and the MCP server use.
-const BASE = process.env.EXPO_PUBLIC_API_URL ?? "https://jo-tree.vercel.app";
+export const BASE = process.env.EXPO_PUBLIC_API_URL ?? "https://jo-tree.vercel.app";
 
 export class ApiError extends Error {
   constructor(

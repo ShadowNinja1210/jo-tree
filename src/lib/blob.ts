@@ -1,4 +1,4 @@
-import { BlobNotFoundError, del, get, head, issueSignedToken, presignUrl } from "@vercel/blob";
+import { BlobNotFoundError, del, get, head, issueSignedToken, presignUrl, put } from "@vercel/blob";
 
 // The only file that talks to Vercel Blob. The store is private, so a file's address
 // alone opens nothing. Sign-in to the store comes from Vercel's environment.
@@ -36,4 +36,9 @@ export async function readStored(pathname: string) {
 
 export async function removeStored(pathnames: string[]) {
   if (pathnames.length) await del(pathnames);
+}
+
+/** For small files that the server already holds. */
+export async function storeFile(pathname: string, bytes: Buffer, contentType: string) {
+  await put(pathname, bytes, { access: "private", contentType });
 }

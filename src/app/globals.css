@@ -622,6 +622,19 @@ button.brand,
   max-width: 100%;
 }
 
+.project-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.image-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .project-tile.large {
   width: 32px;
   height: 32px;

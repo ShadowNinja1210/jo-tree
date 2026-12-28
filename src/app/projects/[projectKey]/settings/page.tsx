@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { requireSession } from "@/lib/auth";
 import type { StageNames } from "@/lib/ticket-fields";
-import { loadProject, loadTickets } from "../data";
+import { loadProject, loadProjects, loadTickets } from "../data";
 import { DeleteProject } from "../delete-project";
+import { ImageForm } from "../image-form";
 import { ProjectForm } from "../project-form";
 import { KeySwitch } from "../shortcuts";
 import { StageForm } from "../stage-form";
@@ -19,12 +20,20 @@ export default async function SettingsPage({ params }: Props) {
   await requireSession();
   const project = await loadProject(projectKey);
   const tickets = await loadTickets(project.key);
+  // The list is what knows the colour of a project made before colours were stored.
+  const { hue } = (await loadProjects()).find((each) => each.key === project.key)!;
 
   return (
     <main className="settings">
       <section>
         {/* A new form for each project, so one project's typing never shows on another. */}
         <ProjectForm key={project.key} projectKey={project.key} name={project.name} icon={project.icon} repo={project.repo ?? ""} />
+      </section>
+      <section>
+        <ImageForm
+          key={project.key}
+          project={{ key: project.key, name: project.name, icon: project.icon, image: project.image, hue }}
+        />
       </section>
       <section>
         <StageForm key={project.key} projectKey={project.key} names={(project.stageNames ?? {}) as StageNames} />

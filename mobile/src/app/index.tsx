@@ -1,9 +1,9 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { FlatList, Image, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PRIORITY_NAMES, stageHint, type StageNames, stageName, TICKET_STATUSES, type TicketPriority, type TicketStatus, type TicketType } from "../../../src/lib/ticket-fields";
-import { ApiError, request } from "../api";
+import { ApiError, BASE, request } from "../api";
 import { Icon, PriorityShape } from "../icons";
 import { useSession } from "../session";
 import { type Theme, useTheme } from "../theme";
@@ -18,7 +18,7 @@ type Ticket = {
   type: TicketType;
   updatedAt: string;
 };
-type Project = { key: string; name: string; icon: string; hue: keyof Theme["hues"]; repo?: string; stageNames?: StageNames };
+type Project = { key: string; name: string; icon: string; image?: string; hue: keyof Theme["hues"]; repo?: string; stageNames?: StageNames };
 type Found = Project & { tickets: Ticket[] };
 
 const IN_PROGRESS_LIMIT = 5;
@@ -99,7 +99,17 @@ export default function Projects() {
         >
           <View style={styles.top}>
             <View style={[styles.tile, { backgroundColor: theme.hues[item.hue] ?? theme.accent }]}>
-              <Text style={[styles.tileText, { color: theme.onAccent }]}>{item.icon}</Text>
+              {item.image ? (
+                <Image
+                  style={styles.picture}
+                  source={{
+                    uri: `${BASE}/api/projects/${item.key}/image?v=${item.image}`,
+                    headers: { authorization: `Bearer ${token}` },
+                  }}
+                />
+              ) : (
+                <Text style={[styles.tileText, { color: theme.onAccent }]}>{item.icon}</Text>
+              )}
             </View>
             <View style={styles.who}>
               <Text numberOfLines={1} style={[styles.name, { color: theme.text }]}>
@@ -197,7 +207,8 @@ const styles = StyleSheet.create({
   working: { alignSelf: "stretch", gap: 8, marginBottom: 12 },
   row: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 52, padding: 12, borderRadius: 10, borderWidth: 1 },
   rowTitle: { flex: 1, fontSize: 16 },
-  tile: { width: 44, height: 44, borderRadius: 6, alignItems: "center", justifyContent: "center" },
+  tile: { width: 44, height: 44, borderRadius: 6, overflow: "hidden", alignItems: "center", justifyContent: "center" },
+  picture: { width: "100%", height: "100%" },
   tileText: { fontWeight: "700" },
   who: { flex: 1, gap: 2 },
   name: { fontSize: 18, fontWeight: "600" },
