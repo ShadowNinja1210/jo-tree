@@ -21,6 +21,7 @@ import { request } from "../../api";
 import { Icon, type IconName, PriorityShape } from "../../icons";
 import { useProblemText, useSession } from "../../session";
 import { Choice, Sheet } from "../../sheet";
+import { Loading, Sk, SkLine } from "../../skeleton";
 import { useTheme } from "../../theme";
 import { typeName } from "../../words";
 
@@ -36,7 +37,8 @@ type Activity = {
 const card = (ticket: Ticket): Card => ({ ...ticket, comments: 0, files: 0, updatedAt: Date.parse(ticket.updatedAt) });
 
 export default function Board() {
-  const { projectKey } = useLocalSearchParams<{ projectKey: string }>();
+  // The list it was opened from passes the name, so the heading does not start as the key.
+  const { projectKey, name: known } = useLocalSearchParams<{ projectKey: string; name?: string }>();
   const { token } = useSession();
   const problemText = useProblemText();
   const router = useRouter();
@@ -127,7 +129,7 @@ export default function Board() {
 
   return (
     <View style={styles.screen}>
-      <Stack.Screen options={{ title: project?.name ?? projectKey }} />
+      <Stack.Screen options={{ title: project?.name ?? known ?? projectKey }} />
 
       <View
         accessibilityRole="tablist"
@@ -147,7 +149,11 @@ export default function Board() {
               <Text numberOfLines={1} style={[styles.tabName, { color }]}>
                 {name(status)}
               </Text>
-              <Text style={{ color: theme.muted }}>{cards?.filter((each) => each.status === status).length ?? " "}</Text>
+              {cards ? (
+                <Text style={{ color: theme.muted }}>{cards.filter((each) => each.status === status).length}</Text>
+              ) : (
+                <SkLine w={16} />
+              )}
             </Pressable>
           );
         })}
@@ -172,9 +178,7 @@ export default function Board() {
           ) : undefined
         }
         ListEmptyComponent={
-          error && !cards ? undefined : (
-            <Text style={{ color: theme.muted }}>{cards ? "Nothing here." : "Loading tickets"}</Text>
-          )
+          cards ? <Text style={{ color: theme.muted }}>Nothing here.</Text> : error ? undefined : <CardsSkeleton />
         }
         renderItem={({ item }) => (
           <View
@@ -186,7 +190,9 @@ export default function Board() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`Open ${item.key} ${item.title}`}
-              onPress={() => router.push({ pathname: "/tickets/[ticketKey]", params: { ticketKey: item.key } })}
+              onPress={() =>
+                router.push({ pathname: "/tickets/[ticketKey]", params: { ticketKey: item.key, title: item.title } })
+              }
               style={StyleSheet.absoluteFill}
             />
             <Text pointerEvents="none" style={[styles.title, { color: theme.text }]}>
@@ -253,6 +259,32 @@ export default function Board() {
         <NewTicket stage={name(tab)} close={() => setCreating(false)} create={(ticket) => create(tab, ticket)} />
       )}
     </View>
+  );
+}
+
+/** The first column's cards, before they have arrived. */
+function CardsSkeleton() {
+  const theme = useTheme();
+  const box = { backgroundColor: theme.surface, borderColor: theme.border, borderLeftColor: theme.skeleton };
+
+  return (
+    <Loading what="tickets">
+      <View style={styles.waiting}>
+        {/* The line saying what the stage means, which sits above its cards. */}
+        <SkLine w={72} line={19} />
+        {(["80%", "55%", "70%"] as const).map((width) => (
+          <View key={width} style={[styles.card, box]}>
+            <SkLine w={width} line={22} h={14} />
+            <View style={[styles.meta, styles.button]}>
+              <Sk w={20} h={20} />
+              <Sk w={64} />
+              <View style={styles.marks} />
+              <Sk w={40} />
+            </View>
+          </View>
+        ))}
+      </View>
+    </Loading>
   );
 }
 
@@ -393,6 +425,7 @@ const styles = StyleSheet.create({
   tab: { flex: 1, minHeight: 56, alignItems: "center", paddingVertical: 8, paddingHorizontal: 4, borderBottomWidth: 3 },
   tabName: { fontWeight: "600" },
   list: { padding: 16, gap: 12 },
+  waiting: { gap: 12 },
   head: { gap: 4 },
   card: { paddingTop: 12, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderLeftWidth: 4 },
   title: { fontSize: 16, fontWeight: "600" },
