@@ -136,14 +136,14 @@ export function InlineField({ ticketKey, name, label, value }: FieldProps) {
 
 type ReadingProps = { source: string; edit: () => void; change: (next: string) => void };
 
-/** Boxes that can be ticked. A click on the words, or the pencil, edits the text. */
+/** Links open and boxes tick. A click on the other words, or the pencil, edits the text. */
 function Reading({ source, edit, change }: ReadingProps) {
   return (
     <div
       className="md reading"
       onClick={(event) => {
-        // Not a click that ticks a box, or the end of a selection.
-        if ((event.target as Element).closest("button, label")) return;
+        // Not a click on a link or a box, or the end of a selection.
+        if ((event.target as Element).closest("a, button, label")) return;
         if (!window.getSelection()?.toString()) edit();
       }}
     >
