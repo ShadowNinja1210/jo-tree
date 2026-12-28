@@ -2,25 +2,32 @@
 
 import { useActionState, useState } from "react";
 import { saveProject, type SettingsState } from "@/app/actions";
+import { iconFromName } from "@/lib/project-icon";
 
-type Props = { projectKey: string; name: string; repo: string };
+type Props = { projectKey: string; name: string; icon: string; repo: string };
 
-export function ProjectForm({ projectKey, name, repo }: Props) {
-  const [values, setValues] = useState({ name, repo });
-  const [stored, setStored] = useState({ name, repo });
+export function ProjectForm({ projectKey, name, icon, repo }: Props) {
+  // An icon of null is the one the name gives, so it follows the name as it is typed.
+  const read = (project: { name: string; icon: string; repo: string }) => ({
+    name: project.name,
+    repo: project.repo,
+    icon: project.icon === iconFromName(project.name, projectKey) ? null : project.icon,
+  });
+  const [values, setValues] = useState(() => read({ name, icon, repo }));
+  const [stored, setStored] = useState(() => read({ name, icon, repo }));
   const [state, action, pending] = useActionState(
     async (previous: SettingsState, form: FormData) => {
       const next = await saveProject(projectKey, previous, form);
       // Show what was stored, such as a pasted link trimmed to owner/name.
       if (next.saved) {
-        setValues(next.saved);
-        setStored(next.saved);
+        setValues(read(next.saved));
+        setStored(read(next.saved));
       }
       return next;
     },
     {},
   );
-  const changed = values.name !== stored.name || values.repo !== stored.repo;
+  const changed = values.name !== stored.name || values.repo !== stored.repo || values.icon !== stored.icon;
   const set = (field: "name" | "repo") => (event: { target: { value: string } }) =>
     setValues((old) => ({ ...old, [field]: event.target.value }));
 
@@ -31,6 +38,24 @@ export function ProjectForm({ projectKey, name, repo }: Props) {
         Name
         <input name="name" required maxLength={100} autoComplete="off" value={values.name} onChange={set("name")} />
       </label>
+      <label>
+        Icon
+        <input
+          name="icon"
+          className="mono short"
+          maxLength={2}
+          autoComplete="off"
+          autoCapitalize="characters"
+          spellCheck={false}
+          aria-describedby="icon-hint"
+          value={values.icon ?? iconFromName(values.name, projectKey)}
+          onChange={(event) => setValues((old) => ({ ...old, icon: event.target.value.toUpperCase() }))}
+          onBlur={() => setValues((old) => ({ ...old, icon: old.icon || null }))}
+        />
+      </label>
+      <p id="icon-hint" className="hint">
+        Two letters or numbers on the project’s tile. Leave it empty to follow the name.
+      </p>
       <label>
         Key
         <input className="mono short" value={projectKey} disabled aria-describedby="key-fixed" />

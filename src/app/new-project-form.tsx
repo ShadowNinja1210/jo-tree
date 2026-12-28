@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { iconFromName } from "@/lib/project-icon";
 import { keyProblem, suggestKey } from "@/lib/project-key";
 import { addProject } from "./actions";
 import type { NavProject } from "./shell";
@@ -13,7 +14,9 @@ export function NewProjectForm({ projects, onCancel }: Props) {
   const [name, setName] = useState("");
   const [typed, setTyped] = useState("");
   const [repo, setRepo] = useState("");
+  const [chosen, setChosen] = useState<string | null>(null); // null follows the name
   const key = typed || suggestKey(name, projects);
+  const icon = chosen ?? iconFromName(name, key);
   // While the server is creating it, the list may already hold the new key.
   const problem = key && !pending ? keyProblem(key, projects) : undefined;
 
@@ -21,7 +24,7 @@ export function NewProjectForm({ projects, onCancel }: Props) {
     <form action={action} className="form">
       <div className="key-preview" aria-live="polite">
         <span className="project-tile large" aria-hidden>
-          {key.slice(0, 3) || "?"}
+          {icon || "?"}
         </span>
         <span>
           <strong>{name.trim() || "Your project"}</strong>
@@ -62,6 +65,24 @@ export function NewProjectForm({ projects, onCancel }: Props) {
       </p>
       <p id="key-problem" role="alert" className="down">
         {problem}
+      </p>
+      <label>
+        Icon
+        <input
+          name="icon"
+          className="mono short"
+          maxLength={2}
+          autoComplete="off"
+          autoCapitalize="characters"
+          spellCheck={false}
+          aria-describedby="icon-hint"
+          value={icon}
+          onChange={(event) => setChosen(event.target.value.toUpperCase())}
+          onBlur={() => setChosen((value) => value || null)}
+        />
+      </label>
+      <p id="icon-hint" className="hint">
+        Two letters or numbers on the project’s tile. You can change it later.
       </p>
       <details>
         <summary>Connect a GitHub repository</summary>
