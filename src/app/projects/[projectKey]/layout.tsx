@@ -33,7 +33,7 @@ export default async function ProjectLayout({
   return (
     <StageNamesProvider names={(project.stageNames ?? {}) as StageNames}>
       <Shell
-        projects={projects.map(({ key, name, icon, hue }) => ({ key, name, icon, hue }))}
+        projects={projects.map(({ key, name, icon, image, hue }) => ({ key, name, icon, image, hue }))}
         current={project.key}
         tools={
           // These read the search text from the address, which needs a Suspense boundary.

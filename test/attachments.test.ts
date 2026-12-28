@@ -17,6 +17,7 @@ vi.mock("@/lib/blob", () => ({
   storedSize: async (pathname: string) => store.get(pathname)?.length ?? null,
   readStored: async (pathname: string) =>
     store.has(pathname) ? new Response(store.get(pathname)).body : null,
+  storeFile: async (pathname: string, bytes: Buffer) => void store.set(pathname, bytes.toString()),
   removeStored: async (pathnames: string[]) => {
     if (broken.remove) throw new Error("store unreachable");
     pathnames.forEach((pathname) => store.delete(pathname));

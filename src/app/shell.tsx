@@ -10,7 +10,7 @@ import { NewProject } from "./new-project";
 import { ShortcutKeys } from "./projects/[projectKey]/shortcuts";
 import { Toaster } from "./projects/[projectKey]/toast";
 
-export type NavProject = { key: string; name: string; icon: string; hue: Hue };
+export type NavProject = { key: string; name: string; icon: string; image?: string; hue: Hue };
 /** `current` is the open project's key, or nothing on the projects page. */
 type NavProps = { projects: NavProject[]; current?: string };
 /** `tools` is the middle of the top bar. */
@@ -19,7 +19,13 @@ type ShellProps = NavProps & { tools?: ReactNode; children: ReactNode };
 export function ProjectTile({ project, large }: { project: NavProject; large?: boolean }) {
   return (
     <span className={large ? "project-tile large" : "project-tile"} data-hue={project.hue} aria-hidden>
-      {project.icon}
+      {project.image ? (
+        // The file needs the sign-in cookie, so Next cannot resize it on the server.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={`/projects/${project.key}/image?v=${project.image}`} alt="" />
+      ) : (
+        project.icon
+      )}
     </span>
   );
 }

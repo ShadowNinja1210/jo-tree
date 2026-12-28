@@ -8,6 +8,7 @@ import { requireSession } from "@/lib/auth";
 import { addComment } from "@/lib/comments";
 import { connectDatabase } from "@/lib/db";
 import { ApiError } from "@/lib/errors";
+import { removeProjectImage, setProjectImage } from "@/lib/project-image";
 import { createProject, deleteProject, updateProject } from "@/lib/projects";
 import { newAttachment, newComment, newProject, newTicket, projectChanges, ticketChanges } from "@/lib/schemas";
 import { type StageNames, TICKET_STATUSES } from "@/lib/ticket-fields";
@@ -63,6 +64,19 @@ export async function saveProject(
     saved = { name: project.name, repo: project.repo ?? "", icon: project.icon };
   });
   return error ? { error, values } : { saved };
+}
+
+/** The picture in Settings, already cropped by the browser. */
+export async function saveImage(projectKey: string, form: FormData) {
+  return run(async () => {
+    const file = form.get("image");
+    if (!(file instanceof Blob)) throw new ApiError(400, "Choose an image.");
+    await setProjectImage(projectKey, Buffer.from(await file.arrayBuffer()));
+  });
+}
+
+export async function removeImage(projectKey: string) {
+  return run(() => removeProjectImage(projectKey));
 }
 
 /** The column names in Settings. An empty box goes back to the default. */
