@@ -38,6 +38,18 @@ describe("projects API", () => {
     expect((await call(all.GET)).data[0].icon).toBe("JO");
   });
 
+  it("puts a project in a group and takes it out again", async () => {
+    const created = await create({ key: "JT", name: "JoTree" });
+    expect(created.data.group).toBeUndefined();
+    expect((await create({ key: "SLB", name: "Bulb", group: " IOT " })).data.group).toBe("IOT");
+
+    const change = (body: object) => call(one.PATCH, { method: "PATCH", params, body });
+    expect((await change({ group: "iot" })).data.group).toBe("IOT"); // joins the one that is there
+    expect((await change({ name: "Tree" })).data.group).toBe("IOT");
+    expect((await change({ group: "" })).data.group).toBeUndefined();
+    expect((await change({ group: "x".repeat(41) })).status).toBe(400);
+  });
+
   it("rejects bad input and duplicate keys", async () => {
     expect((await create({ key: "jt", name: "x" })).status).toBe(400);
     expect((await create({ key: "JT" })).status).toBe(400);

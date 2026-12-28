@@ -26,6 +26,8 @@ const icon = z
   .trim()
   .toUpperCase()
   .regex(/^$|^[\p{L}\p{N}]{2}$/u, "An icon is two letters or numbers.");
+// Projects with the same one are listed together. Empty takes a project out of its group.
+const group = z.string().trim().max(40, "A group name can be up to 40 characters.");
 // Goes into a GitHub URL, so only "owner/name" is allowed. A pasted repository link is trimmed to that.
 const repo = z
   .string()
@@ -51,10 +53,11 @@ export const newProject = z.strictObject({
   description: description.optional(),
   repo: repo.optional(),
   icon: icon.optional(),
+  group: group.optional(),
 });
 
 export const projectChanges = z
-  .strictObject({ name, description, repo, icon, stageNames })
+  .strictObject({ name, description, repo, icon, group, stageNames })
   .partial()
   .refine(changesSomething, "Nothing to change.");
 

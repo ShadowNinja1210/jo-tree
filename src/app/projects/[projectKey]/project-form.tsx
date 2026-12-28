@@ -3,18 +3,20 @@
 import { useActionState, useState } from "react";
 import { saveProject, type SettingsState } from "@/app/actions";
 import { iconFromName } from "@/lib/project-icon";
+import { GroupField } from "../../group-field";
 
-type Props = { projectKey: string; name: string; icon: string; repo: string };
+type Props = { projectKey: string; name: string; icon: string; repo: string; group: string; groups: string[] };
 
-export function ProjectForm({ projectKey, name, icon, repo }: Props) {
+export function ProjectForm({ projectKey, name, icon, repo, group, groups }: Props) {
   // An icon of null is the one the name gives, so it follows the name as it is typed.
-  const read = (project: { name: string; icon: string; repo: string }) => ({
+  const read = (project: { name: string; icon: string; repo: string; group?: string }) => ({
     name: project.name,
+    group: project.group ?? "",
     repo: project.repo,
     icon: project.icon === iconFromName(project.name, projectKey) ? null : project.icon,
   });
-  const [values, setValues] = useState(() => read({ name, icon, repo }));
-  const [stored, setStored] = useState(() => read({ name, icon, repo }));
+  const [values, setValues] = useState(() => read({ name, icon, repo, group }));
+  const [stored, setStored] = useState(() => read({ name, icon, repo, group }));
   const [state, action, pending] = useActionState(
     async (previous: SettingsState, form: FormData) => {
       const next = await saveProject(projectKey, previous, form);
@@ -27,8 +29,8 @@ export function ProjectForm({ projectKey, name, icon, repo }: Props) {
     },
     {},
   );
-  const changed = values.name !== stored.name || values.repo !== stored.repo || values.icon !== stored.icon;
-  const set = (field: "name" | "repo") => (event: { target: { value: string } }) =>
+  const changed = (["name", "repo", "icon", "group"] as const).some((field) => values[field] !== stored[field]);
+  const set = (field: "name" | "repo" | "group") => (event: { target: { value: string } }) =>
     setValues((old) => ({ ...old, [field]: event.target.value }));
 
   return (
@@ -63,6 +65,7 @@ export function ProjectForm({ projectKey, name, icon, repo }: Props) {
       <p id="key-fixed" className="hint">
         Every ticket starts with it, so it cannot be changed.
       </p>
+      <GroupField groups={groups} hintId="group-hint" value={values.group} onChange={set("group")} />
       <label>
         GitHub repository
         <input

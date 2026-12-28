@@ -3,7 +3,7 @@ import Link from "next/link";
 import { TICKET_STATUSES } from "@/lib/ticket-fields";
 import { GrowthMark } from "./growth-mark";
 import { rememberedProjects } from "./nav-memory";
-import { ProjectTile } from "./shell";
+import { ProjectLinks } from "./shell";
 import { Loading, Sk, SkLine } from "./skeleton";
 
 const NAV_WIDTHS = [96, 64, 88, 72, 120, 80, 104, 68];
@@ -53,16 +53,7 @@ export function ShellSkeleton({ current, children }: { current?: string; childre
             </Link>
             <div className="nav-heading">Projects</div>
             {projects
-              ? projects.map((project) => (
-                  <Link
-                    key={project.key}
-                    href={`/projects/${project.key}`}
-                    aria-current={project.key === current ? "page" : undefined}
-                  >
-                    <ProjectTile project={project} />
-                    <span className="name">{project.name}</span>
-                  </Link>
-                ))
+              ? <ProjectLinks projects={projects} current={current} />
               : NAV_WIDTHS.map((width) => (
                   <span key={width} className="sk-nav" aria-hidden>
                     <Sk w={24} h={24} r={5} />
@@ -218,6 +209,7 @@ export function SettingsSkeleton() {
             {field("Name", "100%")}
             {field("Icon", 144, "Two letters or numbers on the project’s tile. Leave it empty to follow the name.")}
             {field("Key", 144, "Every ticket starts with it, so it cannot be changed.")}
+            {field("Group", "100%", "Projects in the same group are listed together, such as IOT. Leave it empty for none.")}
             {field("GitHub repository", "100%", "Commits and build status on tickets come from here. Leave it empty for none.")}
             <div className="buttons">
               <span className="sk sk-button" />

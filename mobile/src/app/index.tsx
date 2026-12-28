@@ -1,9 +1,11 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
+import { byGroup } from "../../../src/lib/groups";
 import { FlatList, Image, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PRIORITY_NAMES, stageHint, type StageNames, stageName, TICKET_STATUSES, type TicketPriority, type TicketStatus, type TicketType } from "../../../src/lib/ticket-fields";
 import { ApiError, BASE, request } from "../api";
+import { useClosedGroups } from "../closed-groups";
 import { Icon, PriorityShape } from "../icons";
 import { useSession } from "../session";
 import { Loading, Sk, SkLine } from "../skeleton";
@@ -19,8 +21,10 @@ type Ticket = {
   type: TicketType;
   updatedAt: string;
 };
-type Project = { key: string; name: string; icon: string; image?: string; hue: keyof Theme["hues"]; repo?: string; stageNames?: StageNames };
+type Project = { key: string; name: string; icon: string; image?: string; hue: keyof Theme["hues"]; repo?: string; stageNames?: StageNames; group?: string };
 type Found = Project & { tickets: Ticket[] };
+/** A line of the list: the heading of a group, or a project, in a group or on its own. */
+type Row = { group: string; count: number } | { project: Found; grouped: boolean };
 
 const IN_PROGRESS_LIMIT = 5;
 
@@ -32,6 +36,7 @@ export default function Projects() {
   const [projects, setProjects] = useState<Found[]>();
   const [error, setError] = useState<string>();
   const [refreshing, setRefreshing] = useState(false);
+  const [closed, toggle] = useClosedGroups();
 
   const load = useCallback(async () => {
     try {
@@ -71,10 +76,19 @@ export default function Projects() {
     setRefreshing(false);
   }
 
+  const { groups, alone } = byGroup(projects ?? []);
+  const rows: Row[] = [
+    ...groups.flatMap(({ name, projects }) => [
+      { group: name, count: projects.length },
+      ...(closed.includes(name) ? [] : projects.map((project) => ({ project, grouped: true }))),
+    ]),
+    ...alone.map((project) => ({ project, grouped: false })),
+  ];
+
   return (
     <FlatList
-      data={projects ?? []}
-      keyExtractor={(project) => project.key}
+      data={rows}
+      keyExtractor={(row) => ("group" in row ? `group ${row.group}` : row.project.key)}
       contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 16 }]}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
       ListHeaderComponent={
@@ -91,44 +105,70 @@ export default function Projects() {
           <ProjectsSkeleton />
         )
       }
-      renderItem={({ item }) => (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() =>
-            router.push({ pathname: "/projects/[projectKey]", params: { projectKey: item.key, name: item.name } })
-          }
-          style={({ pressed }) => [
-            styles.card,
-            { backgroundColor: theme.surface, borderColor: pressed ? theme.accent : theme.border },
-          ]}
-        >
-          <View style={styles.top}>
-            <View style={[styles.tile, { backgroundColor: theme.hues[item.hue] ?? theme.accent }]}>
-              {item.image ? (
-                <Image
-                  style={styles.picture}
-                  source={{
-                    uri: `${BASE}/api/projects/${item.key}/image?v=${item.image}`,
-                    headers: { authorization: `Bearer ${token}` },
-                  }}
-                />
-              ) : (
-                <Text style={[styles.tileText, { color: theme.onAccent }]}>{item.icon}</Text>
-              )}
-            </View>
-            <View style={styles.who}>
-              <Text numberOfLines={1} style={[styles.name, { color: theme.text }]}>
-                {item.name}
+      renderItem={({ item: row }) => {
+        if ("group" in row) {
+          const open = !closed.includes(row.group);
+          const size = row.count === 1 ? "1 project" : `${row.count} projects`;
+          return (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${row.group}, ${size}`}
+              accessibilityState={{ expanded: open }}
+              onPress={() => toggle(row.group)}
+              style={styles.group}
+            >
+              <View style={open && styles.turned}>
+                <Icon name="next" color={theme.muted} size={20} />
+              </View>
+              <Text numberOfLines={1} style={[styles.name, styles.groupName, { color: theme.text }]}>
+                {row.group}
               </Text>
-              <Text style={{ color: theme.muted }}>
-                {item.tickets.length === 1 ? "1 ticket" : `${item.tickets.length} tickets`}
-              </Text>
+              <Text style={{ color: theme.muted }}>{size}</Text>
+            </Pressable>
+          );
+        }
+        const item = row.project;
+        return (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() =>
+              router.push({ pathname: "/projects/[projectKey]", params: { projectKey: item.key, name: item.name } })
+            }
+            style={({ pressed }) => [
+              styles.card,
+              { backgroundColor: theme.surface, borderColor: pressed ? theme.accent : theme.border },
+              // Set in from the edge, so it reads as part of the group above.
+              row.grouped && styles.grouped,
+            ]}
+          >
+            <View style={styles.top}>
+              <View style={[styles.tile, { backgroundColor: theme.hues[item.hue] ?? theme.accent }]}>
+                {item.image ? (
+                  <Image
+                    style={styles.picture}
+                    source={{
+                      uri: `${BASE}/api/projects/${item.key}/image?v=${item.image}`,
+                      headers: { authorization: `Bearer ${token}` },
+                    }}
+                  />
+                ) : (
+                  <Text style={[styles.tileText, { color: theme.onAccent }]}>{item.icon}</Text>
+                )}
+              </View>
+              <View style={styles.who}>
+                <Text numberOfLines={1} style={[styles.name, { color: theme.text }]}>
+                  {item.name}
+                </Text>
+                <Text style={{ color: theme.muted }}>
+                  {item.tickets.length === 1 ? "1 ticket" : `${item.tickets.length} tickets`}
+                </Text>
+              </View>
+              <Icon name="next" color={theme.muted} size={20} />
             </View>
-            <Icon name="next" color={theme.muted} size={20} />
-          </View>
-          <Stages project={item} />
-        </Pressable>
-      )}
+            <Stages project={item} />
+          </Pressable>
+        );
+      }}
       ListFooterComponent={
         <View style={styles.foot}>
           {!!projects?.length && (
@@ -246,6 +286,10 @@ function Stages({ project }: { project: Found }) {
 const styles = StyleSheet.create({
   list: { padding: 16, gap: 12 },
   waiting: { gap: 12 },
+  group: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 44 },
+  groupName: { flex: 1 },
+  turned: { transform: [{ rotate: "90deg" }] },
+  grouped: { marginLeft: 16 },
   card: { gap: 12, padding: 16, borderRadius: 10, borderWidth: 1 },
   top: { flexDirection: "row", alignItems: "center", gap: 12 },
   bar: { flexDirection: "row", gap: 2, height: 6, borderRadius: 3, overflow: "hidden" },

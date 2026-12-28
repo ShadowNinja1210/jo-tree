@@ -77,6 +77,14 @@ describe("web app actions", () => {
 });
 
 describe("settings", () => {
+  it("saves the group, and keeps it when the form does not send one", async () => {
+    await createBoard();
+    const values = { name: "JoTree", repo: "" };
+    expect((await saveProject("JT", {}, form({ ...values, group: "IOT" }))).saved?.group).toBe("IOT");
+    expect((await saveProject("JT", {}, form(values))).saved?.group).toBe("IOT");
+    expect((await saveProject("JT", {}, form({ ...values, group: "" }))).saved?.group).toBeUndefined();
+  });
+
   it("renames a project and tidies a pasted repository link", async () => {
     await createBoard();
     const link = "https://github.com/me/app.git";

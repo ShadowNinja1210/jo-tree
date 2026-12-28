@@ -539,7 +539,7 @@ button.add {
   gap: 4px;
 }
 
-[aria-label="Projects"] > a,
+[aria-label="Projects"] a,
 a.row,
 button.row {
   display: flex;
@@ -553,15 +553,79 @@ button.row {
   font-size: var(--control-text);
 }
 
-[aria-label="Projects"] > a:hover,
+[aria-label="Projects"] a:hover,
 a.row:hover {
   background: var(--hover);
 }
 
-[aria-label="Projects"] > a[aria-current="page"] {
+[aria-label="Projects"] a[aria-current="page"] {
   color: var(--stage-tree);
   background: var(--tint-tree);
   font-weight: 600;
+}
+
+/* A group of projects: a row that opens and closes, and its projects under it. */
+.project-group > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 8px;
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: var(--control-text);
+  font-weight: 600;
+  list-style: none;
+}
+
+.project-group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.project-group > summary:hover {
+  background: var(--hover);
+}
+
+.project-group > summary svg {
+  flex: none;
+}
+
+.project-group[open] > summary svg {
+  transform: rotate(90deg);
+}
+
+.project-group > summary .total {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* Closed, a group still shows that the open project is inside it. */
+.holds-current:not([open]) > summary {
+  color: var(--stage-tree);
+  background: var(--tint-tree);
+}
+
+/* The sidebar is narrow, so the group shows its name alone. */
+.nav-group > summary .total {
+  display: none;
+}
+
+[aria-label="Projects"] .nav-group > a {
+  width: calc(100% - 14px);
+  margin: 4px 0 0 14px;
+}
+
+.page-group > .project-grid {
+  margin-top: 12px;
+}
+
+/* A line under the last group, so a project on its own does not look like part of it. */
+.page-group ~ .project-grid.alone {
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
 }
 
 .project-tile {

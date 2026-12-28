@@ -1,5 +1,6 @@
 import { ArrowRightIcon, GithubLogoIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
+import { byGroup } from "@/lib/groups";
 import {
   STATUS_HINTS,
   type StageNames,
@@ -10,6 +11,7 @@ import {
 import type { TicketPriority } from "@/lib/ticket-fields";
 import { GrowthMark } from "./growth-mark";
 import { PriorityIcon } from "./priority";
+import { ProjectGroup } from "./project-group";
 import { LocalTime } from "./projects/[projectKey]/(board)/tickets/[ticketKey]/local-time";
 import { type NavProject, ProjectTile } from "./shell";
 import { TypeIcon } from "./ticket-type";
@@ -89,21 +91,31 @@ function Card({ project, tickets }: { project: Project; tickets: Ticket[] }) {
   );
 }
 
-/** A card for each project, then what is being worked on across all of them. */
+/** A card for each project, in its group, then what is being worked on across all of them. */
 export function ProjectCards({ projects, tickets }: { projects: Project[]; tickets: Ticket[] }) {
   const working = tickets.filter((ticket) => ticket.status === "growing").slice(0, IN_PROGRESS_LIMIT);
 
+  const { groups, alone } = byGroup(projects);
+  const grid = (list: Project[], alone?: boolean) => (
+    <ul className={alone ? "project-grid alone" : "project-grid"}>
+      {list.map((project) => (
+        <Card
+          key={project.key}
+          project={project}
+          tickets={tickets.filter((ticket) => ticket.projectKey === project.key)}
+        />
+      ))}
+    </ul>
+  );
+
   return (
     <>
-      <ul className="project-grid">
-        {projects.map((project) => (
-          <Card
-            key={project.key}
-            project={project}
-            tickets={tickets.filter((ticket) => ticket.projectKey === project.key)}
-          />
-        ))}
-      </ul>
+      {groups.map((group) => (
+        <ProjectGroup key={group.name} name={group.name} place="page" count={group.projects.length} className="page-group">
+          {grid(group.projects)}
+        </ProjectGroup>
+      ))}
+      {alone.length > 0 && grid(alone, true)}
       <h2>In progress</h2>
       {working.length === 0 ? (
         <p className="hint">Nothing in progress. Move a ticket to Growing when you start it.</p>
