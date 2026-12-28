@@ -13,7 +13,7 @@ import { type StageNames, TICKET_STATUSES } from "@/lib/ticket-fields";
 import { createTicket, deleteTicket, updateTicket } from "@/lib/tickets";
 
 /** `saved` is what Settings stored, which may be tidier than what was typed. */
-export type SettingsState = FormState & { saved?: { name: string; repo: string } };
+export type SettingsState = FormState & { saved?: { name: string; repo: string; icon: string } };
 
 export type StagesState = FormState & { saved?: StageNames };
 
@@ -42,23 +42,24 @@ export async function addProject(_state: FormState, form: FormData): Promise<For
     key: field(form, "key").trim().toUpperCase(),
     name: field(form, "name"),
     repo: field(form, "repo"),
+    icon: field(form, "icon"),
   };
   const error = await run(() => createProject(newProject.parse(values)));
   if (error) return { error, values };
   redirect(`/projects/${values.key}`); // straight to the new board
 }
 
-/** The name and repository in Settings. The key never changes. */
+/** The name, icon and repository in Settings. The key never changes. */
 export async function saveProject(
   projectKey: string,
   _state: SettingsState,
   form: FormData,
 ): Promise<SettingsState> {
-  const values = { name: field(form, "name"), repo: field(form, "repo") };
-  let saved: { name: string; repo: string } | undefined;
+  const values = { name: field(form, "name"), repo: field(form, "repo"), icon: field(form, "icon") };
+  let saved: SettingsState["saved"];
   const error = await run(async () => {
     const project = await updateProject(projectKey, projectChanges.parse(values));
-    saved = { name: project.name, repo: project.repo ?? "" };
+    saved = { name: project.name, repo: project.repo ?? "", icon: project.icon };
   });
   return error ? { error, values } : { saved };
 }

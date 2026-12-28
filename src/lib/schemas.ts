@@ -19,6 +19,12 @@ const title = z
   .min(1, "A ticket needs a title.")
   .max(200, "A title can be up to 200 characters.");
 const description = z.string().max(20_000, "A description can be up to 20,000 characters.");
+// The tile's two characters. Empty goes back to the ones from the name.
+const icon = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .regex(/^$|^[\p{L}\p{N}]{2}$/u, "An icon is two letters or numbers.");
 // Goes into a GitHub URL, so only "owner/name" is allowed. A pasted repository link is trimmed to that.
 const repo = z
   .string()
@@ -43,10 +49,11 @@ export const newProject = z.strictObject({
   name,
   description: description.optional(),
   repo: repo.optional(),
+  icon: icon.optional(),
 });
 
 export const projectChanges = z
-  .strictObject({ name, description, repo, stageNames })
+  .strictObject({ name, description, repo, icon, stageNames })
   .partial()
   .refine(changesSomething, "Nothing to change.");
 

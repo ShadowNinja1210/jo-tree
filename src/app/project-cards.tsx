@@ -40,7 +40,7 @@ function Card({ project, tickets }: { project: Project; tickets: Ticket[] }) {
         <span className="top">
           <ProjectTile project={project} large />
           <span className="who">
-            <strong>{project.name}</strong>
+            <strong title={project.name}>{project.name}</strong>
             <span>{tickets.length === 1 ? "1 ticket" : `${tickets.length} tickets`}</span>
           </span>
           <span className="go">
