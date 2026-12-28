@@ -39,7 +39,9 @@ function BlockView({ block, tick }: { block: Block; tick?: Tick }) {
           <thead>
             <tr>
               {block.head.map((cell, index) => (
-                <th key={index}>{words(cell)}</th>
+                <th key={index}>
+                  <div>{words(cell)}</div>
+                </th>
               ))}
             </tr>
           </thead>
@@ -47,7 +49,9 @@ function BlockView({ block, tick }: { block: Block; tick?: Tick }) {
             {block.rows.map((row, index) => (
               <tr key={index}>
                 {row.map((cell, at) => (
-                  <td key={at}>{words(cell)}</td>
+                  <td key={at}>
+                    <div>{words(cell)}</div>
+                  </td>
                 ))}
               </tr>
             ))}

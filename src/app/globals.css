@@ -2273,6 +2273,13 @@ dialog.panel::backdrop {
   vertical-align: top;
 }
 
+/* As wide as its words, up to a point, so a narrow screen scrolls instead of squeezing. */
+.md :is(th, td) > div {
+  width: max-content;
+  max-width: 14rem;
+  overflow-wrap: anywhere;
+}
+
 .md th {
   color: var(--muted);
   font-weight: 500;
