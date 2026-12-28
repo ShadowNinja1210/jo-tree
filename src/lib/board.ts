@@ -14,6 +14,7 @@ export type Card = {
   priority: TicketPriority;
   type: TicketType;
   comments: number;
+  files: number;
   updatedAt: number;
 };
 

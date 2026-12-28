@@ -38,6 +38,15 @@ export async function listAttachments(ticketKey: string) {
   return attachments.map(shown);
 }
 
+/** Files per ticket for a whole project, in one query. */
+export async function attachmentCounts(projectKey: string): Promise<Record<string, number>> {
+  const groups = await Attachment.aggregate<{ _id: string; count: number }>([
+    { $match: { projectKey: projectKey.toUpperCase(), ready: true } },
+    { $group: { _id: "$ticketKey", count: { $sum: 1 } } },
+  ]);
+  return Object.fromEntries(groups.map(({ _id, count }) => [_id, count]));
+}
+
 /** Step one of an upload: note the file and hand out a link to send it to. */
 export async function startUpload(ticketKey: string, data: z.infer<typeof newAttachment>) {
   const { key, projectKey } = await getTicket(ticketKey);

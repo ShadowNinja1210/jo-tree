@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import * as item from "@/app/api/tickets/[ticketKey]/attachments/[attachmentId]/route";
 import * as list from "@/app/api/tickets/[ticketKey]/attachments/route";
+import { attachmentCounts } from "@/lib/attachments";
 import { Attachment } from "@/lib/models";
 import { createProject, deleteProject } from "@/lib/projects";
 import { FILE_LIMIT, STORAGE_LIMIT } from "@/lib/file-limits";
@@ -58,6 +59,13 @@ describe("attachments API", () => {
     store.set(started.data.uploadUrl.replace("https://blob.test/", ""), "hello, world");
     expect((await finish(started.data.id)).data).toMatchObject({ name: "notes.txt", size: 12 });
     expect(await names()).toEqual(["notes.txt"]);
+  });
+
+  it("counts the files that have arrived, per ticket", async () => {
+    await upload();
+    await upload();
+    await start(file); // never sent
+    expect(await attachmentCounts("jt")).toEqual({ "JT-1": 2 });
   });
 
   it.each([
