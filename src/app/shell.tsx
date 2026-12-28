@@ -11,7 +11,7 @@ import { NewProject } from "./new-project";
 import { ShortcutKeys } from "./projects/[projectKey]/shortcuts";
 import { Toaster } from "./projects/[projectKey]/toast";
 
-export type NavProject = { key: string; name: string; icon: string; image?: string; hue: Hue };
+export type NavProject = { key: string; name: string; icon: string; image?: string; hue: Hue; group?: string | null };
 /** `current` is the open project's key, or nothing on the projects page. */
 type NavProps = { projects: NavProject[]; current?: string };
 /** `tools` is the middle of the top bar. */

@@ -217,6 +217,7 @@ export function SettingsSkeleton() {
             <h2>Project</h2>
             {field("Name", "100%")}
             {field("Icon", 144, "Two letters or numbers on the project’s tile. Leave it empty to follow the name.")}
+            {field("Group", "100%", "Projects in the same group are listed together, such as IOT. Leave it empty for none.")}
             {field("Key", 144, "Every ticket starts with it, so it cannot be changed.")}
             {field("GitHub repository", "100%", "Commits and build status on tickets come from here. Leave it empty for none.")}
             <div className="buttons">

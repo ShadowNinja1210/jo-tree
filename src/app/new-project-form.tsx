@@ -1,9 +1,11 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { groupNames } from "@/lib/groups";
 import { iconFromName } from "@/lib/project-icon";
 import { keyProblem, suggestKey } from "@/lib/project-key";
 import { addProject } from "./actions";
+import { GroupField } from "./group-field";
 import type { NavProject } from "./shell";
 
 type Props = { projects: NavProject[]; onCancel: () => void };
@@ -14,6 +16,7 @@ export function NewProjectForm({ projects, onCancel }: Props) {
   const [name, setName] = useState("");
   const [typed, setTyped] = useState("");
   const [repo, setRepo] = useState("");
+  const [group, setGroup] = useState("");
   const [chosen, setChosen] = useState<string | null>(null); // null follows the name
   const key = typed || suggestKey(name, projects);
   const icon = chosen ?? iconFromName(name, key);
@@ -84,6 +87,12 @@ export function NewProjectForm({ projects, onCancel }: Props) {
       <p id="icon-hint" className="hint">
         Two letters or numbers on the project’s tile. You can change it later.
       </p>
+      <GroupField
+        groups={groupNames(projects)}
+        hintId="new-group-hint"
+        value={group}
+        onChange={(event) => setGroup(event.target.value)}
+      />
       <details>
         <summary>Connect a GitHub repository</summary>
         <label>
