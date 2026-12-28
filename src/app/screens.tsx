@@ -1,4 +1,4 @@
-import { GearIcon, KanbanIcon, SquaresFourIcon } from "@phosphor-icons/react/ssr";
+import { ArrowLeftIcon, GearIcon, KanbanIcon, SquaresFourIcon, XIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { TICKET_STATUSES } from "@/lib/ticket-fields";
 import { GrowthMark } from "./growth-mark";
@@ -78,6 +78,9 @@ export function ShellSkeleton({ current, children }: { current?: string; childre
 }
 
 export function ProjectsSkeleton() {
+  // As many cards as were there last time; on a first visit, one row of them.
+  const count = rememberedProjects()?.length ?? 3;
+
   return (
     <main className="projects-page">
       <header>
@@ -85,8 +88,8 @@ export function ProjectsSkeleton() {
       </header>
       <Loading what="projects">
         <ul className="project-grid">
-          {CARD_WIDTHS.map((width) => (
-            <li key={width}>
+          {Array.from({ length: count }, (_, index) => CARD_WIDTHS[index % CARD_WIDTHS.length]).map((width, index) => (
+            <li key={index}>
               <div className="project-card">
                 <span className="top">
                   <Sk w={32} h={32} r={5} />
@@ -117,7 +120,7 @@ export function ProjectsSkeleton() {
       </Loading>
       <h2>In progress</h2>
       <ul className="working" aria-hidden>
-        {[260, 340, 220].map((width) => (
+        {["30%", "40%", "26%"].map((width) => (
           <li key={width}>
             <span className="sk-working">
               <Sk w={22} h={22} r={5} />
@@ -140,14 +143,14 @@ export function ProjectHeadSkeleton({ onSettings }: { onSettings: boolean }) {
       </div>
       <div className="project-tabs on-desktop">
         <nav aria-label="Project">
-          <span aria-current={onSettings ? undefined : "page"}>
+          <a aria-current={onSettings ? undefined : "page"}>
             <KanbanIcon size={16} aria-hidden />
             Board
-          </span>
-          <span aria-current={onSettings ? "page" : undefined}>
+          </a>
+          <a aria-current={onSettings ? "page" : undefined}>
             <GearIcon size={16} aria-hidden />
             Settings
-          </span>
+          </a>
         </nav>
       </div>
     </>
@@ -217,7 +220,7 @@ export function SettingsSkeleton() {
             {field("Key", 144, "Every ticket starts with it, so it cannot be changed.")}
             {field("GitHub repository", "100%", "Commits and build status on tickets come from here. Leave it empty for none.")}
             <div className="buttons">
-              <Sk w={120} h={36} r={6} />
+              <span className="sk sk-button" />
             </div>
           </div>
         </section>
@@ -252,8 +255,9 @@ export function TicketSkeleton({ board, title }: { board: string; title?: string
   return (
     <div className="panel-loading">
       <div className="panel-box">
-        <Link className="sk-close" href={board} scroll={false}>
-          Close
+        <Link className="panel-close" href={board} scroll={false} aria-label="Back to board">
+          <ArrowLeftIcon size={18} className="on-phone" aria-hidden />
+          <XIcon size={18} className="on-desktop" aria-hidden />
         </Link>
         <span className="sr-only" role="status">
           Loading ticket
@@ -266,7 +270,7 @@ export function TicketSkeleton({ board, title }: { board: string; title?: string
         </header>
         <div className="panel-body" inert>
           <div className="panel-main">
-            {title ? <p className="sk-title">{title}</p> : <SkLine w="62%" line={36} h={20} />}
+            {title ? <p className="sk-title">{title}</p> : <SkLine w="62%" line={44} h={20} />}
             <div className="status-steps" aria-hidden>
               <ol>
                 {TICKET_STATUSES.map((status) => (
