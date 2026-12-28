@@ -2,6 +2,7 @@ import { Stack, useLocalSearchParams, useNavigation, usePreventRemove } from "ex
 import { type ComponentRef, useCallback, useEffect, useRef, useState } from "react";
 import {
   Alert,
+  Keyboard,
   KeyboardAvoidingView,
   Linking,
   Pressable,
@@ -25,7 +26,9 @@ import {
   type TicketStatus,
   type TicketType,
 } from "../../../../src/lib/ticket-fields";
+import { setItem } from "../../../../src/lib/markdown";
 import { request } from "../../api";
+import { Markdown } from "../../markdown";
 import { useProblemText, useSession } from "../../session";
 import { Choice, Sheet } from "../../sheet";
 import { Loading, Sk, SkLine } from "../../skeleton";
@@ -70,6 +73,7 @@ export default function TicketScreen() {
   const [comment, setComment] = useState("");
   const [choosing, setChoosing] = useState<Field>();
   const [busy, setBusy] = useState<"text" | "comment">();
+  const [editing, setEditing] = useState(false); // the description, as plain text
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string>();
 
@@ -106,6 +110,12 @@ export default function TicketScreen() {
   useEffect(() => {
     load();
   }, [load]);
+
+  // Android's Back hides the keyboard and leaves the box focused, so this ends the editing too.
+  useEffect(() => {
+    const hidden = Keyboard.addListener("keyboardDidHide", () => setEditing(false));
+    return () => hidden.remove();
+  }, []);
 
   async function refresh() {
     setRefreshing(true);
@@ -158,6 +168,21 @@ export default function TicketScreen() {
       await patch({ [field]: value });
     } catch (problem) {
       setTicket((now) => now && { ...now, [field]: before });
+      setError(`Not saved. ${problemText(problem)}`);
+    }
+  }
+
+  /** Saves a tick at once. With other words not saved yet, it waits for Save with them. */
+  async function tick(line: number, done: boolean) {
+    const next = setItem(description, line, done);
+    if (draft.description !== undefined) return setDraft((now) => ({ ...now, description: next }));
+    const before = ticket!.description;
+    setError(undefined);
+    setTicket((now) => now && { ...now, description: next });
+    try {
+      await patch({ description: next });
+    } catch (problem) {
+      setTicket((now) => now && { ...now, description: before });
       setError(`Not saved. ${problemText(problem)}`);
     }
   }
@@ -268,19 +293,39 @@ export default function TicketScreen() {
               {row("type", "Type", typeName(ticket.type))}
               {row("priority", "Priority", PRIORITY_NAMES[ticket.priority])}
 
-              <Text accessibilityRole="header" style={heading}>
-                Description
-              </Text>
-              <TextInput
-                accessibilityLabel="Description"
-                multiline
-                maxLength={20_000}
-                placeholder="Add a description"
-                placeholderTextColor={theme.muted}
-                value={description}
-                onChangeText={(text) => setDraft((now) => ({ ...now, description: text }))}
-                style={[field, styles.long]}
-              />
+              <View style={styles.headingRow}>
+                <Text accessibilityRole="header" style={heading}>
+                  Description
+                </Text>
+                {!editing && !!description.trim() && (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Edit description"
+                    onPress={() => setEditing(true)}
+                    hitSlop={12}
+                    style={styles.edit}
+                  >
+                    <Text style={[styles.action, { color: theme.accent }]}>Edit</Text>
+                  </Pressable>
+                )}
+              </View>
+              {!editing && description.trim() ? (
+                <Markdown source={description} press={() => setEditing(true)} tick={tick} />
+              ) : (
+                <TextInput
+                  accessibilityLabel="Description"
+                  multiline
+                  autoFocus={editing}
+                  maxLength={20_000}
+                  placeholder="Add a description"
+                  placeholderTextColor={theme.muted}
+                  value={description}
+                  onFocus={() => setEditing(true)}
+                  onBlur={() => setEditing(false)}
+                  onChangeText={(text) => setDraft((now) => ({ ...now, description: text }))}
+                  style={[field, styles.long]}
+                />
+              )}
               {changed && button(busy === "text" ? "Saving" : "Save", busy === "text" || !title.trim(), saveText)}
 
               <Text accessibilityRole="header" style={heading}>
@@ -303,9 +348,7 @@ export default function TicketScreen() {
                   key={each.createdAt}
                   style={[styles.entry, { backgroundColor: theme.surface, borderColor: theme.border }]}
                 >
-                  <Text selectable style={{ color: theme.text }}>
-                    {each.body}
-                  </Text>
+                  <Markdown source={each.body} />
                   <Text style={muted}>{when(each.createdAt)}</Text>
                 </View>
               ))}
@@ -406,6 +449,8 @@ const styles = StyleSheet.create({
   dot: { width: 12, height: 12, borderRadius: 6 },
   value: { flex: 1, fontSize: 16, fontWeight: "600" },
   heading: { fontSize: 18, fontWeight: "700", marginTop: 12 },
+  headingRow: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" },
+  edit: { paddingHorizontal: 4 },
   primary: { minHeight: 48, borderRadius: 6, alignItems: "center", justifyContent: "center" },
   action: { fontSize: 16, fontWeight: "600" },
   entry: { padding: 12, gap: 4, borderWidth: 1, borderRadius: 10 },

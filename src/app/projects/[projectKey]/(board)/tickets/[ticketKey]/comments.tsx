@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { postComment } from "@/app/actions";
+import { Markdown } from "@/app/markdown";
 import { LocalTime } from "./local-time";
 
 type Props = { ticketKey: string; comments: { body: string; createdAt: string }[] };
@@ -70,7 +71,9 @@ export function Comments({ ticketKey, comments }: Props) {
             <small className="hint">
               <LocalTime iso={comment.createdAt} />
             </small>
-            <p className="comment">{comment.body}</p>
+            <div className="md">
+              <Markdown source={comment.body} />
+            </div>
           </li>
         ))}
       </ul>

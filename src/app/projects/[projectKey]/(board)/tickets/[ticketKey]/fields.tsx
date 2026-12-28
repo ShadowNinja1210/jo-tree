@@ -5,6 +5,7 @@ import { unstable_rethrow } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { changeTicket } from "@/app/actions";
 import { GrowthMark } from "@/app/growth-mark";
+import { Markdown } from "@/app/markdown";
 import { PriorityIcon, priorityOptions } from "@/app/priority";
 import { TypeIcon } from "@/app/ticket-type";
 import {
@@ -14,7 +15,7 @@ import {
   type TicketStatus,
   type TicketType,
 } from "@/lib/ticket-fields";
-import { checklistBlocks, hasChecklist, setItem } from "@/lib/checklist";
+import { setItem } from "@/lib/markdown";
 import { useStages } from "../../../stages";
 
 /** Saves one field and remembers how it went. */
@@ -83,11 +84,11 @@ export function InlineField({ ticketKey, name, label, value }: FieldProps) {
   };
   const save = () => store(text);
 
-  // A description with a checklist reads as one until it is being edited.
-  if (name === "description" && !editing && hasChecklist(text)) {
+  // A description reads formatted until it is being edited.
+  if (name === "description" && !editing && text.trim()) {
     return (
       <div className={`inline ${name}`}>
-        <Checklist
+        <Reading
           source={text}
           edit={() => setEditing(true)}
           change={(next) => {
@@ -109,7 +110,7 @@ export function InlineField({ ticketKey, name, label, value }: FieldProps) {
           maxLength={name === "title" ? 200 : 20_000}
           placeholder={name === "title" ? "Title" : "Add a description"}
           value={text}
-          autoFocus={editing} // opened from the checklist
+          autoFocus={editing} // opened from the formatted text
           onFocus={() => setEditing(true)}
           onChange={(event) => setText(event.target.value)}
           onBlur={() => {
@@ -133,31 +134,23 @@ export function InlineField({ ticketKey, name, label, value }: FieldProps) {
   );
 }
 
-type ChecklistProps = { source: string; edit: () => void; change: (next: string) => void };
+type ReadingProps = { source: string; edit: () => void; change: (next: string) => void };
 
-/** Boxes that can be ticked. A click on the other words, or the pencil, edits the text. */
-function Checklist({ source, edit, change }: ChecklistProps) {
+/** Links open and boxes tick. A click on the other words, or the pencil, edits the text. */
+function Reading({ source, edit, change }: ReadingProps) {
   return (
-    <div className="checklist">
-      <button type="button" className="ghost icon" aria-label="Edit description" title="Edit" onClick={edit}>
+    <div
+      className="md reading"
+      onClick={(event) => {
+        // Not a click on a link or a box, or the end of a selection.
+        if ((event.target as Element).closest("a, button, label")) return;
+        if (!window.getSelection()?.toString()) edit();
+      }}
+    >
+      <button type="button" className="ghost icon pen" aria-label="Edit description" title="Edit" onClick={edit}>
         <PencilSimpleIcon size={16} aria-hidden />
       </button>
-      {checklistBlocks(source).map((block, index) =>
-        block.kind === "text" ? (
-          <p key={index} onClick={() => !window.getSelection()?.toString() && edit()}>
-            {block.text}
-          </p>
-        ) : (
-          <label key={index} style={{ marginLeft: `${block.depth * 1.5}rem` }}>
-            <input
-              type="checkbox"
-              checked={block.done}
-              onChange={(event) => change(setItem(source, block.line, event.target.checked))}
-            />
-            <span>{block.text}</span>
-          </label>
-        ),
-      )}
+      <Markdown source={source} tick={(line, done) => change(setItem(source, line, done))} />
     </div>
   );
 }
