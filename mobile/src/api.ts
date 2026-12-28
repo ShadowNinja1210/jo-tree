@@ -10,7 +10,7 @@ export class ApiError extends Error {
   }
 }
 
-type Options = { token?: string; body?: unknown; method?: "GET" | "POST" | "PATCH" };
+type Options = { token?: string; body?: unknown; method?: "GET" | "POST" | "PATCH" | "DELETE" };
 
 export async function request<T>(path: string, { token, body, method }: Options = {}) {
   let response: Response;

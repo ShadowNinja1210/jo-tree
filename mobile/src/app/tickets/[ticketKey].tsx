@@ -28,6 +28,7 @@ import {
 } from "../../../../src/lib/ticket-fields";
 import { setItem } from "../../../../src/lib/markdown";
 import { request } from "../../api";
+import { type Attachment, Attachments } from "../../attachments";
 import { Markdown } from "../../markdown";
 import { useProblemText, useSession } from "../../session";
 import { Choice, Sheet } from "../../sheet";
@@ -67,6 +68,7 @@ export default function TicketScreen() {
   const [ticket, setTicket] = useState<Ticket>();
   const [stageNames, setStageNames] = useState<StageNames>();
   const [comments, setComments] = useState<Comment[]>();
+  const [files, setFiles] = useState<Attachment[]>([]);
   const [commits, setCommits] = useState<Commits>();
   const [commitsError, setCommitsError] = useState<string>();
   const [draft, setDraft] = useState<Draft>({});
@@ -92,14 +94,16 @@ export default function TicketScreen() {
       (problem) => setCommitsError(problemText(problem)),
     );
     try {
-      const [loaded, list] = await Promise.all([
+      const [loaded, list, attached] = await Promise.all([
         request<Ticket>(`/tickets/${ticketKey}`, auth),
         request<Comment[]>(`/tickets/${ticketKey}/comments`, auth),
+        request<Attachment[]>(`/tickets/${ticketKey}/attachments`, auth),
       ]);
       const project = await request<{ stageNames?: StageNames }>(`/projects/${loaded.projectKey}`, auth);
       setTicket(loaded);
       setStageNames(project.stageNames);
       setComments(list);
+      setFiles(attached);
       setError(undefined);
     } catch (problem) {
       setError(`${problemText(problem)} Pull down to try again.`);
@@ -327,6 +331,8 @@ export default function TicketScreen() {
                 />
               )}
               {changed && button(busy === "text" ? "Saving" : "Save", busy === "text" || !title.trim(), saveText)}
+
+              <Attachments ticketKey={ticket.key} files={files} change={setFiles} />
 
               <Text accessibilityRole="header" style={heading}>
                 Comments{comments?.length ? ` (${comments.length})` : ""}
