@@ -61,6 +61,7 @@
   --dialog: #ffffff;
   --backdrop: rgb(16 18 19 / 50%);
   --skeleton: #dfe2e3;
+  --code: #eceeef;
   --shadow-dialog: 0 0 0 1px rgb(26 29 30 / 12%), 0 24px 64px rgb(0 0 0 / 50%);
 
   --radius: 6px;
@@ -127,6 +128,7 @@
     --dialog: #1f2224;
     --backdrop: rgb(5 7 8 / 72%);
     --skeleton: #363c3f;
+    --code: #2e3335;
     --shadow-dialog: 0 0 0 1px rgb(255 255 255 / 8%), 0 24px 64px rgb(0 0 0 / 50%);
     --shadow-card: inset 0 1px 0 rgb(255 255 255 / 5%), 0 1px 3px rgb(0 0 0 / 50%);
     --shadow-lift: inset 0 1px 0 rgb(255 255 255 / 7%), 0 8px 20px rgb(0 0 0 / 55%);
@@ -444,12 +446,6 @@ button:disabled {
   margin: 0;
   padding: 0;
   border: 0;
-}
-
-.comment {
-  margin: 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 
 /* Buttons */
@@ -2131,46 +2127,152 @@ dialog.panel::backdrop {
   line-height: 1.5;
 }
 
-/* A description with a checklist, as it reads. */
-.checklist {
-  display: flow-root;
-  overflow-wrap: anywhere;
+/* Descriptions and comments, as they read. */
+.md {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
-.checklist > button {
-  float: right;
-  margin-left: 0.5rem;
-  color: var(--muted);
-}
-
-.checklist p {
-  min-height: 1.5em;
-  margin: 0;
-  white-space: pre-wrap;
+.md.reading {
+  position: relative;
+  padding: 0.25rem 2.5rem 0.25rem 0.5rem;
+  margin-inline: -0.5rem;
+  border-radius: var(--radius);
   cursor: text;
 }
 
-.checklist label {
+.md.reading:hover {
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.md .pen {
+  position: absolute;
+  top: 0;
+  right: 0;
+  color: var(--muted);
+}
+
+.md p,
+.md h4,
+.md ul,
+.md ol,
+.md pre,
+.md table {
+  margin: 0;
+}
+
+.md p {
+  white-space: pre-wrap;
+}
+
+.md h4 {
+  margin-block: 8px -4px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.md h4:first-of-type {
+  margin-top: 0;
+}
+
+.md ul,
+.md ol {
+  display: grid;
+  gap: 4px;
+  padding-left: 1.25rem;
+}
+
+.md ul {
+  list-style: disc;
+}
+
+.md ol {
+  list-style: decimal;
+}
+
+.md li::marker {
+  color: var(--muted);
+}
+
+.md .checks {
+  gap: 2px;
+  padding: 0;
+  list-style: none;
+}
+
+.md .checks label {
   display: flex;
   align-items: flex-start;
-  gap: 0.5rem;
+  gap: 0.625rem;
   padding-block: 0.125rem;
   cursor: pointer;
 }
 
-.checklist input {
+.md .checks input {
   flex: none;
   width: 1.125rem;
   height: 1.125rem;
   min-height: 0;
   margin: 0.1875rem 0 0;
   padding: 0;
+  box-shadow: none;
   accent-color: var(--accent);
 }
 
+.md .checks :checked + span {
+  color: var(--muted);
+}
+
+.md code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--code);
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.875em;
+}
+
+/* Wide code and tables scroll by themselves, not the ticket. */
+.md pre {
+  overflow-x: auto;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--code);
+  overflow-wrap: normal;
+}
+
+.md pre code {
+  padding: 0;
+  background: none;
+}
+
+.md .table-box {
+  overflow-x: auto;
+}
+
+.md table {
+  border-collapse: collapse;
+  overflow-wrap: normal;
+}
+
+.md th,
+.md td {
+  padding: 6px 16px 6px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.md th {
+  color: var(--muted);
+  font-weight: 500;
+}
+
 @media (pointer: coarse) {
-  .checklist label {
+  .md .checks label {
     padding-block: 0.625rem;
   }
 }
