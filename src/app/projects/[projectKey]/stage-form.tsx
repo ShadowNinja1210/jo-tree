@@ -7,7 +7,7 @@ import {
   defaultStageName,
   STAGE_NAME_LIMIT,
   type StageNames,
-  TICKET_STATUSES,
+  DEFAULT_STAGES,
   type TicketStatus,
 } from "@/lib/ticket-fields";
 
@@ -25,13 +25,13 @@ export function StageForm({ projectKey, names }: Props) {
     }
     return next;
   }, {});
-  const changed = TICKET_STATUSES.some((status) => (values[status] ?? "") !== (stored[status] ?? ""));
+  const changed = DEFAULT_STAGES.some((status) => (values[status] ?? "") !== (stored[status] ?? ""));
   const set = (status: TicketStatus, value: string) => setValues((old) => ({ ...old, [status]: value }));
 
   return (
     <form action={action} className="panel-form">
       <h2>Stage names</h2>
-      {TICKET_STATUSES.map((status) => (
+      {DEFAULT_STAGES.map((status) => (
         <label key={status}>
           <span className="stage-label">
             <GrowthMark status={status} filled={false} decorative />

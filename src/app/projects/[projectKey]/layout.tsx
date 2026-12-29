@@ -3,7 +3,7 @@ import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 import { ProjectTile, Shell } from "@/app/shell";
 import { requireSession } from "@/lib/auth";
-import { type StageNames, TICKET_STATUSES } from "@/lib/ticket-fields";
+import { type StageNames, DEFAULT_STAGES } from "@/lib/ticket-fields";
 import { loadProject, loadProjects, loadTickets } from "./data";
 import { StageNamesProvider } from "./stages";
 import { ProjectTabs } from "./tabs";
@@ -23,7 +23,7 @@ export default async function ProjectLayout({
   await requireSession();
   const project = await loadProject(projectKey);
   const [projects, tickets] = await Promise.all([loadProjects(), loadTickets(project.key)]);
-  const counts = TICKET_STATUSES.map((status) => ({
+  const counts = DEFAULT_STAGES.map((status) => ({
     status,
     count: tickets.filter((ticket) => ticket.status === status).length,
   }));

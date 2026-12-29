@@ -9,7 +9,7 @@ import { Markdown } from "@/app/markdown";
 import { PriorityIcon, priorityOptions } from "@/app/priority";
 import { TypeIcon } from "@/app/ticket-type";
 import {
-  TICKET_STATUSES,
+  DEFAULT_STAGES,
   TICKET_TYPES,
   type TicketPriority,
   type TicketStatus,
@@ -180,13 +180,13 @@ type StepsProps = { ticketKey: string; value: TicketStatus; filled: boolean };
 /** The status, as the four stages a ticket grows through. */
 export function StatusSteps({ ticketKey, value, filled }: StepsProps) {
   const { chosen, choose, state } = useChoice(ticketKey, "status", value);
-  const at = TICKET_STATUSES.indexOf(chosen);
+  const at = DEFAULT_STAGES.indexOf(chosen);
   const stages = useStages();
 
   return (
     <div className="status-steps">
       <ol aria-label="Status">
-        {TICKET_STATUSES.map((status, index) => (
+        {DEFAULT_STAGES.map((status, index) => (
           <li
             key={status}
             data-stage={status}

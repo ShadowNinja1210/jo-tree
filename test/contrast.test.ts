@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { TICKET_STATUSES } from "@/lib/ticket-fields";
 
 const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
 const [lightCss, darkCss] = css.split("@media (prefers-color-scheme: dark)");
@@ -67,7 +68,7 @@ describe.each([
     }
   });
 
-  it.each(["seed", "sapling", "growing", "tree"])("the %s label and mark can be read", (stage) => {
+  it.each([...TICKET_STATUSES])("the %s label and mark can be read", (stage) => {
     expect(contrast(t[`stage-${stage}`], t[`tint-${stage}`])).toBeGreaterThanOrEqual(4.5);
     expect(contrast(t["on-stage"], t[`stage-${stage}`])).toBeGreaterThanOrEqual(4.5);
   });

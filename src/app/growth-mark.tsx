@@ -18,6 +18,15 @@ const GROWING_LEAVES = [
   "M12.500 10.600c3.200.2 5.300-1.100 6.200-4-3.400-.4-5.500 1-6.200 4Z",
 ];
 
+// The petals of the Flowering mark, around its middle.
+const BLOOM = [
+  [12, 4.2],
+  [15.6, 6.8],
+  [14.2, 11.1],
+  [9.8, 11.1],
+  [8.4, 6.8],
+];
+
 // The svg takes its stage colour from the stylesheet.
 const ink = "currentColor";
 
@@ -60,6 +69,38 @@ export function GrowthMark({ status, filled, decorative, label = status }: Props
       <>
         <path d="M12 20.500V3" />
         {leaves(GROWING_LEAVES, filled)}
+      </>
+    ),
+    // Open shears.
+    pruning: (
+      <>
+        <path d="M17 3 9.400 13.200M7 3l7.600 10.200" />
+        <circle cx={7.6} cy={15.6} r={2.7} fill={filled ? ink : "none"} />
+        <circle cx={16.4} cy={15.6} r={2.7} fill={filled ? ink : "none"} />
+      </>
+    ),
+    // A bloom on a stem.
+    flowering: (
+      <>
+        <path d="M12 20.500v-7M12 17c-2.600 0-4.200-1.300-4.600-3.600 2.800 0 4.600 1.300 4.600 3.600Z" />
+        <circle cx={12} cy={8} r={1.6} />
+        {BLOOM.map(([x, y]) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r={2.1} fill={filled ? ink : "none"} />
+        ))}
+      </>
+    ),
+    // A bare tree.
+    dormant: (
+      <>
+        <path d="M12 20.500V4M12 14 6.500 9.500M9 11.600 8.800 7.500M12 11l5.200-4.200M15 8.600l3.800.6M12 7 9.500 4.200" />
+        {filled && <circle cx={12} cy={4} r={1.9} fill={ink} stroke="none" />}
+      </>
+    ),
+    // A leaf lying on the ground.
+    fallen: (
+      <>
+        <path d="M5 18.500c1-6.500 6.500-9 15-8-1.500 6.500-7.500 9.500-15 8Z" fill={filled ? ink : "none"} />
+        <path d="M3.500 19.500l10-6M15 3.500l-2 2.500M19.500 5l-2 2.500" />
       </>
     ),
     tree: (

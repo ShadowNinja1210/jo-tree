@@ -4,7 +4,15 @@ import { ApiError } from "@/lib/errors";
 import { Comment, Project, Ticket } from "@/lib/models";
 import { getProject } from "@/lib/projects";
 import { type newTicket, type ticketChanges, ticketStatus } from "@/lib/schemas";
-import { DEFAULT_TYPE, type TicketPriority, type TicketType } from "@/lib/ticket-fields";
+import {
+  DEFAULT_TYPE,
+  projectStages,
+  stageName,
+  type StageNames,
+  type TicketPriority,
+  type TicketStatus,
+  type TicketType,
+} from "@/lib/ticket-fields";
 
 const hidden = "-_id -__v";
 const notFound = () => new ApiError(404, "Ticket not found");
@@ -39,8 +47,19 @@ export async function getTicket(key: string) {
   return current(ticket);
 }
 
+/** A ticket can only be put in a stage its project has turned on. */
+async function checkStage(projectKey: string, status?: TicketStatus) {
+  if (!status) return;
+  const project = await getProject(projectKey);
+  if (!project.stages.includes(status)) {
+    const stage = stageName(status, project.stageNames as StageNames | undefined);
+    throw new ApiError(400, `${stage} is not turned on for this project.`);
+  }
+}
+
 export async function createTicket(projectKey: string, data: z.infer<typeof newTicket>) {
   await Ticket.init();
+  await checkStage(projectKey, data.status); // before a number is taken
   // $inc is atomic, so two requests at once cannot get the same number.
   const project = await Project.findOneAndUpdate(
     { key: projectKey.toUpperCase() },
@@ -56,6 +75,7 @@ export async function createTicket(projectKey: string, data: z.infer<typeof newT
 }
 
 export async function updateTicket(key: string, changes: z.infer<typeof ticketChanges>) {
+  if (changes.status) await checkStage((await getTicket(key)).projectKey, changes.status);
   const ticket = await Ticket.findOneAndUpdate(
     { key: key.toUpperCase() },
     { $set: changes },

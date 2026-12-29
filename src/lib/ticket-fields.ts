@@ -1,5 +1,22 @@
-export const TICKET_STATUSES = ["seed", "sapling", "growing", "tree"] as const;
+/** Every stage a ticket can be in, in the usual order (JT-53). */
+export const TICKET_STATUSES = [
+  "seed",
+  "sapling",
+  "dormant",
+  "growing",
+  "pruning",
+  "flowering",
+  "tree",
+  "fallen",
+] as const;
 export type TicketStatus = (typeof TICKET_STATUSES)[number];
+
+/** The stages every project has, and all it has until others are added. */
+export const DEFAULT_STAGES: readonly TicketStatus[] = ["seed", "sapling", "growing", "tree"];
+
+/** A project's stages, in its own order. */
+export const projectStages = (project: { stages?: string[] | null }) =>
+  project.stages?.length ? (project.stages as TicketStatus[]) : [...DEFAULT_STAGES];
 
 export const TICKET_PRIORITIES = ["low", "medium", "high", "veryhigh", "highest"] as const;
 export type TicketPriority = (typeof TICKET_PRIORITIES)[number];
@@ -21,7 +38,11 @@ export const STATUS_HINTS: Record<TicketStatus, string> = {
   seed: "Idea",
   sapling: "To do",
   growing: "In progress",
+  pruning: "Review",
+  flowering: "Testing",
+  dormant: "On hold",
   tree: "Done",
+  fallen: "Dropped",
 };
 
 /** A project's own names for its columns. A stage without one keeps the default. */
@@ -36,3 +57,13 @@ export const stageName = (status: TicketStatus, names?: StageNames | null) =>
 /** A custom name stands for the stage and its plain meaning, so nothing goes beside it. */
 export const stageHint = (status: TicketStatus, names?: StageNames | null) =>
   names?.[status] ? "" : STATUS_HINTS[status];
+
+/** The name two of these stages would both be shown under, if any. Case is ignored. */
+export function sharedStageName(stages: TicketStatus[], names: StageNames | null | undefined, treeNames: boolean) {
+  const seen = new Set<string>();
+  for (const status of stages) {
+    const shown = names?.[status] || (treeNames ? defaultStageName(status) : STATUS_HINTS[status]);
+    if (seen.has(shown.toLowerCase())) return shown;
+    seen.add(shown.toLowerCase());
+  }
+}

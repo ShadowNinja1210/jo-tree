@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { GrowthMark } from "@/app/growth-mark";
 import { isSession, loginProblem, SESSION_COOKIE } from "@/lib/session";
-import { STATUS_HINTS, TICKET_STATUSES } from "@/lib/ticket-fields";
+import { STATUS_HINTS, DEFAULT_STAGES } from "@/lib/ticket-fields";
 import { LoginForm } from "./login-form";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +31,7 @@ export default async function LoginPage() {
       <aside className="art">
         <p>Every ticket starts as a seed and grows into a finished tree.</p>
         <ol>
-          {TICKET_STATUSES.map((status) => (
+          {DEFAULT_STAGES.map((status) => (
             <li key={status} data-stage={status}>
               <GrowthMark status={status} filled decorative />
               <strong>{status[0].toUpperCase() + status.slice(1)}</strong>

@@ -3,7 +3,7 @@ import Link from "next/link";
 import {
   STATUS_HINTS,
   type StageNames,
-  TICKET_STATUSES,
+  DEFAULT_STAGES,
   type TicketStatus,
   type TicketType,
 } from "@/lib/ticket-fields";
@@ -29,7 +29,7 @@ type Project = NavProject & { repo?: string | null; stageNames?: StageNames | nu
 const IN_PROGRESS_LIMIT = 5;
 
 function Card({ project, tickets }: { project: Project; tickets: Ticket[] }) {
-  const counts = TICKET_STATUSES.map((status) => ({
+  const counts = DEFAULT_STAGES.map((status) => ({
     status,
     count: tickets.filter((ticket) => ticket.status === status).length,
   }));

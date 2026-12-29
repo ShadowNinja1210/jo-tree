@@ -39,7 +39,7 @@ import type { Build } from "@/lib/builds";
 import { type Card, filterCards, firstColumn, latestCards, sortCards, TREE_LIMIT } from "@/lib/board";
 import {
   PRIORITY_NAMES,
-  TICKET_STATUSES,
+  DEFAULT_STAGES,
   type TicketPriority,
   type TicketStatus,
   type TicketType,
@@ -83,6 +83,10 @@ const EMPTY: Record<TicketStatus, string> = {
   sapling: "Nothing to do. Move a ticket here when it is ready.",
   growing: "Nothing in progress. Move a ticket here when you start it.",
   tree: "Nothing done yet. Finished tickets land here.",
+  pruning: "Nothing to review.",
+  flowering: "Nothing being tested.",
+  dormant: "Nothing on hold.",
+  fallen: "Nothing dropped.",
 };
 
 type BoardProps = {
@@ -231,7 +235,7 @@ export function Board(props: BoardProps) {
         }}
       >
         <div className="tabs" role="group" aria-label="Status">
-          {TICKET_STATUSES.map((status) => (
+          {DEFAULT_STAGES.map((status) => (
             <button
               key={status}
               type="button"
@@ -247,7 +251,7 @@ export function Board(props: BoardProps) {
           ))}
         </div>
         <div className="board">
-          {TICKET_STATUSES.map((status) => {
+          {DEFAULT_STAGES.map((status) => {
             const all = shown.filter((card) => card.status === status);
             // A search shows every match, however old.
             const limited = status === "tree" && !filtering && !showOlder;

@@ -11,7 +11,7 @@ import { ApiError } from "@/lib/errors";
 import { removeProjectImage, setProjectImage } from "@/lib/project-image";
 import { createProject, deleteProject, updateProject } from "@/lib/projects";
 import { newAttachment, newComment, newProject, newTicket, projectChanges, ticketChanges } from "@/lib/schemas";
-import { type StageNames, TICKET_STATUSES } from "@/lib/ticket-fields";
+import { type StageNames, DEFAULT_STAGES } from "@/lib/ticket-fields";
 import { createTicket, deleteTicket, updateTicket } from "@/lib/tickets";
 
 /** `saved` is what Settings stored, which may be tidier than what was typed. */
@@ -100,7 +100,7 @@ export async function saveStageNames(
   _state: StagesState,
   form: FormData,
 ): Promise<StagesState> {
-  const values = Object.fromEntries(TICKET_STATUSES.map((status) => [status, field(form, status)]));
+  const values = Object.fromEntries(DEFAULT_STAGES.map((status) => [status, field(form, status)]));
   let saved: StageNames | undefined;
   const error = await run(async () => {
     const project = await updateProject(projectKey, projectChanges.parse({ stageNames: values }));

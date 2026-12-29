@@ -36,11 +36,19 @@
   --stage-sapling: #586b10;
   --stage-growing: #15687f;
   --stage-tree: #1a6b43;
+  --stage-pruning: #6a47ad;
+  --stage-flowering: #a3326b;
+  --stage-dormant: #494e55;
+  --stage-fallen: #6b3430;
   --on-stage: #ffffff;
   --tint-seed: #fbebd3;
   --tint-sapling: #edf3cf;
   --tint-growing: #d8eff6;
   --tint-tree: #d9f0e3;
+  --tint-pruning: #ede6fa;
+  --tint-flowering: #fbe4ef;
+  --tint-dormant: #e6e8eb;
+  --tint-fallen: #f4e3e1;
   --passing-text: #1a6b43;
   --passing-fill: #d9f0e3;
   --running-text: #15687f;
@@ -107,11 +115,19 @@
     --stage-sapling: #b5cc4f;
     --stage-growing: #5bb8d4;
     --stage-tree: #5cc98f;
+    --stage-pruning: #c3a9f5;
+    --stage-flowering: #f098c0;
+    --stage-dormant: #959ba2;
+    --stage-fallen: #c17c76;
     --on-stage: #0c1a12;
     --tint-seed: #3d2c14;
     --tint-sapling: #2f3713;
     --tint-growing: #14343f;
     --tint-tree: #17382a;
+    --tint-pruning: #2b2145;
+    --tint-flowering: #3f1c2e;
+    --tint-dormant: #24282c;
+    --tint-fallen: #341a18;
     --passing-text: #5cc98f;
     --passing-fill: #17382a;
     --running-text: #5bb8d4;
@@ -3163,6 +3179,26 @@ a.build-link {
 [data-stage="tree"] {
   --stage: var(--stage-tree);
   --tint: var(--tint-tree);
+}
+
+[data-stage="pruning"] {
+  --stage: var(--stage-pruning);
+  --tint: var(--tint-pruning);
+}
+
+[data-stage="flowering"] {
+  --stage: var(--stage-flowering);
+  --tint: var(--tint-flowering);
+}
+
+[data-stage="dormant"] {
+  --stage: var(--stage-dormant);
+  --tint: var(--tint-dormant);
+}
+
+[data-stage="fallen"] {
+  --stage: var(--stage-fallen);
+  --tint: var(--tint-fallen);
 }
 
 /* Card depth. The dragged copy floats higher. */

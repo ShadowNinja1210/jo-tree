@@ -11,7 +11,7 @@ import {
   type StageNames,
   stageName,
   TICKET_PRIORITIES,
-  TICKET_STATUSES,
+  DEFAULT_STAGES,
   TICKET_TYPES,
   type TicketPriority,
   type TicketStatus,
@@ -135,7 +135,7 @@ export default function Board() {
         accessibilityRole="tablist"
         style={[styles.tabs, { backgroundColor: theme.surface, borderColor: theme.border }]}
       >
-        {TICKET_STATUSES.map((status) => {
+        {DEFAULT_STAGES.map((status) => {
           const chosen = status === tab;
           const color = chosen ? theme.stages[status] : theme.muted;
           return (
@@ -242,7 +242,7 @@ export default function Board() {
 
       {moving && (
         <Sheet title={`Move ${moving.key} to`} close={() => setMoving(undefined)}>
-          {TICKET_STATUSES.map((status) => (
+          {DEFAULT_STAGES.map((status) => (
             <Choice
               key={status}
               label={name(status)}

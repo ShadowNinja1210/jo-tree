@@ -6,6 +6,7 @@ import { Comment, Project, Ticket } from "@/lib/models";
 import { iconFromName } from "@/lib/project-icon";
 import { forgetImage } from "@/lib/project-image";
 import type { newProject, projectChanges } from "@/lib/schemas";
+import { projectStages, sharedStageName, type StageNames, stageName, type TicketStatus } from "@/lib/ticket-fields";
 
 const hidden = "-_id -__v -lastTicketNumber";
 const notFound = () => new ApiError(404, "Project not found");
@@ -14,13 +15,56 @@ const notFound = () => new ApiError(404, "Project not found");
  * Everything that reads a project gets the two characters to show. A picture is given as the
  * last part of its path, which is only good for telling one picture from the next.
  */
-const withIcon = <T extends { key: string; name: string; icon?: string | null; image?: string | null }>(
+const withIcon = <
+  T extends {
+    key: string;
+    name: string;
+    icon?: string | null;
+    image?: string | null;
+    stages?: string[] | null;
+    treeNames?: boolean | null;
+  },
+>(
   project: T,
 ) => ({
   ...project,
+  stages: projectStages(project),
+  treeNames: project.treeNames ?? true,
   icon: project.icon || iconFromName(project.name, project.key),
   image: project.image?.split("/").pop(),
 });
+
+type StageChanges = Pick<z.infer<typeof projectChanges>, "stages" | "stageNames" | "treeNames" | "moveTickets">;
+
+/**
+ * Checks a change to a project's stages, then moves the tickets out of any stage being turned
+ * off. Everything is checked first, so a refusal moves nothing.
+ */
+async function changeStages(key: string, { stages, stageNames, treeNames, moveTickets }: StageChanges) {
+  const project = await getProject(key);
+  const next = stages ?? project.stages;
+  const names = stageNames ?? (project.stageNames as StageNames | undefined);
+  const shared = sharedStageName(next, names, treeNames ?? project.treeNames);
+  if (shared) throw new ApiError(400, `Two stages cannot both be called ${shared}.`);
+
+  const moves: [TicketStatus, TicketStatus][] = [];
+  for (const from of project.stages.filter((status) => !next.includes(status))) {
+    const count = await Ticket.countDocuments({ projectKey: project.key, status: from });
+    if (!count) continue;
+    // Only the four that stay on cannot be turned off, so there is a choice for each of the others.
+    const to = moveTickets?.[from as keyof NonNullable<StageChanges["moveTickets"]>];
+    if (!to) {
+      const counted = count === 1 ? "1 ticket is" : `${count} tickets are`;
+      const stage = stageName(from, project.stageNames as StageNames | undefined);
+      throw new ApiError(409, `${counted} in ${stage}. Say where to move them.`);
+    }
+    if (!next.includes(to)) throw new ApiError(400, "Tickets can only move to a stage that stays on.");
+    moves.push([from, to]);
+  }
+  for (const [from, to] of moves) {
+    await Ticket.updateMany({ projectKey: project.key, status: from }, { $set: { status: to } });
+  }
+}
 
 /** The spelling another project already uses for this group, so "iot" joins "IOT". */
 async function groupName(group: string, key: string) {
@@ -65,7 +109,10 @@ export async function createProject(data: z.infer<typeof newProject>) {
 }
 
 export async function updateProject(key: string, changes: z.infer<typeof projectChanges>) {
-  const { icon, group, ...rest } = changes;
+  const { icon, group, moveTickets, ...rest } = changes;
+  if (rest.stages || rest.stageNames || rest.treeNames !== undefined || moveTickets) {
+    await changeStages(key, { ...rest, moveTickets });
+  }
   const set: Record<string, unknown> = { ...rest };
   const unset: Record<string, 1> = {};
   if (icon !== undefined) {

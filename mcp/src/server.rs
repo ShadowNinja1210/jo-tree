@@ -34,6 +34,11 @@ pub enum Status {
     Sapling,
     Growing,
     Tree,
+    // The four below exist only in projects that have turned them on.
+    Pruning,
+    Flowering,
+    Dormant,
+    Fallen,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, schemars::JsonSchema)]
@@ -75,7 +80,8 @@ pub struct ListTicketsParams {
     /// Project key, e.g. JT.
     pub project: String,
     /// Only tickets in this column. Seed = idea, sapling = to do,
-    /// growing = in progress, tree = done.
+    /// growing = in progress, tree = done. A project may also have pruning = review,
+    /// flowering = testing, dormant = on hold and fallen = dropped.
     pub status: Option<Status>,
 }
 
@@ -89,7 +95,9 @@ pub struct GetTicketParams {
 pub struct TicketFields {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
-    /// Seed = idea, sapling = to do, growing = in progress, tree = done.
+    /// Seed = idea, sapling = to do, growing = in progress, tree = done. Pruning = review,
+    /// flowering = testing, dormant = on hold and fallen = dropped work only where the
+    /// project has that stage; `list_projects` shows each project's stages.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub status: Option<Status>,
     #[serde(skip_serializing_if = "Option::is_none")]

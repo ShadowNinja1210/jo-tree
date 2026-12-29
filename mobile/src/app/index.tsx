@@ -3,7 +3,7 @@ import { useCallback, useState } from "react";
 import { byGroup } from "../../../src/lib/groups";
 import { FlatList, Image, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { PRIORITY_NAMES, stageHint, type StageNames, stageName, TICKET_STATUSES, type TicketPriority, type TicketStatus, type TicketType } from "../../../src/lib/ticket-fields";
+import { PRIORITY_NAMES, stageHint, type StageNames, stageName, DEFAULT_STAGES, type TicketPriority, type TicketStatus, type TicketType } from "../../../src/lib/ticket-fields";
 import { ApiError, BASE, request } from "../api";
 import { useClosedGroups } from "../closed-groups";
 import { Icon, PriorityShape } from "../icons";
@@ -232,7 +232,7 @@ function ProjectsSkeleton() {
             </View>
             <Sk w="100%" h={6} r={3} />
             <View style={styles.stages}>
-              {TICKET_STATUSES.map((status) => (
+              {DEFAULT_STAGES.map((status) => (
                 <View key={status} style={styles.stage}>
                   <SkLine w={16} line={24} h={16} />
                   <SkLine w="80%" line={17} h={10} />
@@ -254,7 +254,7 @@ function ProjectsSkeleton() {
 /** A bar in the stage colours, and the number of tickets in each stage under its name. */
 function Stages({ project }: { project: Found }) {
   const theme = useTheme();
-  const counts = TICKET_STATUSES.map((status) => ({
+  const counts = DEFAULT_STAGES.map((status) => ({
     status,
     count: project.tickets.filter((ticket) => ticket.status === status).length,
   }));
