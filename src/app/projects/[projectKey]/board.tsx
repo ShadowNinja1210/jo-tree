@@ -30,6 +30,7 @@ import {
   useState,
 } from "react";
 import { moveTicket } from "@/app/actions";
+import { swallowNextClick } from "@/app/swallow-click";
 import { BuildBadge } from "@/app/build-badge";
 import { GrowthMark } from "@/app/growth-mark";
 import { PriorityIcon } from "@/app/priority";
@@ -74,13 +75,6 @@ const byColumn: KeyboardCoordinateGetter = (event, { currentCoordinates }) => {
   event.preventDefault();
   return { x: currentCoordinates.x + by[0], y: currentCoordinates.y + by[1] };
 };
-
-// Releasing a dragged card over its title must not also open the ticket.
-function swallowNextClick() {
-  const swallow = (event: Event) => event.preventDefault();
-  window.addEventListener("click", swallow, { capture: true, once: true });
-  setTimeout(() => window.removeEventListener("click", swallow, { capture: true }), 100);
-}
 
 const counted = (count: number, one: string) => `${count} ${one}${count === 1 ? "" : "s"}`;
 
