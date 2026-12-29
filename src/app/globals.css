@@ -1061,6 +1061,170 @@ main.settings p {
   gap: 8px;
 }
 
+/* Stages in Settings: one row each, with its own name and arrows to order it. */
+.stage-settings h3 {
+  margin: 4px 0 0;
+  font-size: var(--control-text);
+  color: var(--muted);
+}
+
+.stage-settings ul,
+.stage-settings ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.panel-form label.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control);
+}
+
+.stage-settings input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  box-shadow: none;
+  accent-color: var(--accent);
+}
+
+.stage-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--control) var(--control) 24px minmax(0, 1fr) minmax(0, 11rem) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+}
+
+.stage-row.extra {
+  grid-template-columns: var(--control) var(--control) 24px minmax(0, 1fr);
+}
+
+.stage-row.extra .tick {
+  grid-column: 2;
+}
+
+/* Where a dragged stage will land. */
+.stage-row.above::before,
+.stage-row.below::before {
+  content: "";
+  position: absolute;
+  inset: -2px 0 auto;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.stage-row.below::before {
+  inset: auto 0 -2px;
+}
+
+.stage-row.lifted {
+  opacity: 0.45;
+}
+
+.stage-row .grip {
+  display: grid;
+  place-items: center;
+  height: var(--control);
+  color: var(--muted);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.panel-form .stage-row label.tick {
+  display: grid;
+  place-items: center;
+  height: var(--control);
+  cursor: pointer;
+}
+
+.stage-about {
+  display: grid;
+}
+
+.stage-about small {
+  color: var(--muted);
+}
+
+.stage-about small.coming {
+  color: var(--text);
+}
+
+.stage-row > input {
+  width: 100%;
+  min-width: 0;
+}
+
+.stage-row input[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+.stage-row .arrows {
+  display: flex;
+  gap: 4px;
+}
+
+.stage-row .arrows button {
+  display: grid;
+  place-items: center;
+  width: var(--control);
+  padding: 0;
+}
+
+.stage-row .clash {
+  grid-column: 4 / -1;
+}
+
+.stage-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.stage-preview li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--stage);
+  font-weight: 600;
+}
+
+.stage-settings .buttons {
+  flex-wrap: wrap;
+}
+
+.stage-settings .buttons .ok {
+  margin-left: auto;
+}
+
+@media (max-width: 639px) {
+  .stage-row {
+    grid-template-columns: var(--control) var(--control) 24px minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+
+  .stage-row > input {
+    grid-column: 3 / -1;
+    grid-row: 2;
+  }
+}
+
 .panel-form input:disabled {
   color: var(--muted);
   border-style: dashed;

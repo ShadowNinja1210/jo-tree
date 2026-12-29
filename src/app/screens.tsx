@@ -228,7 +228,7 @@ export function SettingsSkeleton() {
         </section>
         <section>
           <div className="panel-form">
-            <h2>Stage names</h2>
+            <h2>Stages</h2>
             {DEFAULT_STAGES.map((status) => (
               <span key={status} className="sk-field">
                 <SkLine w={72} />

@@ -58,11 +58,15 @@ export const stageName = (status: TicketStatus, names?: StageNames | null) =>
 export const stageHint = (status: TicketStatus, names?: StageNames | null) =>
   names?.[status] ? "" : STATUS_HINTS[status];
 
+/** The name a stage is shown under: the project's own, else the tree name or the plain one. */
+export const shownStageName = (status: TicketStatus, names: StageNames | null | undefined, treeNames: boolean) =>
+  names?.[status]?.trim() || (treeNames ? defaultStageName(status) : STATUS_HINTS[status]);
+
 /** The name two of these stages would both be shown under, if any. Case is ignored. */
 export function sharedStageName(stages: TicketStatus[], names: StageNames | null | undefined, treeNames: boolean) {
   const seen = new Set<string>();
   for (const status of stages) {
-    const shown = names?.[status] || (treeNames ? defaultStageName(status) : STATUS_HINTS[status]);
+    const shown = shownStageName(status, names, treeNames);
     if (seen.has(shown.toLowerCase())) return shown;
     seen.add(shown.toLowerCase());
   }
