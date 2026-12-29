@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JoTree stages mockup (JT-53)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f5f5,#101211);--surface:light-dark(#fff,#17191a);--column:light-dark(#e6e8e9,#191c1d);--card:light-dark(#fff,#24282a);--text:light-dark(#1a1d1e,#eceeed);--muted:light-dark(#565d5f,#a9b0ad);--accent:light-dark(#1f7a4d,#5cc98f);--on-accent:light-dark(#fff,#0c1a12);--border:light-dark(#d9dcdd,#303537);--input:light-dark(#7a8184,#70797c);--field:light-dark(#f8f9f9,#121415);--button:light-dark(#fff,#33383b);--button-border:light-dark(#adb3b5,#4d5558);--on-stage:light-dark(#fff,#0c1a12);--shadow:0 0 0 1px light-dark(#1a1d1e0f,#ffffff0d),0 1px 3px light-dark(#1a1d1e29,#00000080)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[data-stage=seed]{--stage:light-dark(#8f5410,#e0a458)}
+[data-stage=sapling]{--stage:light-dark(#586b10,#b5cc4f)}
+[data-stage=growing]{--stage:light-dark(#15687f,#5bb8d4)}
+[data-stage=pruning]{--stage:light-dark(#6a47ad,#c3a9f5)}
+[data-stage=flowering]{--stage:light-dark(#a3326b,#f098c0)}
+[data-stage=dormant]{--stage:light-dark(#4d5f6b,#a9bdc9)}
+[data-stage=tree]{--stage:light-dark(#1a6b43,#5cc98f)}
+[data-stage=fallen]{--stage:light-dark(#7a5443,#cfa893)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/20px Geist,system-ui,sans-serif}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}[hidden]{display:none!important}
+.page{max-width:1180px;margin:0 auto;padding:24px 16px 64px;display:grid;gap:32px}
+section{display:grid;gap:12px}
+h1{font-size:22px;line-height:28px}h2{font-size:18px;line-height:24px}
+.note{color:var(--muted);max-width:70ch}
+button,input,select{font:inherit;color:inherit;border-radius:6px}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:0 12px;border:1px solid var(--button-border);background:var(--button);cursor:pointer;font-weight:500}
+button.plain{border-color:transparent;background:none}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+button:disabled{opacity:.35;cursor:default}
+input[type=text],select{min-height:36px;padding:0 10px;border:1px solid var(--input);background:var(--field)}
+input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px}
+.tile{display:inline-grid;place-items:center;width:24px;height:24px;flex:none;border-radius:6px;background:var(--stage);color:var(--on-stage)}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+/* Settings picker */
+.picker{display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr);gap:16px;align-items:start}
+.stage-row{display:grid;grid-template-columns:24px 18px 24px minmax(92px,1fr) minmax(0,190px) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--border);background:var(--surface)}
+.stage-row.off{color:var(--muted)}.stage-row.off .tile{opacity:.45}.stage-row.over{box-shadow:inset 0 2px var(--accent)}
+.grip{cursor:grab;color:var(--muted);text-align:center;user-select:none}
+.stage-row small{display:block;color:var(--muted)}
+.arrows{display:flex;gap:4px}.arrows button{width:36px;padding:0}
+.preview ol{display:grid;gap:6px}.preview li{display:flex;align-items:center;gap:8px;color:var(--stage);font-weight:600}
+.preview li small{color:var(--muted);font-weight:400}
+/* Board */
+.scroller{overflow-x:auto;padding-bottom:8px}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:240px;gap:12px}
+.column{background:var(--column);border-radius:10px;padding:8px;display:grid;gap:8px;align-content:start;min-height:220px;border-top:3px solid var(--stage)}
+.column header{display:flex;align-items:center;gap:8px;padding:4px}
+.column header b{color:var(--stage)}.column header small{color:var(--muted)}.column header .total{margin-left:auto;color:var(--muted)}
+.ticket{background:var(--card);border-radius:10px;box-shadow:var(--shadow);padding:10px 12px;display:grid;gap:8px}
+.ticket footer{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.ticket[data-stage=tree] .key{text-decoration:line-through}
+.ticket[data-stage=fallen]{opacity:.7}
+.head-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.progress{display:flex;gap:2px;width:220px;height:8px}
+.progress span{border-radius:4px;box-shadow:inset 0 0 0 1px var(--stage)}.progress span[data-stage=tree]{background:var(--stage)}
+/* Ticket stage steps */
+.steps{display:flex;overflow-x:auto;padding:4px 0}
+.steps li{flex:1 0 96px;position:relative;display:grid;justify-items:center}
+.steps li+li::before{content:"";position:absolute;top:19px;right:calc(50% + 20px);width:calc(100% - 40px);height:2px;background:var(--border)}
+.steps li.passed::before,.steps li.current::before{background:var(--stage)}
+.steps button{display:grid;justify-items:center;gap:4px;border-color:transparent;background:none;padding:6px 4px;width:100%}
+.steps small{color:var(--muted);font-weight:400}
+.steps li.ahead .tile{background:transparent;color:var(--stage);box-shadow:inset 0 0 0 1.5px var(--stage)}
+.steps li.current button{border-color:var(--stage)}.steps li.current .name{color:var(--stage);font-weight:600}
+/* Project card and phone */
+.pair{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.project-card{width:358px;display:grid;gap:12px}
+.project-card .progress{width:100%}
+.counts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.counts b{display:block;font-size:18px;color:var(--stage)}.counts small{color:var(--muted)}
+.phone{width:390px;max-width:100%;height:640px;border:1px solid var(--button-border);border-radius:28px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;position:relative}
+.phone>header{padding:14px 16px;background:var(--surface);font-weight:600;font-size:18px}
+.tabs{display:flex;overflow-x:auto;background:var(--surface);border-bottom:1px solid var(--border);scrollbar-width:none;flex:none}
+.tabs button{flex:1 0 88px;display:grid;justify-items:center;gap:0;min-height:56px;padding:8px 6px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--muted)}
+.tabs button[aria-pressed=true]{color:var(--stage);border-bottom-color:var(--stage)}
+.phone .list{padding:12px 16px;display:grid;gap:10px;overflow-y:auto;align-content:start;flex:1}
+.phone .ticket{border-left:4px solid var(--stage)}
+.phone .ticket footer button{margin-left:auto;border:0;background:none;color:var(--accent);min-height:44px}
+.sheet{position:absolute;inset:auto 0 0;max-height:85%;overflow-y:auto;background:var(--surface);border-radius:16px 16px 0 0;box-shadow:0 -8px 24px #0006;padding:16px;display:grid;gap:8px}
+.sheet button{justify-content:flex-start;min-height:48px}.sheet button small{margin-left:auto;color:var(--muted);font-weight:400}
+dialog{border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit;padding:20px;width:min(420px,calc(100% - 32px))}
+dialog::backdrop{background:#00000080}dialog form{display:grid;gap:12px}
+@media(max-width:860px){.picker{grid-template-columns:1fr}.stage-row{grid-template-columns:24px 18px 24px 1fr auto}.stage-row input[type=text]{grid-column:4/-1;grid-row:2}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Every stage mark stands on the same ground line, as the four on the site do. -->
+  <symbol id="s-seed" viewBox="0 0 24 24"><path d="M4.5 20.75h15"/><g transform="rotate(38 12 14)"><path d="M12 6.8c3.2 2.3 4.8 4.8 4.8 7.3a4.8 4.8 0 0 1-9.6 0c0-2.500 1.6-5 4.8-7.3Z"/></g></symbol>
+  <symbol id="s-sapling" viewBox="0 0 24 24"><path d="M4.5 20.75h15M12 20.5v-9M12 15c-4.7 0-7.6-2.6-7.8-7.6 5 0 7.8 2.6 7.8 7.6ZM12 11.5c0-4.7 2.6-7.3 7.8-7.5 0 5-2.9 7.5-7.8 7.5Z"/></symbol>
+  <symbol id="s-growing" viewBox="0 0 24 24"><path d="M4.5 20.75h15M12 20.5V3M11.5 17.3c-3.7.3-6.2-1.2-7.3-4.5 3.9-.5 6.5 1.1 7.3 4.5ZM12.5 17.3c3.7.3 6.2-1.2 7.3-4.5-3.9-.5-6.5 1.1-7.3 4.5ZM11.5 10.6c-3.2.2-5.3-1.1-6.2-4 3.4-.4 5.5 1 6.2 4ZM12.5 10.6c3.2.2 5.3-1.1 6.2-4-3.4-.4-5.5 1-6.2 4Z"/></symbol>
+  <!-- Pruning: open shears. -->
+  <symbol id="s-pruning" viewBox="0 0 24 24"><path d="M4.5 20.75h15M17 3 9.4 13.2M7 3l7.6 10.2"/><circle cx="7.6" cy="15.6" r="2.7"/><circle cx="16.4" cy="15.6" r="2.7"/></symbol>
+  <!-- Flowering: a bloom on a stem. -->
+  <symbol id="s-flowering" viewBox="0 0 24 24"><path d="M4.5 20.75h15M12 20.5v-7M12 17c-2.6 0-4.200-1.300-4.600-3.600 2.800 0 4.600 1.300 4.600 3.600Z"/><circle cx="12" cy="8" r="1.6"/><circle cx="12" cy="4.200" r="2.100"/><circle cx="15.6" cy="6.800" r="2.100"/><circle cx="14.200" cy="11.100" r="2.100"/><circle cx="9.800" cy="11.100" r="2.100"/><circle cx="8.4" cy="6.800" r="2.100"/></symbol>
+  <!-- Dormant: a bare tree. -->
+  <symbol id="s-dormant" viewBox="0 0 24 24"><path d="M4.5 20.75h15M12 20.5V4M12 14 6.5 9.5M9 11.600 8.800 7.500M12 11l5.200-4.200M15 8.600l3.800.6M12 7 9.500 4.200"/></symbol>
+  <symbol id="s-tree" viewBox="0 0 24 24"><path d="M4.5 20.75h15M12 19.5v-3" stroke-width="2.5"/><path d="M12 3.2c2.6 0 4.4 1.5 4.9 3.4 2 .4 3.4 2 3.4 4 0 2.4-1.9 4.2-4.3 4.2H8c-2.4 0-4.3-1.8-4.3-4.2 0-2 1.4-3.6 3.4-4 .5-1.9 2.3-3.4 4.9-3.4Z"/></symbol>
+  <!-- Fallen: a leaf lying on the ground. -->
+  <symbol id="s-fallen" viewBox="0 0 24 24"><path d="M4.5 20.75h15M5 18.500c1-6.500 6.5-9 15-8-1.500 6.5-7.5 9.500-15 8ZM3.500 19.500l10-6M15 3.500l-2 2.500M19.500 5l-2 2.500"/></symbol>
+</svg>
+
+<main class="page">
+  <section>
+    <div class="row">
+      <h1>Choose and order stages</h1>
+      <button id="theme" style="margin-left:auto">Switch light / dark</button>
+    </div>
+    <p class="note">A mockup for JT-53 with sample data. Change the settings below and every screen after them follows. Seed, Sapling, Growing and Tree are always on, and any stage can be moved.</p>
+  </section>
+
+  <section>
+    <h2>1. Project settings</h2>
+    <div class="picker">
+      <div class="box">
+        <div class="row">
+          <h3>Stages</h3>
+          <label class="row" style="margin-left:auto"><input type="checkbox" id="themed" checked> Use tree names</label>
+        </div>
+        <p class="note">Tick the stages this project uses. Drag, or use the arrows, to order them. Type a name to replace either set.</p>
+        <ul id="rows"></ul>
+        <div class="row" style="justify-content:space-between;margin-top:8px">
+          <button class="plain" id="reset">Reset order</button>
+          <button class="primary">Save stages</button>
+        </div>
+      </div>
+      <div class="box preview">
+        <h3 style="margin-bottom:10px">Columns, in order</h3>
+        <ol id="preview"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Board</h2>
+    <p class="note">Columns keep their width, and the board scrolls sideways when they don't fit. Done is still Tree wherever it sits, and Fallen tickets are left out of the count.</p>
+    <div class="head-progress"><b>Cassette Player</b><span class="note" id="done"></span><span class="progress" id="head-bar"></span></div>
+    <div class="scroller"><div class="board" id="board"></div></div>
+  </section>
+
+  <section>
+    <h2>3. Stage steps on a ticket</h2>
+    <p class="note">The steps follow your order. With many stages the row scrolls sideways.</p>
+    <div class="box"><h3 style="margin-bottom:8px">CAS-4 Rewind motor stalls</h3><ol class="steps" id="steps" aria-label="Status"></ol></div>
+  </section>
+
+  <section>
+    <h2>4. Phone and project card</h2>
+    <p class="note">Up to four tabs share the width. With more, they keep a readable width and scroll. Move lists every stage that is on.</p>
+    <div class="pair">
+      <div class="phone">
+        <header>Cassette Player</header>
+        <div class="tabs" id="tabs" role="group" aria-label="Status"></div>
+        <div class="list" id="list"></div>
+        <div class="sheet" id="sheet" hidden></div>
+      </div>
+      <div class="box project-card">
+        <div><h3>Cassette Player</h3><p class="note" id="total"></p></div>
+        <span class="progress" id="card-bar"></span>
+        <div class="counts" id="counts"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="ask">
+  <form method="dialog">
+    <h3 id="ask-title"></h3>
+    <label class="row">Move them to <select id="ask-to"></select></label>
+    <div class="row" style="justify-content:flex-end">
+      <button value="cancel">Cancel</button>
+      <button value="move" class="primary">Move and turn off</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const STAGES = {
+  seed: { tree: "Seed", plain: "Idea", fixed: true },
+  sapling: { tree: "Sapling", plain: "To do", fixed: true },
+  growing: { tree: "Growing", plain: "In progress", fixed: true },
+  pruning: { tree: "Pruning", plain: "Review" },
+  flowering: { tree: "Flowering", plain: "Testing" },
+  dormant: { tree: "Dormant", plain: "On hold" },
+  tree: { tree: "Tree", plain: "Done", fixed: true },
+  fallen: { tree: "Fallen", plain: "Dropped" },
+};
+const DEFAULT_ORDER = ["seed", "sapling", "dormant", "growing", "pruning", "flowering", "tree", "fallen"];
+const tickets = [
+  ["CAS-7", "Read tags from the tape label", "seed"],
+  ["CAS-5", "Pick a smaller speaker", "sapling"],
+  ["CAS-6", "Print the back plate", "sapling"],
+  ["CAS-4", "Rewind motor stalls", "growing"],
+  ["CAS-3", "Button board wiring", "pruning"],
+  ["CAS-9", "Battery life with Wi-Fi on", "flowering"],
+  ["CAS-8", "Wait for the replacement belt", "dormant"],
+  ["CAS-1", "Flash the first firmware", "tree"],
+  ["CAS-2", "Volume knob reads backwards", "tree"],
+  ["CAS-10", "Bluetooth output", "fallen"],
+].map(([key, title, stage]) => ({ key, title, stage }));
+
+let order = [...DEFAULT_ORDER];
+const on = new Set(DEFAULT_ORDER);
+const custom = {};
+let themed = true;
+let tab = "growing";
+let chosen = "growing";
+
+const $ = (id) => document.getElementById(id);
+const escape = (text) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+const shown = () => order.filter((id) => on.has(id));
+const name = (id) => escape(custom[id] || STAGES[id][themed ? "tree" : "plain"]);
+// The plain meaning sits beside a tree name only.
+const hint = (id) => (themed && !custom[id] ? STAGES[id].plain : "");
+const mark = (id) => `<span class="tile" data-stage="${id}"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#s-${id}"/></svg></span>`;
+const inStage = (id) => tickets.filter((t) => t.stage === id);
+const bar = () => shown().filter((id) => id !== "fallen" && inStage(id).length)
+  .map((id) => `<span data-stage="${id}" style="flex-grow:${inStage(id).length}"></span>`).join("");
+const card = (t, move) => `<article class="ticket" data-stage="${t.stage}"><div>${escape(t.title)}</div><footer><span class="key">${t.key}</span>${move ? `<button data-move="${t.key}">Move</button>` : ""}</footer></article>`;
+
+function rows() {
+  $("rows").innerHTML = order.map((id, i) => {
+    const s = STAGES[id];
+    return `<li class="stage-row${on.has(id) ? "" : " off"}" data-stage="${id}" data-id="${id}">
+      <span class="grip" draggable="true" title="Drag to reorder">⠿</span>
+      <input type="checkbox" ${on.has(id) ? "checked" : ""} ${s.fixed ? "disabled" : ""} data-on="${id}" aria-label="Use ${s.tree}">
+      ${mark(id)}
+      <span><b>${themed ? s.tree : s.plain}</b><small>${s.fixed ? "Always on" : themed ? s.plain : ""}</small></span>
+      <input type="text" maxlength="20" data-name="${id}" value="${escape(custom[id] || "")}" placeholder="${themed ? s.tree : s.plain}" aria-label="Your own name for ${s.tree}">
+      <span class="arrows"><button data-up="${id}" ${i === 0 ? "disabled" : ""} aria-label="Move ${s.tree} up">↑</button><button data-down="${id}" ${i === order.length - 1 ? "disabled" : ""} aria-label="Move ${s.tree} down">↓</button></span>
+    </li>`;
+  }).join("");
+}
+
+function screens() {
+  const ids = shown();
+  if (!ids.includes(tab)) tab = ids[0];
+  $("preview").innerHTML = ids.map((id) => `<li data-stage="${id}">${mark(id)}${name(id)} <small>${hint(id)}</small></li>`).join("");
+  $("board").innerHTML = ids.map((id) => `<div class="column" data-stage="${id}"><header>${mark(id)}<b>${name(id)}</b><small>${hint(id)}</small><span class="total">${inStage(id).length}</span></header>
+    ${inStage(id).map((t) => card(t)).join("") || '<p class="note">Nothing here.</p>'}
+    ${id === "tree" || id === "fallen" ? "" : '<button class="plain">+ Create</button>'}</div>`).join("");
+  const counted = tickets.filter((t) => t.stage !== "fallen");
+  const done = `${inStage("tree").length} of ${counted.length} done`;
+  $("done").textContent = done;
+  $("total").textContent = `${counted.length} tickets, ${done}`;
+  $("head-bar").innerHTML = $("card-bar").innerHTML = bar();
+  const at = ids.indexOf(chosen);
+  $("steps").innerHTML = ids.map((id, i) => `<li data-stage="${id}" class="${i === at ? "current" : i < at ? "passed" : "ahead"}"><button data-step="${id}">${mark(id)}<span class="name">${name(id)}</span><small>${hint(id) || "&nbsp;"}</small></button></li>`).join("");
+  $("tabs").innerHTML = ids.map((id) => `<button data-stage="${id}" data-tab="${id}" aria-pressed="${id === tab}"><span>${name(id)}</span><span>${inStage(id).length}</span></button>`).join("");
+  $("list").innerHTML = (hint(tab) ? `<p class="note">${hint(tab)}</p>` : "") + (inStage(tab).map((t) => card(t, true)).join("") || '<p class="note">Nothing here.</p>');
+  $("counts").innerHTML = ids.map((id) => `<div data-stage="${id}"><b>${inStage(id).length}</b><small>${name(id)}</small></div>`).join("");
+}
+
+const render = () => { rows(); screens(); };
+
+function shift(id, by) {
+  const from = order.indexOf(id);
+  order.splice(from, 1);
+  order.splice(from + by, 0, id);
+  render();
+}
+
+function turnOff(id) {
+  const there = inStage(id);
+  if (!there.length) { on.delete(id); return render(); }
+  $("ask-title").textContent = `${there.length} ${there.length === 1 ? "ticket is" : "tickets are"} in ${custom[id] || STAGES[id][themed ? "tree" : "plain"]}`;
+  $("ask-to").innerHTML = shown().filter((other) => other !== id).map((other) => `<option value="${other}">${name(other)}</option>`).join("");
+  $("ask-to").value = "growing";
+  $("ask").returnValue = "";
+  $("ask").onclose = () => {
+    if ($("ask").returnValue === "move") {
+      there.forEach((t) => (t.stage = $("ask-to").value));
+      if (chosen === id) chosen = $("ask-to").value;
+      on.delete(id);
+    }
+    render();
+  };
+  $("ask").showModal();
+}
+
+document.addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (!button) return ($("sheet").hidden = true);
+  const { up, down, step, tab: to, move, to: target, ticket } = button.dataset;
+  if (up) shift(up, -1);
+  if (down) shift(down, 1);
+  if (step) { chosen = step; screens(); }
+  if (to) { tab = to; screens(); }
+  if (move) {
+    const t = tickets.find((each) => each.key === move);
+    $("sheet").innerHTML = `<h3>Move ${move} to</h3>` + shown().map((id) => `<button data-stage="${id}" data-to="${id}" data-ticket="${move}">${mark(id)}${name(id)}<small>${id === t.stage ? "Current" : hint(id)}</small></button>`).join("");
+    $("sheet").hidden = false;
+  }
+  if (target) {
+    tickets.find((each) => each.key === ticket).stage = target;
+    $("sheet").hidden = true;
+    screens();
+  }
+});
+document.addEventListener("change", (event) => {
+  const id = event.target.dataset.on;
+  if (!id) return;
+  if (event.target.checked) { on.add(id); render(); } else turnOff(id);
+});
+document.addEventListener("input", (event) => {
+  const id = event.target.dataset.name;
+  if (!id) return;
+  custom[id] = event.target.value.trim();
+  screens();
+});
+$("themed").onchange = (event) => { themed = event.target.checked; render(); };
+$("reset").onclick = () => { order = [...DEFAULT_ORDER]; render(); };
+$("theme").onclick = () => {
+  const root = document.documentElement;
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+};
+
+let dragged;
+const row = (event) => event.target.closest?.(".stage-row");
+$("rows").addEventListener("dragstart", (event) => { dragged = row(event).dataset.id; event.dataTransfer.setData("text", dragged); event.dataTransfer.setDragImage(row(event), 20, 20); });
+$("rows").addEventListener("dragover", (event) => {
+  if (!dragged || !row(event)) return;
+  event.preventDefault();
+  document.querySelectorAll(".stage-row").forEach((each) => each.classList.toggle("over", each === row(event)));
+});
+$("rows").addEventListener("drop", (event) => {
+  event.preventDefault();
+  const to = order.indexOf(row(event).dataset.id);
+  shift(dragged, to - order.indexOf(dragged));
+});
+$("rows").addEventListener("dragend", () => { dragged = undefined; rows(); });
+
+render();
+</script>
+</body>
+</html>
