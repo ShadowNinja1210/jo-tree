@@ -10,6 +10,7 @@ import {
   removeTicket,
   changeTicket,
   saveStageNames,
+  moveToGroup,
 } from "@/app/actions";
 import { listComments } from "@/lib/comments";
 import { getProject } from "@/lib/projects";
@@ -77,6 +78,18 @@ describe("web app actions", () => {
 });
 
 describe("settings", () => {
+  it("moves dragged projects into a group and out again", async () => {
+    await createBoard();
+    await expect(addProject({}, form({ key: "SLB", name: "Bulb" }))).rejects.toThrow("NEXT_REDIRECT");
+    expect(await moveToGroup(["JT", "SLB"], " IOT ")).toBeUndefined();
+    expect((await getProject("JT")).group).toBe("IOT");
+    expect((await getProject("SLB")).group).toBe("IOT");
+    expect(await moveToGroup(["JT"], "")).toBeUndefined();
+    expect((await getProject("JT")).group).toBeUndefined();
+    expect(await moveToGroup(["JT"], "x".repeat(41))).toBe("A group name can be up to 40 characters.");
+    expect(await moveToGroup(["NOPE"], "IOT")).toBe("Project not found");
+  });
+
   it("saves the group, and keeps it when the form does not send one", async () => {
     await createBoard();
     const values = { name: "JoTree", repo: "" };

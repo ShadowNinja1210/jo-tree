@@ -1,6 +1,5 @@
 import { ArrowRightIcon, GithubLogoIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
-import { byGroup } from "@/lib/groups";
 import {
   STATUS_HINTS,
   type StageNames,
@@ -11,7 +10,7 @@ import {
 import type { TicketPriority } from "@/lib/ticket-fields";
 import { GrowthMark } from "./growth-mark";
 import { PriorityIcon } from "./priority";
-import { ProjectGroup } from "./project-group";
+import { ProjectDrag } from "./project-drag";
 import { LocalTime } from "./projects/[projectKey]/(board)/tickets/[ticketKey]/local-time";
 import { type NavProject, ProjectTile } from "./shell";
 import { TypeIcon } from "./ticket-type";
@@ -37,7 +36,6 @@ function Card({ project, tickets }: { project: Project; tickets: Ticket[] }) {
   const latest = tickets[0]?.updatedAt; // they arrive newest first
 
   return (
-    <li>
       <Link href={`/projects/${project.key}`} className="project-card" data-hue={project.hue}>
         <span className="top">
           <ProjectTile project={project} large />
@@ -87,7 +85,6 @@ function Card({ project, tickets }: { project: Project; tickets: Ticket[] }) {
           )}
         </span>
       </Link>
-    </li>
   );
 }
 
@@ -95,27 +92,16 @@ function Card({ project, tickets }: { project: Project; tickets: Ticket[] }) {
 export function ProjectCards({ projects, tickets }: { projects: Project[]; tickets: Ticket[] }) {
   const working = tickets.filter((ticket) => ticket.status === "growing").slice(0, IN_PROGRESS_LIMIT);
 
-  const { groups, alone } = byGroup(projects);
-  const grid = (list: Project[], alone?: boolean) => (
-    <ul className={alone ? "project-grid alone" : "project-grid"}>
-      {list.map((project) => (
-        <Card
-          key={project.key}
-          project={project}
-          tickets={tickets.filter((ticket) => ticket.projectKey === project.key)}
-        />
-      ))}
-    </ul>
-  );
+  const items = projects.map((project) => ({
+    key: project.key,
+    name: project.name,
+    group: project.group,
+    node: <Card project={project} tickets={tickets.filter((ticket) => ticket.projectKey === project.key)} />,
+  }));
 
   return (
     <>
-      {groups.map((group) => (
-        <ProjectGroup key={group.name} name={group.name} place="page" count={group.projects.length} className="page-group">
-          {grid(group.projects)}
-        </ProjectGroup>
-      ))}
-      {alone.length > 0 && grid(alone, true)}
+      <ProjectDrag items={items} place="page" />
       <h2>In progress</h2>
       {working.length === 0 ? (
         <p className="hint">Nothing in progress. Move a ticket to Growing when you start it.</p>

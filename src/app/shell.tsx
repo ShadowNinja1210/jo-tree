@@ -1,7 +1,6 @@
 import { CaretDownIcon, GearIcon, SignOutIcon, SquaresFourIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
-import { byGroup } from "@/lib/groups";
 import type { Hue } from "@/lib/hues";
 import { AccountMenu } from "./account-menu";
 import { Dialog } from "./dialog";
@@ -9,7 +8,7 @@ import { GrowthMark } from "./growth-mark";
 import { RememberNav } from "./nav-memory";
 import { signOut } from "./login/actions";
 import { NewProject } from "./new-project";
-import { ProjectGroup } from "./project-group";
+import { ProjectDrag } from "./project-drag";
 import { ShortcutKeys } from "./projects/[projectKey]/shortcuts";
 import { Toaster } from "./projects/[projectKey]/toast";
 
@@ -33,38 +32,23 @@ export function ProjectTile({ project, large }: { project: NavProject; large?: b
   );
 }
 
-/** A link to each project: the groups first, then the projects on their own. */
+/** A link to each project, in its group. They can be dragged from one group to another. */
 export function ProjectLinks({ projects, current }: NavProps) {
-  const { groups, alone } = byGroup(projects);
-  const link = (project: NavProject) => (
-    <Link
-      key={project.key}
-      href={`/projects/${project.key}`}
-      aria-current={project.key === current ? "page" : undefined}
-    >
-      <ProjectTile project={project} />
-      <span className="name" title={project.name}>
-        {project.name}
-      </span>
-    </Link>
-  );
+  const items = projects.map((project) => ({
+    key: project.key,
+    name: project.name,
+    group: project.group,
+    node: (
+      <Link href={`/projects/${project.key}`} aria-current={project.key === current ? "page" : undefined}>
+        <ProjectTile project={project} />
+        <span className="name" title={project.name}>
+          {project.name}
+        </span>
+      </Link>
+    ),
+  }));
 
-  return (
-    <>
-      {groups.map((group) => (
-        <ProjectGroup
-          key={group.name}
-          name={group.name}
-          place="nav"
-          count={group.projects.length}
-          className={group.projects.some(({ key }) => key === current) ? "nav-group holds-current" : "nav-group"}
-        >
-          {group.projects.map(link)}
-        </ProjectGroup>
-      ))}
-      {alone.map(link)}
-    </>
-  );
+  return <ProjectDrag items={items} place="nav" current={current} />;
 }
 
 function ProjectNav({ projects, current }: NavProps) {
