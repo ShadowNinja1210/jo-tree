@@ -18,6 +18,17 @@ export const DEFAULT_STAGES: readonly TicketStatus[] = ["seed", "sapling", "grow
 export const projectStages = (project: { stages?: string[] | null }) =>
   project.stages?.length ? (project.stages as TicketStatus[]) : [...DEFAULT_STAGES];
 
+/** Places a ticket waits or is given up, rather than steps on the way to Tree. */
+export const SET_ASIDE: readonly TicketStatus[] = ["dormant", "fallen"];
+/** The stages where someone is working on the ticket. */
+export const WORKING: readonly TicketStatus[] = ["growing", "pruning", "flowering"];
+
+/** A ticket's steps, which end at Tree wherever its column is, and what it can be set aside in. */
+export const stagePaths = (stages: readonly TicketStatus[]) => ({
+  steps: [...stages.filter((status) => status !== "tree" && !SET_ASIDE.includes(status)), "tree" as const],
+  aside: stages.filter((status) => SET_ASIDE.includes(status)),
+});
+
 export const TICKET_PRIORITIES = ["low", "medium", "high", "veryhigh", "highest"] as const;
 export type TicketPriority = (typeof TICKET_PRIORITIES)[number];
 export const PRIORITY_NAMES: Record<TicketPriority, string> = {

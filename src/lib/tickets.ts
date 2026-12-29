@@ -7,7 +7,7 @@ import { type newTicket, type ticketChanges, ticketStatus } from "@/lib/schemas"
 import {
   DEFAULT_TYPE,
   projectStages,
-  stageName,
+  shownStageName,
   type StageNames,
   type TicketPriority,
   type TicketStatus,
@@ -52,7 +52,7 @@ async function checkStage(projectKey: string, status?: TicketStatus) {
   if (!status) return;
   const project = await getProject(projectKey);
   if (!project.stages.includes(status)) {
-    const stage = stageName(status, project.stageNames as StageNames | undefined);
+    const stage = shownStageName(status, project.stageNames as StageNames | undefined, project.treeNames ?? true);
     throw new ApiError(400, `${stage} is not turned on for this project.`);
   }
 }

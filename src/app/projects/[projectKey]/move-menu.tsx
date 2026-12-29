@@ -4,7 +4,7 @@ import { CaretDownIcon, CheckIcon, CopyIcon, DotsThreeIcon } from "@phosphor-ico
 import { type KeyboardEvent, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Dialog } from "@/app/dialog";
 import { GrowthMark } from "@/app/growth-mark";
-import { DEFAULT_STAGES, type TicketStatus } from "@/lib/ticket-fields";
+import { stagePaths, type TicketStatus } from "@/lib/ticket-fields";
 import { useStages } from "./stages";
 import { notify } from "./toast";
 
@@ -29,8 +29,11 @@ type StagesProps = Pick<Props, "status"> & {
 
 function Stages({ status, role, pick }: StagesProps) {
   const stages = useStages();
-  return DEFAULT_STAGES.map((target) => (
-    <li key={target} role={role && "none"}>
+  // Where a ticket is set aside comes last, below a line.
+  const { aside } = stagePaths(stages.list);
+  const ordered = [...stages.list.filter((target) => !aside.includes(target)), ...aside];
+  return ordered.map((target) => (
+    <li key={target} role={role && "none"} className={target === aside[0] ? "apart" : undefined}>
       <button
         type="button"
         className="ghost"

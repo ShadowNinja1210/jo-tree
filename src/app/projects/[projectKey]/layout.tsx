@@ -3,9 +3,9 @@ import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 import { ProjectTile, Shell } from "@/app/shell";
 import { requireSession } from "@/lib/auth";
-import { type StageNames, DEFAULT_STAGES } from "@/lib/ticket-fields";
+import type { StageNames } from "@/lib/ticket-fields";
 import { loadProject, loadProjects, loadTickets } from "./data";
-import { StageNamesProvider } from "./stages";
+import { StagesProvider } from "./stages";
 import { ProjectTabs } from "./tabs";
 import { Toolbar } from "./toolbar";
 
@@ -23,7 +23,9 @@ export default async function ProjectLayout({
   await requireSession();
   const project = await loadProject(projectKey);
   const [projects, tickets] = await Promise.all([loadProjects(), loadTickets(project.key)]);
-  const counts = DEFAULT_STAGES.map((status) => ({
+  // Dropped work is neither done nor still to do.
+  const counted = tickets.filter((ticket) => ticket.status !== "fallen").length;
+  const counts = project.stages.filter((status) => status !== "fallen").map((status) => ({
     status,
     count: tickets.filter((ticket) => ticket.status === status).length,
   }));
@@ -31,7 +33,11 @@ export default async function ProjectLayout({
   const done = counts.find(({ status }) => status === "tree")?.count ?? 0;
 
   return (
-    <StageNamesProvider names={(project.stageNames ?? {}) as StageNames}>
+    <StagesProvider
+      stages={project.stages}
+      names={{ ...(project.stageNames as StageNames | undefined) }}
+      treeNames={project.treeNames}
+    >
       <Shell
         projects={projects.map(({ key, name, icon, image, hue, group }) => ({ key, name, icon, image, hue, group }))}
         current={project.key}
@@ -57,7 +63,7 @@ export default async function ProjectLayout({
             </Link>
           )}
           <span className="done-count">
-            {done} of {tickets.length} done
+            {done} of {counted} done
           </span>
           <span className="progress" aria-hidden>
             {counts.map(
@@ -71,6 +77,6 @@ export default async function ProjectLayout({
         </Suspense>
         {children}
       </Shell>
-    </StageNamesProvider>
+    </StagesProvider>
   );
 }

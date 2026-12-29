@@ -6,7 +6,7 @@ import { Comment, Project, Ticket } from "@/lib/models";
 import { iconFromName } from "@/lib/project-icon";
 import { forgetImage } from "@/lib/project-image";
 import type { newProject, projectChanges } from "@/lib/schemas";
-import { projectStages, sharedStageName, type StageNames, stageName, type TicketStatus } from "@/lib/ticket-fields";
+import { projectStages, sharedStageName, shownStageName, type StageNames, type TicketStatus } from "@/lib/ticket-fields";
 
 const hidden = "-_id -__v -lastTicketNumber";
 const notFound = () => new ApiError(404, "Project not found");
@@ -55,7 +55,7 @@ async function changeStages(key: string, { stages, stageNames, treeNames, moveTi
     const to = moveTickets?.[from as keyof NonNullable<StageChanges["moveTickets"]>];
     if (!to) {
       const counted = count === 1 ? "1 ticket is" : `${count} tickets are`;
-      const stage = stageName(from, project.stageNames as StageNames | undefined);
+      const stage = shownStageName(from, project.stageNames as StageNames | undefined, project.treeNames ?? true);
       throw new ApiError(409, `${counted} in ${stage}. Say where to move them.`);
     }
     if (!next.includes(to)) throw new ApiError(400, "Tickets can only move to a stage that stays on.");

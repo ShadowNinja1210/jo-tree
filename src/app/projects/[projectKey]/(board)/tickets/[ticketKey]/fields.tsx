@@ -2,14 +2,14 @@
 
 import { PencilSimpleIcon } from "@phosphor-icons/react/ssr";
 import { unstable_rethrow } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { changeTicket } from "@/app/actions";
 import { GrowthMark } from "@/app/growth-mark";
 import { Markdown } from "@/app/markdown";
 import { PriorityIcon, priorityOptions } from "@/app/priority";
 import { TypeIcon } from "@/app/ticket-type";
 import {
-  DEFAULT_STAGES,
+  stagePaths,
   TICKET_TYPES,
   type TicketPriority,
   type TicketStatus,
@@ -177,16 +177,25 @@ const title = (word: string) => word[0].toUpperCase() + word.slice(1);
 
 type StepsProps = { ticketKey: string; value: TicketStatus; filled: boolean };
 
-/** The status, as the four stages a ticket grows through. */
+/** The status, as the stages a ticket grows through, and the places it can be set aside. */
 export function StatusSteps({ ticketKey, value, filled }: StepsProps) {
   const { chosen, choose, state } = useChoice(ticketKey, "status", value);
-  const at = DEFAULT_STAGES.indexOf(chosen);
   const stages = useStages();
+  const { steps, aside } = stagePaths(stages.list);
+  const at = steps.indexOf(chosen); // -1 while it is set aside
+  const row = useRef<HTMLOListElement>(null);
+
+  // More steps than fit scroll sideways, so start at the current one.
+  useEffect(() => {
+    const list = row.current;
+    const current = list?.querySelector<HTMLElement>(".current");
+    if (list && current) list.scrollLeft = current.offsetLeft - (list.clientWidth - current.offsetWidth) / 2;
+  }, [chosen]);
 
   return (
     <div className="status-steps">
-      <ol aria-label="Status">
-        {DEFAULT_STAGES.map((status, index) => (
+      <ol ref={row} aria-label="Status">
+        {steps.map((status, index) => (
           <li
             key={status}
             data-stage={status}
@@ -205,6 +214,25 @@ export function StatusSteps({ ticketKey, value, filled }: StepsProps) {
           </li>
         ))}
       </ol>
+      {at < 0 && <p className="hint">This ticket is in {stages.name(chosen)}. Choose a step to bring it back.</p>}
+      {aside.length > 0 && (
+        <div className="set-aside" role="group" aria-label="Set aside">
+          <span className="hint">Set aside</span>
+          {aside.map((status) => (
+            <button
+              key={status}
+              type="button"
+              data-stage={status}
+              aria-pressed={status === chosen}
+              onClick={() => status !== chosen && choose(status)}
+            >
+              <GrowthMark status={status} filled={filled} decorative />
+              <span className="name">{stages.name(status)}</span>
+              <small>{stages.hint(status)}</small>
+            </button>
+          ))}
+        </div>
+      )}
       <SaveState state={state} retry={() => state.save("status", chosen)} />
     </div>
   );
