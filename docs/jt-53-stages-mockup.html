@@ -14,14 +14,14 @@
 [data-stage=growing]{--stage:light-dark(#15687f,#5bb8d4)}
 [data-stage=pruning]{--stage:light-dark(#6a47ad,#c3a9f5)}
 [data-stage=flowering]{--stage:light-dark(#a3326b,#f098c0)}
-[data-stage=dormant]{--stage:light-dark(#4d5f6b,#a9bdc9)}
+[data-stage=dormant]{--stage:light-dark(#494e55,#959ba2)}
 [data-stage=tree]{--stage:light-dark(#1a6b43,#5cc98f)}
-[data-stage=fallen]{--stage:light-dark(#7a5443,#cfa893)}
+[data-stage=fallen]{--stage:light-dark(#6b3430,#c17c76)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/20px Geist,system-ui,sans-serif}
 h1,h2,h3,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}[hidden]{display:none!important}
-.page{max-width:1180px;margin:0 auto;padding:24px 16px 64px;display:grid;gap:32px}
-section{display:grid;gap:12px}
+.page{max-width:1180px;margin:0 auto;padding:24px 16px 64px;display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
+section{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 h1{font-size:22px;line-height:28px}h2{font-size:18px;line-height:24px}
 .note{color:var(--muted);max-width:70ch}
 button,input,select{font:inherit;color:inherit;border-radius:6px}
@@ -37,13 +37,20 @@ input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--accent)}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 /* Settings picker */
 .picker{display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr);gap:16px;align-items:start}
-.stage-row{display:grid;grid-template-columns:24px 18px 24px minmax(92px,1fr) minmax(0,190px) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--border);background:var(--surface)}
-.stage-row.off{color:var(--muted)}.stage-row.off .tile{opacity:.45}.stage-row.over{box-shadow:inset 0 2px var(--accent)}
-.grip{cursor:grab;color:var(--muted);text-align:center;user-select:none}
-.stage-row small{display:block;color:var(--muted)}
+.stage-row{position:relative;display:grid;grid-template-columns:24px 36px 24px minmax(110px,1fr) minmax(0,190px) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--border);background:var(--surface)}
+.stage-row.above::before,.stage-row.below::before{content:"";position:absolute;inset:-2px 0 auto;height:3px;border-radius:2px;background:var(--accent)}.stage-row.below::before{inset:auto 0 -2px}
+.stage-row.lifted{opacity:.45}
+.grip{cursor:grab;color:var(--muted);text-align:center;user-select:none;touch-action:none;padding:8px 0}
+.tick{display:grid;place-items:center;height:36px;cursor:pointer}
+.stage-row small{display:block;color:var(--muted)}.stage-row .moving{color:var(--text)}
 .arrows{display:flex;gap:4px}.arrows button{width:36px;padding:0}
+.stage-row.extra{grid-template-columns:24px 36px 24px 1fr}.extra .tick{grid-column:2}
+.group{padding:16px 0 8px;font-size:14px;line-height:20px;color:var(--muted);font-weight:500}
+.error{grid-column:4/-1;color:light-dark(#b3261e,#ff8f85)}.stage-row input[aria-invalid=true]{border-color:light-dark(#b3261e,#ff8f85)}
 .preview ol{display:grid;gap:6px}.preview li{display:flex;align-items:center;gap:8px;color:var(--stage);font-weight:600}
 .preview li small{color:var(--muted);font-weight:400}
+.switch{display:flex;gap:4px;padding:3px;border-radius:8px;background:var(--column)}.switch button{border-color:transparent;background:none;min-height:32px}.switch button[aria-pressed=true]{background:var(--button);border-color:var(--button-border)}
+.quiet{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* Board */
 .scroller{overflow-x:auto;padding-bottom:8px}
 .board{display:grid;grid-auto-flow:column;grid-auto-columns:240px;gap:12px}
@@ -57,15 +64,19 @@ input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--accent)}
 .head-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .progress{display:flex;gap:2px;width:220px;height:8px}
 .progress span{border-radius:4px;box-shadow:inset 0 0 0 1px var(--stage)}.progress span[data-stage=tree]{background:var(--stage)}
-/* Ticket stage steps */
-.steps{display:flex;overflow-x:auto;padding:4px 0}
-.steps li{flex:1 0 96px;position:relative;display:grid;justify-items:center}
+/* Ticket: the steps, and the two places outside them. The box is as wide as the ticket on the site. */
+.ticket-box{width:716px;max-width:100%;display:grid;gap:12px}
+.steps{position:relative;display:flex;overflow-x:auto;padding:4px 0}
+.steps li{flex:1 0 80px;position:relative;display:grid;justify-items:center}
 .steps li+li::before{content:"";position:absolute;top:19px;right:calc(50% + 20px);width:calc(100% - 40px);height:2px;background:var(--border)}
 .steps li.passed::before,.steps li.current::before{background:var(--stage)}
-.steps button{display:grid;justify-items:center;gap:4px;border-color:transparent;background:none;padding:6px 4px;width:100%}
-.steps small{color:var(--muted);font-weight:400}
+.steps button{display:grid;justify-items:center;align-content:start;gap:4px;border-color:transparent;background:none;padding:6px 2px;width:100%;overflow-wrap:anywhere}
+.steps small,.aside small{color:var(--muted);font-weight:400}
 .steps li.ahead .tile{background:transparent;color:var(--stage);box-shadow:inset 0 0 0 1.5px var(--stage)}
 .steps li.current button{border-color:var(--stage)}.steps li.current .name{color:var(--stage);font-weight:600}
+.aside{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--border)}
+.aside button[aria-pressed=true]{border-color:var(--stage);box-shadow:inset 0 0 0 1px var(--stage)}.aside button[aria-pressed=true] b{color:var(--stage)}
+.aside button b{font-weight:500}
 /* Project card and phone */
 .pair{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
 .project-card{width:358px;display:grid;gap:12px}
@@ -74,9 +85,11 @@ input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--accent)}
 .counts b{display:block;font-size:18px;color:var(--stage)}.counts small{color:var(--muted)}
 .phone{width:390px;max-width:100%;height:640px;border:1px solid var(--button-border);border-radius:28px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;position:relative}
 .phone>header{padding:14px 16px;background:var(--surface);font-weight:600;font-size:18px}
-.tabs{display:flex;overflow-x:auto;background:var(--surface);border-bottom:1px solid var(--border);scrollbar-width:none;flex:none}
+.tabs{position:relative;display:flex;overflow-x:auto;background:var(--surface);border-bottom:1px solid var(--border);scrollbar-width:none;flex:none}
 .tabs button{flex:1 0 88px;display:grid;justify-items:center;gap:0;min-height:56px;padding:8px 6px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--muted)}
 .tabs button[aria-pressed=true]{color:var(--stage);border-bottom-color:var(--stage)}
+.working{width:716px;max-width:100%;display:grid;gap:6px}.working li{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border-radius:8px;background:var(--card);box-shadow:var(--shadow)}.working .key{margin-left:auto;color:var(--muted);font-size:13px}
+.sheet hr{width:100%;margin:4px 0;border:0;border-top:1px solid var(--border)}
 .phone .list{padding:12px 16px;display:grid;gap:10px;overflow-y:auto;align-content:start;flex:1}
 .phone .ticket{border-left:4px solid var(--stage)}
 .phone .ticket footer button{margin-left:auto;border:0;background:none;color:var(--accent);min-height:44px}
@@ -84,7 +97,8 @@ input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--accent)}
 .sheet button{justify-content:flex-start;min-height:48px}.sheet button small{margin-left:auto;color:var(--muted);font-weight:400}
 dialog{border:1px solid var(--border);border-radius:10px;background:var(--surface);color:inherit;padding:20px;width:min(420px,calc(100% - 32px))}
 dialog::backdrop{background:#00000080}dialog form{display:grid;gap:12px}
-@media(max-width:860px){.picker{grid-template-columns:1fr}.stage-row{grid-template-columns:24px 18px 24px 1fr auto}.stage-row input[type=text]{grid-column:4/-1;grid-row:2}}
+@media(pointer:coarse){.stage-row{grid-template-columns:44px 44px 24px minmax(110px,1fr) minmax(0,190px) auto}.stage-row.extra{grid-template-columns:44px 44px 24px 1fr}.arrows button{width:44px;min-height:44px}.tick,.grip{height:44px}.grip{padding:12px 0}}
+@media(max-width:860px){.picker{grid-template-columns:1fr}.stage-row{grid-template-columns:44px 44px 24px 1fr auto;gap:6px}.stage-row input[type=text]{grid-column:4/-1;grid-row:2;min-height:44px;font-size:16px}.arrows button{width:44px;min-height:44px}.tick,.grip{height:44px}.grip{padding:12px 0}.stage-row.extra{grid-template-columns:44px 44px 24px 1fr}button,select{min-height:44px}.switch button{min-height:44px}.aside .note{width:100%}.aside button{flex:1}}
 </style>
 </head>
 <body>
@@ -106,11 +120,16 @@ dialog::backdrop{background:#00000080}dialog form{display:grid;gap:12px}
 
 <main class="page">
   <section>
+    <h1>Choose and order stages</h1>
+    <p class="note">A mockup for JT-53 with sample data. Change the settings, then save, and every screen below follows. A project starts with its four stages, so nothing changes until you add one.</p>
     <div class="row">
-      <h1>Choose and order stages</h1>
+      <span class="note">Show this project with</span>
+      <div class="switch" role="group" aria-label="Sample project">
+        <button data-sample="four">Four stages</button>
+        <button data-sample="eight">All eight</button>
+      </div>
       <button id="theme" style="margin-left:auto">Switch light / dark</button>
     </div>
-    <p class="note">A mockup for JT-53 with sample data. Change the settings below and every screen after them follows. Seed, Sapling, Growing and Tree are always on, and any stage can be moved.</p>
   </section>
 
   <section>
@@ -121,15 +140,19 @@ dialog::backdrop{background:#00000080}dialog form{display:grid;gap:12px}
           <h3>Stages</h3>
           <label class="row" style="margin-left:auto"><input type="checkbox" id="themed" checked> Use tree names</label>
         </div>
-        <p class="note">Tick the stages this project uses. Drag, or use the arrows, to order them. Type a name to replace either set.</p>
+        <p class="note" style="margin-bottom:8px">Drag, or use the arrows, to order them. Type a name to replace either set.</p>
         <ul id="rows"></ul>
-        <div class="row" style="justify-content:space-between;margin-top:8px">
+        <h4 class="group" id="more-title" style="margin:0">Add a stage</h4>
+        <ul id="more"></ul>
+        <div class="row" style="margin-top:12px">
           <button class="plain" id="reset">Reset order</button>
-          <button class="primary">Save stages</button>
+          <span class="note" id="saved" role="status" tabindex="-1" style="margin-left:auto"></span>
+          <button class="plain" id="discard">Discard changes</button>
+          <button class="primary" id="save">Save stages</button>
         </div>
       </div>
       <div class="box preview">
-        <h3 style="margin-bottom:10px">Columns, in order</h3>
+        <h3 style="margin-bottom:10px" id="preview-title"></h3>
         <ol id="preview"></ol>
       </div>
     </div>
@@ -143,14 +166,14 @@ dialog::backdrop{background:#00000080}dialog form{display:grid;gap:12px}
   </section>
 
   <section>
-    <h2>3. Stage steps on a ticket</h2>
-    <p class="note">The steps follow your order. With many stages the row scrolls sideways.</p>
-    <div class="box"><h3 style="margin-bottom:8px">CAS-4 Rewind motor stalls</h3><ol class="steps" id="steps" aria-label="Status"></ol></div>
+    <h2>3. Stages on a ticket</h2>
+    <p class="note">The steps follow your order, and end with Tree. On hold and Dropped are not steps, so they sit below. Six steps fit the ticket on a computer. On a phone the row scrolls to the current one.</p>
+    <div class="box ticket-box"><h3>CAS-4 Rewind motor stalls</h3><ol class="steps" id="steps" aria-label="Status"></ol><p class="note" id="paused" hidden></p><div class="aside" id="aside" role="group" aria-label="Set aside"></div></div>
   </section>
 
   <section>
     <h2>4. Phone and project card</h2>
-    <p class="note">Up to four tabs share the width. With more, they keep a readable width and scroll. Move lists every stage that is on.</p>
+    <p class="note">Up to four tabs share the width. With more, they keep a readable width and scroll to the one that is open. Move lists every stage that is on, with the two set-aside stages last.</p>
     <div class="pair">
       <div class="phone">
         <header>Cassette Player</header>
@@ -165,134 +188,234 @@ dialog::backdrop{background:#00000080}dialog form{display:grid;gap:12px}
       </div>
     </div>
   </section>
-</main>
 
-<dialog id="ask">
+  <section>
+    <h2>5. In progress, on the projects page</h2>
+    <p class="note">Review and Testing are still work in progress, so they are listed with Growing.</p>
+    <ul class="working" id="working"></ul>
+  </section>
+</main>
+<p class="quiet" id="live" role="status"></p>
+
+<dialog id="ask" aria-labelledby="ask-title">
   <form method="dialog">
     <h3 id="ask-title"></h3>
-    <label class="row">Move them to <select id="ask-to"></select></label>
+    <label class="row"><span id="ask-what"></span> <select id="ask-to"></select></label>
+    <p class="note">Nothing moves until you save.</p>
     <div class="row" style="justify-content:flex-end">
       <button value="cancel">Cancel</button>
-      <button value="move" class="primary">Move and turn off</button>
+      <button value="move" class="primary">Turn off</button>
     </div>
   </form>
 </dialog>
 
 <script>
+// `step` stages are the way to Done. The other two are places a ticket is set aside.
 const STAGES = {
-  seed: { tree: "Seed", plain: "Idea", fixed: true },
-  sapling: { tree: "Sapling", plain: "To do", fixed: true },
-  growing: { tree: "Growing", plain: "In progress", fixed: true },
-  pruning: { tree: "Pruning", plain: "Review" },
-  flowering: { tree: "Flowering", plain: "Testing" },
-  dormant: { tree: "Dormant", plain: "On hold" },
-  tree: { tree: "Tree", plain: "Done", fixed: true },
-  fallen: { tree: "Fallen", plain: "Dropped" },
+  seed: { tree: "Seed", plain: "Idea", fixed: true, step: true },
+  sapling: { tree: "Sapling", plain: "To do", fixed: true, step: true },
+  growing: { tree: "Growing", plain: "In progress", fixed: true, step: true, working: true },
+  pruning: { tree: "Pruning", plain: "Review", step: true, working: true, back: "growing" },
+  flowering: { tree: "Flowering", plain: "Testing", step: true, working: true, back: "growing" },
+  dormant: { tree: "Dormant", plain: "On hold", back: "sapling" },
+  tree: { tree: "Tree", plain: "Done", fixed: true, step: true },
+  fallen: { tree: "Fallen", plain: "Dropped", back: "seed" },
 };
 const DEFAULT_ORDER = ["seed", "sapling", "dormant", "growing", "pruning", "flowering", "tree", "fallen"];
-const tickets = [
-  ["CAS-7", "Read tags from the tape label", "seed"],
-  ["CAS-5", "Pick a smaller speaker", "sapling"],
-  ["CAS-6", "Print the back plate", "sapling"],
-  ["CAS-4", "Rewind motor stalls", "growing"],
-  ["CAS-3", "Button board wiring", "pruning"],
-  ["CAS-9", "Battery life with Wi-Fi on", "flowering"],
-  ["CAS-8", "Wait for the replacement belt", "dormant"],
-  ["CAS-1", "Flash the first firmware", "tree"],
-  ["CAS-2", "Volume knob reads backwards", "tree"],
-  ["CAS-10", "Bluetooth output", "fallen"],
-].map(([key, title, stage]) => ({ key, title, stage }));
+const FOUR = DEFAULT_ORDER.filter((id) => STAGES[id].fixed);
+// Key, title, stage with all eight on, stage with four.
+const SAMPLE = [
+  ["CAS-7", "Read tags from the tape label", "seed", "seed"],
+  ["CAS-5", "Pick a smaller speaker", "sapling", "sapling"],
+  ["CAS-6", "Print the back plate", "sapling", "sapling"],
+  ["CAS-4", "Rewind motor stalls", "growing", "growing"],
+  ["CAS-3", "Button board wiring", "pruning", "growing"],
+  ["CAS-9", "Battery life with Wi-Fi on", "flowering", "growing"],
+  ["CAS-8", "Wait for the replacement belt", "dormant", "sapling"],
+  ["CAS-1", "Flash the first firmware", "tree", "tree"],
+  ["CAS-2", "Volume knob reads backwards", "tree", "tree"],
+  ["CAS-10", "Bluetooth output", "fallen", "seed"],
+];
+const TICKET = "CAS-4"; // the ticket in section 3
 
-let order = [...DEFAULT_ORDER];
-const on = new Set(DEFAULT_ORDER);
-const custom = {};
-let themed = true;
-let tab = "growing";
-let chosen = "growing";
+let tickets, saved, draft, tab;
 
 const $ = (id) => document.getElementById(id);
 const escape = (text) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-const shown = () => order.filter((id) => on.has(id));
-const name = (id) => escape(custom[id] || STAGES[id][themed ? "tree" : "plain"]);
+const copy = ({ order, custom, themed }) => ({ order: [...order], custom: { ...custom }, themed });
+const plainName = (id, set) => set.custom[id] || STAGES[id][set.themed ? "tree" : "plain"];
+const name = (id, set = saved) => escape(plainName(id, set));
 // The plain meaning sits beside a tree name only.
-const hint = (id) => (themed && !custom[id] ? STAGES[id].plain : "");
+const hint = (id, set = saved) => (set.themed && !set.custom[id] ? STAGES[id].plain : "");
 const mark = (id) => `<span class="tile" data-stage="${id}"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#s-${id}"/></svg></span>`;
 const inStage = (id) => tickets.filter((t) => t.stage === id);
-const bar = () => shown().filter((id) => id !== "fallen" && inStage(id).length)
+const count = (n) => `${n} ${n === 1 ? "ticket" : "tickets"}`;
+const bar = () => saved.order.filter((id) => id !== "fallen" && inStage(id).length)
   .map((id) => `<span data-stage="${id}" style="flex-grow:${inStage(id).length}"></span>`).join("");
 const card = (t, move) => `<article class="ticket" data-stage="${t.stage}"><div>${escape(t.title)}</div><footer><span class="key">${t.key}</span>${move ? `<button data-move="${t.key}">Move</button>` : ""}</footer></article>`;
+// Scrolls a row sideways, never the page.
+const center = (row, item) => item && (row.scrollLeft = item.offsetLeft - (row.clientWidth - item.offsetWidth) / 2);
 
-function rows() {
-  $("rows").innerHTML = order.map((id, i) => {
-    const s = STAGES[id];
-    return `<li class="stage-row${on.has(id) ? "" : " off"}" data-stage="${id}" data-id="${id}">
-      <span class="grip" draggable="true" title="Drag to reorder">⠿</span>
-      <input type="checkbox" ${on.has(id) ? "checked" : ""} ${s.fixed ? "disabled" : ""} data-on="${id}" aria-label="Use ${s.tree}">
-      ${mark(id)}
-      <span><b>${themed ? s.tree : s.plain}</b><small>${s.fixed ? "Always on" : themed ? s.plain : ""}</small></span>
-      <input type="text" maxlength="20" data-name="${id}" value="${escape(custom[id] || "")}" placeholder="${themed ? s.tree : s.plain}" aria-label="Your own name for ${s.tree}">
-      <span class="arrows"><button data-up="${id}" ${i === 0 ? "disabled" : ""} aria-label="Move ${s.tree} up">↑</button><button data-down="${id}" ${i === order.length - 1 ? "disabled" : ""} aria-label="Move ${s.tree} down">↓</button></span>
-    </li>`;
-  }).join("");
-}
-
-function screens() {
-  const ids = shown();
-  if (!ids.includes(tab)) tab = ids[0];
-  $("preview").innerHTML = ids.map((id) => `<li data-stage="${id}">${mark(id)}${name(id)} <small>${hint(id)}</small></li>`).join("");
-  $("board").innerHTML = ids.map((id) => `<div class="column" data-stage="${id}"><header>${mark(id)}<b>${name(id)}</b><small>${hint(id)}</small><span class="total">${inStage(id).length}</span></header>
-    ${inStage(id).map((t) => card(t)).join("") || '<p class="note">Nothing here.</p>'}
-    ${id === "tree" || id === "fallen" ? "" : '<button class="plain">+ Create</button>'}</div>`).join("");
-  const counted = tickets.filter((t) => t.stage !== "fallen");
-  const done = `${inStage("tree").length} of ${counted.length} done`;
-  $("done").textContent = done;
-  $("total").textContent = `${counted.length} tickets, ${done}`;
-  $("head-bar").innerHTML = $("card-bar").innerHTML = bar();
-  const at = ids.indexOf(chosen);
-  $("steps").innerHTML = ids.map((id, i) => `<li data-stage="${id}" class="${i === at ? "current" : i < at ? "passed" : "ahead"}"><button data-step="${id}">${mark(id)}<span class="name">${name(id)}</span><small>${hint(id) || "&nbsp;"}</small></button></li>`).join("");
-  $("tabs").innerHTML = ids.map((id) => `<button data-stage="${id}" data-tab="${id}" aria-pressed="${id === tab}"><span>${name(id)}</span><span>${inStage(id).length}</span></button>`).join("");
-  $("list").innerHTML = (hint(tab) ? `<p class="note">${hint(tab)}</p>` : "") + (inStage(tab).map((t) => card(t, true)).join("") || '<p class="note">Nothing here.</p>');
-  $("counts").innerHTML = ids.map((id) => `<div data-stage="${id}"><b>${inStage(id).length}</b><small>${name(id)}</small></div>`).join("");
-}
-
-const render = () => { rows(); screens(); };
-
-function shift(id, by) {
-  const from = order.indexOf(id);
-  order.splice(from, 1);
-  order.splice(from + by, 0, id);
+function start(sample) {
+  tickets = SAMPLE.map(([key, title, eight, four]) => ({ key, title, stage: sample === "eight" ? eight : four }));
+  saved = { order: sample === "eight" ? [...DEFAULT_ORDER] : [...FOUR], custom: {}, themed: true };
+  draft = { ...copy(saved), moves: {} };
+  tab = "growing";
+  $("saved").textContent = "";
+  document.querySelectorAll("[data-sample]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.sample === sample));
   render();
 }
 
+/* Settings: a draft until it is saved. draft.moves says where the tickets of a stage that was turned off will go. */
+const changed = () => JSON.stringify(copy(draft)) !== JSON.stringify(copy(saved));
+const twin = (id) => draft.order.find((other) => other !== id && plainName(other, draft).toLowerCase() === plainName(id, draft).toLowerCase());
+const waiting = (id) => [id, ...Object.keys(draft.moves).filter((from) => draft.moves[from] === id)].flatMap(inStage).length;
+
+function rows() {
+  const { order, custom, themed, moves } = draft;
+  $("themed").checked = themed;
+  $("rows").innerHTML = order.map((id, i) => {
+    const s = STAGES[id];
+    const about = [themed && s.plain, s.fixed && "always on"].filter(Boolean).join(", ");
+    const arriving = Object.keys(moves).filter((from) => moves[from] === id).flatMap(inStage).length;
+    return `<li class="stage-row" data-stage="${id}" data-id="${id}">
+      <span class="grip" title="Drag to reorder" aria-hidden="true">⠿</span>
+      <label class="tick"><input type="checkbox" checked ${s.fixed ? "disabled" : ""} data-on="${id}" aria-label="Use ${s.tree}"></label>
+      ${mark(id)}
+      <span><b>${themed ? s.tree : s.plain}</b><small>${about[0]?.toUpperCase() + about.slice(1)}</small>${arriving ? `<small class="moving">${count(arriving)} will move here</small>` : ""}</span>
+      <input type="text" maxlength="20" data-name="${id}" value="${escape(custom[id] || "")}" placeholder="${themed ? s.tree : s.plain}" aria-label="Your own name for ${s.tree}" aria-describedby="same-${id}">
+      <span class="arrows"><button data-up="${id}" ${i === 0 ? "disabled" : ""} aria-label="Move ${s.tree} up">↑</button><button data-down="${id}" ${i === order.length - 1 ? "disabled" : ""} aria-label="Move ${s.tree} down">↓</button></span>
+      <span class="error" id="same-${id}" role="alert" hidden></span>
+    </li>`;
+  }).join("");
+  const off = DEFAULT_ORDER.filter((id) => !order.includes(id));
+  $("more-title").hidden = !off.length;
+  $("more").innerHTML = off.map((id) => `<li class="stage-row extra" data-stage="${id}"><label class="tick"><input type="checkbox" data-on="${id}" aria-label="Use ${STAGES[id].tree}"></label>${mark(id)}<span><b>${themed ? STAGES[id].tree : STAGES[id].plain}</b><small>${themed ? STAGES[id].plain : ""}</small></span></li>`).join("");
+  checks();
+}
+
+// Everything that follows typing, without redrawing the field being typed in.
+function checks() {
+  let clash = false;
+  for (const id of draft.order) {
+    const other = twin(id), blame = Boolean(other && draft.custom[id]);
+    clash ||= Boolean(other);
+    const text = $(`same-${id}`);
+    text.hidden = !blame;
+    text.textContent = blame ? `Another stage is already called ${plainName(other, draft)}.` : "";
+    document.querySelector(`[data-name="${id}"]`).setAttribute("aria-invalid", blame);
+  }
+  $("save").disabled = clash || !changed();
+  $("discard").hidden = !changed();
+  if (changed()) $("saved").textContent = "Not saved yet";
+  else if ($("saved").textContent === "Not saved yet") $("saved").textContent = "";
+  $("reset").disabled = draft.order.join() === DEFAULT_ORDER.filter((id) => draft.order.includes(id)).join();
+  $("preview-title").textContent = changed() ? "Columns after you save" : "Columns, in order";
+  $("preview").innerHTML = draft.order.map((id) => `<li data-stage="${id}">${mark(id)}${name(id, draft)} <small>${hint(id, draft)}</small></li>`).join("");
+}
+
+function place(id, to) {
+  draft.order.splice(draft.order.indexOf(id), 1);
+  draft.order.splice(to, 0, id);
+  rows();
+  $("live").textContent = `${plainName(id, draft)} is now ${to + 1} of ${draft.order.length}`;
+}
+
+function turnOn(id) {
+  // Its usual place: after the last stage that normally comes before it.
+  const before = DEFAULT_ORDER.slice(0, DEFAULT_ORDER.indexOf(id)).filter((each) => draft.order.includes(each));
+  draft.order.splice(Math.max(...before.map((each) => draft.order.indexOf(each)), -1) + 1, 0, id);
+  delete draft.moves[id];
+  rows();
+}
+
 function turnOff(id) {
-  const there = inStage(id);
-  if (!there.length) { on.delete(id); return render(); }
-  $("ask-title").textContent = `${there.length} ${there.length === 1 ? "ticket is" : "tickets are"} in ${custom[id] || STAGES[id][themed ? "tree" : "plain"]}`;
-  $("ask-to").innerHTML = shown().filter((other) => other !== id).map((other) => `<option value="${other}">${name(other)}</option>`).join("");
-  $("ask-to").value = "growing";
+  const off = (to) => {
+    draft.order = draft.order.filter((each) => each !== id);
+    if (to) for (const from of [id, ...Object.keys(draft.moves).filter((each) => draft.moves[each] === id)]) draft.moves[from] = to;
+    rows();
+    document.querySelector(`[data-on="${id}"]`).focus();
+  };
+  const n = waiting(id);
+  if (!n) return off();
+  $("ask-title").textContent = `${count(n)} ${n === 1 ? "is" : "are"} in ${plainName(id, draft)}`;
+  $("ask-what").textContent = n === 1 ? "Move it to" : "Move them to";
+  $("ask-to").innerHTML = draft.order.filter((other) => other !== id).map((other) => `<option value="${other}">${name(other, draft)}</option>`).join("");
+  $("ask-to").value = STAGES[id].back;
   $("ask").returnValue = "";
   $("ask").onclose = () => {
-    if ($("ask").returnValue === "move") {
-      there.forEach((t) => (t.stage = $("ask-to").value));
-      if (chosen === id) chosen = $("ask-to").value;
-      on.delete(id);
-    }
-    render();
+    if ($("ask").returnValue === "move") return off($("ask-to").value);
+    rows();
+    document.querySelector(`[data-on="${id}"]`).focus();
   };
   $("ask").showModal();
 }
 
+function save() {
+  for (const t of tickets) t.stage = draft.moves[t.stage] ?? t.stage;
+  saved = copy(draft);
+  draft = { ...copy(saved), moves: {} };
+  render();
+  $("saved").textContent = "Saved";
+  $("saved").focus(); // the button is off now, so keep the keyboard nearby
+}
+
+/* The screens use what is saved. */
+function screens() {
+  const ids = saved.order;
+  if (!ids.includes(tab)) tab = ids[0];
+  $("board").innerHTML = ids.map((id) => `<div class="column" data-stage="${id}"><header>${mark(id)}<b>${name(id)}</b><small>${hint(id)}</small><span class="total">${inStage(id).length}</span></header>
+    ${inStage(id).map((t) => card(t)).join("") || '<p class="note">Nothing here.</p>'}
+    ${id === "tree" || id === "fallen" ? "" : '<button class="plain">+ Create</button>'}</div>`).join("");
+  const counted = tickets.filter((t) => t.stage !== "fallen").length, dropped = tickets.length - counted;
+  $("done").textContent = `${inStage("tree").length} of ${counted} done`;
+  $("total").textContent = count(counted) + (dropped ? `, and ${dropped} in ${plainName("fallen", saved)}` : "");
+  $("head-bar").innerHTML = $("card-bar").innerHTML = bar();
+  $("counts").innerHTML = ids.filter((id) => id !== "fallen").map((id) => `<div data-stage="${id}"><b>${inStage(id).length}</b><small>${name(id)}</small></div>`).join("");
+
+  // A ticket ends at Tree, wherever Tree's column is.
+  const { stage } = tickets.find((t) => t.key === TICKET);
+  const steps = [...ids.filter((id) => STAGES[id].step && id !== "tree"), "tree"], at = steps.indexOf(stage);
+  $("steps").innerHTML = steps.map((id, i) => `<li data-stage="${id}" class="${i === at ? "current" : i < at ? "passed" : "ahead"}"><button data-step="${id}"${i === at ? ' aria-current="step"' : ""}>${mark(id)}<span class="name">${name(id)}</span><small>${hint(id)}</small></button></li>`).join("");
+  center($("steps"), document.querySelector(".steps .current"));
+  $("paused").hidden = at >= 0;
+  $("paused").textContent = at < 0 ? `This ticket is in ${plainName(stage, saved)}. Choose a step to bring it back.` : "";
+  const aside = ids.filter((id) => !STAGES[id].step);
+  $("aside").hidden = !aside.length;
+  $("aside").innerHTML = '<span class="note">Set aside</span>' + aside.map((id) => `<button data-stage="${id}" data-step="${id}" aria-pressed="${id === stage}">${mark(id)}<b>${name(id)}</b><small>${hint(id)}</small></button>`).join("");
+
+  $("tabs").innerHTML = ids.map((id) => `<button data-stage="${id}" data-tab="${id}" aria-pressed="${id === tab}"><span>${name(id)}</span><span>${inStage(id).length}</span></button>`).join("");
+  center($("tabs"), document.querySelector("#tabs [aria-pressed=true]"));
+  $("list").innerHTML = (hint(tab) ? `<p class="note">${hint(tab)}</p>` : "") + (inStage(tab).map((t) => card(t, true)).join("") || '<p class="note">Nothing here.</p>');
+  $("working").innerHTML = tickets.filter((t) => STAGES[t.stage].working).map((t) => `<li>${mark(t.stage)}${escape(t.title)}<span class="key">${t.key}</span></li>`).join("") || '<li>Nothing in progress.</li>';
+}
+
+const render = () => { rows(); screens(); };
+
 document.addEventListener("click", (event) => {
   const button = event.target.closest("button");
   if (!button) return ($("sheet").hidden = true);
-  const { up, down, step, tab: to, move, to: target, ticket } = button.dataset;
-  if (up) shift(up, -1);
-  if (down) shift(down, 1);
-  if (step) { chosen = step; screens(); }
-  if (to) { tab = to; screens(); }
+  const { sample, up, down, step, tab: to, move, to: target, ticket } = button.dataset;
+  if (sample) start(sample);
+  if (up || down) {
+    const id = up || down;
+    place(id, draft.order.indexOf(id) + (up ? -1 : 1));
+    // Stay on the same arrow, or on its partner at the end of the list.
+    const [same, partner] = up ? ["up", "down"] : ["down", "up"];
+    const next = document.querySelector(`[data-${same}="${id}"]`);
+    (next.disabled ? document.querySelector(`[data-${partner}="${id}"]`) : next).focus();
+  }
+  if (step) {
+    tickets.find((t) => t.key === TICKET).stage = step;
+    screens();
+    document.querySelector(`[data-step="${step}"]`).focus({ preventScroll: true });
+  }
+  if (to) { tab = to; screens(); document.querySelector(`[data-tab="${to}"]`).focus({ preventScroll: true }); }
   if (move) {
     const t = tickets.find((each) => each.key === move);
-    $("sheet").innerHTML = `<h3>Move ${move} to</h3>` + shown().map((id) => `<button data-stage="${id}" data-to="${id}" data-ticket="${move}">${mark(id)}${name(id)}<small>${id === t.stage ? "Current" : hint(id)}</small></button>`).join("");
+    const item = (id) => `<button data-stage="${id}" data-to="${id}" data-ticket="${move}">${mark(id)}${name(id)}<small>${id === t.stage ? "Current" : hint(id)}</small></button>`;
+    const aside = saved.order.filter((id) => !STAGES[id].step);
+    $("sheet").innerHTML = `<h3>Move ${move} to</h3>` + saved.order.filter((id) => STAGES[id].step).map(item).join("") + (aside.length ? "<hr>" + aside.map(item).join("") : "");
     $("sheet").hidden = false;
   }
   if (target) {
@@ -304,38 +427,57 @@ document.addEventListener("click", (event) => {
 document.addEventListener("change", (event) => {
   const id = event.target.dataset.on;
   if (!id) return;
-  if (event.target.checked) { on.add(id); render(); } else turnOff(id);
+  if (!event.target.checked) return turnOff(id);
+  turnOn(id);
+  document.querySelector(`[data-on="${id}"]`).focus();
 });
 document.addEventListener("input", (event) => {
   const id = event.target.dataset.name;
   if (!id) return;
-  custom[id] = event.target.value.trim();
-  screens();
+  const text = event.target.value.trim();
+  if (text) draft.custom[id] = text; else delete draft.custom[id];
+  checks();
 });
-$("themed").onchange = (event) => { themed = event.target.checked; render(); };
-$("reset").onclick = () => { order = [...DEFAULT_ORDER]; render(); };
+$("themed").onchange = (event) => { draft.themed = event.target.checked; rows(); };
+$("reset").onclick = () => { draft.order = DEFAULT_ORDER.filter((id) => draft.order.includes(id)); rows(); };
+$("discard").onclick = () => { draft = { ...copy(saved), moves: {} }; rows(); $("saved").textContent = ""; };
+$("save").onclick = save;
 $("theme").onclick = () => {
   const root = document.documentElement;
   const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
   root.dataset.theme = dark ? "light" : "dark";
 };
 
-let dragged;
-const row = (event) => event.target.closest?.(".stage-row");
-$("rows").addEventListener("dragstart", (event) => { dragged = row(event).dataset.id; event.dataTransfer.setData("text", dragged); event.dataTransfer.setDragImage(row(event), 20, 20); });
-$("rows").addEventListener("dragover", (event) => {
-  if (!dragged || !row(event)) return;
+/* Dragging, with a mouse or a finger. The line shows where the stage will land. */
+let drag;
+const settle = () => { drag = undefined; document.querySelectorAll("#rows .stage-row").forEach((each) => each.classList.remove("above", "below", "lifted")); };
+$("rows").addEventListener("pointerdown", (event) => {
+  const grip = event.target.closest(".grip");
+  if (!grip || event.button) return;
   event.preventDefault();
-  document.querySelectorAll(".stage-row").forEach((each) => each.classList.toggle("over", each === row(event)));
+  drag = { id: grip.parentElement.dataset.id };
+  grip.parentElement.classList.add("lifted");
+  $("rows").setPointerCapture(event.pointerId);
 });
-$("rows").addEventListener("drop", (event) => {
-  event.preventDefault();
-  const to = order.indexOf(row(event).dataset.id);
-  shift(dragged, to - order.indexOf(dragged));
+$("rows").addEventListener("pointermove", (event) => {
+  if (!drag) return;
+  const all = [...document.querySelectorAll("#rows .stage-row")], from = draft.order.indexOf(drag.id);
+  const over = all.findIndex((each) => { const box = each.getBoundingClientRect(); return event.clientY >= box.top && event.clientY < box.bottom; });
+  drag.to = over < 0 ? from : over;
+  all.forEach((each, i) => {
+    each.classList.toggle("above", i === drag.to && drag.to < from);
+    each.classList.toggle("below", i === drag.to && drag.to > from);
+  });
 });
-$("rows").addEventListener("dragend", () => { dragged = undefined; rows(); });
+$("rows").addEventListener("pointerup", () => {
+  const done = drag;
+  settle();
+  if (done?.to !== undefined && done.to !== draft.order.indexOf(done.id)) place(done.id, done.to);
+});
+$("rows").addEventListener("pointercancel", settle);
+document.addEventListener("keydown", (event) => { if (event.key === "Escape" && drag) settle(); });
 
-render();
+start("four");
 </script>
 </body>
 </html>
