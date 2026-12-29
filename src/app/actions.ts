@@ -73,6 +73,14 @@ export async function saveProject(
   return error ? { error, values } : { saved };
 }
 
+/** Dragged into a group on the projects page or sidebar. An empty name takes them out. */
+export async function moveToGroup(projectKeys: string[], group: string) {
+  return run(async () => {
+    const changes = projectChanges.parse({ group });
+    for (const key of projectKeys) await updateProject(key, changes);
+  });
+}
+
 /** The picture in Settings, already cropped by the browser. */
 export async function saveImage(projectKey: string, form: FormData) {
   return run(async () => {
