@@ -181,24 +181,24 @@ export default function Board() {
           cards ? <Text style={{ color: theme.muted }}>Nothing here.</Text> : error ? undefined : <CardsSkeleton />
         }
         renderItem={({ item }) => (
-          <View
-            style={[
+          // The whole card opens the ticket. Move sits inside it and takes its own taps.
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Open ${item.key} ${item.title}`}
+            onPress={() =>
+              router.push({ pathname: "/tickets/[ticketKey]", params: { ticketKey: item.key, title: item.title } })
+            }
+            style={({ pressed }) => [
               styles.card,
-              { backgroundColor: theme.surface, borderColor: theme.border, borderLeftColor: theme.stages[item.status] },
+              {
+                backgroundColor: theme.surface,
+                borderColor: pressed ? theme.accent : theme.border,
+                borderLeftColor: theme.stages[item.status],
+              },
             ]}
           >
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Open ${item.key} ${item.title}`}
-              onPress={() =>
-                router.push({ pathname: "/tickets/[ticketKey]", params: { ticketKey: item.key, title: item.title } })
-              }
-              style={StyleSheet.absoluteFill}
-            />
-            <Text pointerEvents="none" style={[styles.title, { color: theme.text }]}>
-              {item.title}
-            </Text>
-            <View pointerEvents="box-none" style={styles.meta}>
+            <Text style={[styles.title, { color: theme.text }]}>{item.title}</Text>
+            <View style={styles.meta}>
               <CardMarks
                 card={item}
                 comments={activity?.comments[item.key]}
@@ -214,7 +214,7 @@ export default function Board() {
                 <Text style={[styles.action, { color: theme.accent }]}>Move</Text>
               </Pressable>
             </View>
-          </View>
+          </Pressable>
         )}
         ListFooterComponent={
           tab === "tree" && here.length > TREE_LIMIT ? (
@@ -305,7 +305,7 @@ function CardMarks({ card, comments, commits, build }: MarksProps) {
   const plain = (name: IconName) => <Icon name={name} color={theme.muted} />;
 
   return (
-    <View pointerEvents="none" style={styles.marks}>
+    <View style={styles.marks}>
       {mark(typeName(card.type), <Icon name={card.type} color={theme.types[card.type]} />)}
       <Text style={{ color: theme.muted }}>{card.key}</Text>
       {mark(
