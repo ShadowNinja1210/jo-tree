@@ -3,7 +3,7 @@ import { useCallback, useState } from "react";
 import { byGroup } from "../../../src/lib/groups";
 import { FlatList, Image, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { PRIORITY_NAMES, stageHint, type StageNames, stageName, DEFAULT_STAGES, type TicketPriority, type TicketStatus, type TicketType } from "../../../src/lib/ticket-fields";
+import { PRIORITY_NAMES, stageHint, type StageNames, stageName, stageWords, DEFAULT_STAGES, type TicketPriority, type TicketStatus, type TicketType, WORKING } from "../../../src/lib/ticket-fields";
 import { ApiError, BASE, request } from "../api";
 import { useClosedGroups } from "../closed-groups";
 import { Icon, PriorityShape } from "../icons";
@@ -21,7 +21,7 @@ type Ticket = {
   type: TicketType;
   updatedAt: string;
 };
-type Project = { key: string; name: string; icon: string; image?: string; hue: keyof Theme["hues"]; repo?: string; stageNames?: StageNames; group?: string };
+type Project = { key: string; name: string; icon: string; image?: string; hue: keyof Theme["hues"]; repo?: string; stages?: TicketStatus[]; stageNames?: StageNames; treeNames?: boolean; group?: string };
 type Found = Project & { tickets: Ticket[] };
 /** A line of the list: the heading of a group, or a project, in a group or on its own. */
 type Row = { group: string; count: number } | { project: Found; grouped: boolean };
@@ -66,7 +66,7 @@ export default function Projects() {
 
   const working = (projects ?? [])
     .flatMap((project) => project.tickets)
-    .filter((ticket) => ticket.status === "growing")
+    .filter((ticket) => WORKING.includes(ticket.status))
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
     .slice(0, IN_PROGRESS_LIMIT);
 
@@ -160,7 +160,7 @@ export default function Projects() {
                   {item.name}
                 </Text>
                 <Text style={{ color: theme.muted }}>
-                  {item.tickets.length === 1 ? "1 ticket" : `${item.tickets.length} tickets`}
+                  {ticketCount(item)}
                 </Text>
               </View>
               <Icon name="next" color={theme.muted} size={20} />
@@ -251,17 +251,26 @@ function ProjectsSkeleton() {
   );
 }
 
+/** How many tickets there are, the dropped ones told apart so the numbers below add up. */
+function ticketCount(project: Found) {
+  const dropped = project.tickets.filter((ticket) => ticket.status === "fallen").length;
+  const counted = project.tickets.length - dropped;
+  const said = counted === 1 ? "1 ticket" : `${counted} tickets`;
+  return dropped ? `${said}, and ${dropped} in ${stageWords(project).name("fallen")}` : said;
+}
+
 /** A bar in the stage colours, and the number of tickets in each stage under its name. */
 function Stages({ project }: { project: Found }) {
   const theme = useTheme();
-  const counts = DEFAULT_STAGES.map((status) => ({
+  const list = stageWords(project).list.filter((status) => status !== "fallen");
+  const counts = list.map((status) => ({
     status,
     count: project.tickets.filter((ticket) => ticket.status === status).length,
   }));
 
   return (
     <>
-      {project.tickets.length > 0 && (
+      {counts.some(({ count }) => count > 0) && (
         <View style={styles.bar}>
           {counts.map(
             ({ status, count }) =>
@@ -269,9 +278,9 @@ function Stages({ project }: { project: Found }) {
           )}
         </View>
       )}
-      <View style={styles.stages}>
+      <View style={[styles.stages, counts.length > 4 && styles.wrapped]}>
         {counts.map(({ status, count }) => (
-          <View key={status} style={styles.stage}>
+          <View key={status} style={counts.length > 4 ? styles.quarter : styles.stage}>
             <Text style={[styles.count, { color: theme.stages[status] }]}>{count}</Text>
             <Text numberOfLines={1} style={[styles.stageName, { color: theme.muted }]}>
               {stageHint(status, project.stageNames) || stageName(status, project.stageNames)}
@@ -295,6 +304,8 @@ const styles = StyleSheet.create({
   bar: { flexDirection: "row", gap: 2, height: 6, borderRadius: 3, overflow: "hidden" },
   stages: { flexDirection: "row", gap: 8 },
   stage: { flex: 1 },
+  wrapped: { flexWrap: "wrap" },
+  quarter: { width: "22%" }, // four to a line, with the gaps
   count: { fontSize: 18, fontWeight: "700" },
   stageName: { fontSize: 12 },
   working: { alignSelf: "stretch", gap: 8, marginBottom: 12 },

@@ -16,11 +16,9 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   PRIORITY_NAMES,
-  stageHint,
   type StageNames,
-  stageName,
+  stageWords,
   TICKET_PRIORITIES,
-  DEFAULT_STAGES,
   TICKET_TYPES,
   type TicketPriority,
   type TicketStatus,
@@ -31,7 +29,7 @@ import { request } from "../../api";
 import { type Attachment, Attachments } from "../../attachments";
 import { Markdown } from "../../markdown";
 import { useProblemText, useSession } from "../../session";
-import { Choice, Sheet } from "../../sheet";
+import { Choice, Sheet, StageChoices } from "../../sheet";
 import { Loading, Sk, SkLine } from "../../skeleton";
 import { useTheme } from "../../theme";
 import { typeName } from "../../words";
@@ -47,6 +45,7 @@ type Ticket = {
   createdAt: string;
   updatedAt: string;
 };
+type Project = { stages?: TicketStatus[]; stageNames?: StageNames; treeNames?: boolean };
 type Comment = { body: string; createdAt: string };
 type Commit = { sha: string; url: string; title: string; author: string; date: string };
 type Commits = { repo: string; commits: Commit[] };
@@ -66,7 +65,7 @@ export default function TicketScreen() {
   const navigation = useNavigation();
 
   const [ticket, setTicket] = useState<Ticket>();
-  const [stageNames, setStageNames] = useState<StageNames>();
+  const [project, setProject] = useState<Project>();
   const [comments, setComments] = useState<Comment[]>();
   const [files, setFiles] = useState<Attachment[]>([]);
   const [commits, setCommits] = useState<Commits>();
@@ -99,9 +98,9 @@ export default function TicketScreen() {
         request<Comment[]>(`/tickets/${ticketKey}/comments`, auth),
         request<Attachment[]>(`/tickets/${ticketKey}/attachments`, auth),
       ]);
-      const project = await request<{ stageNames?: StageNames }>(`/projects/${loaded.projectKey}`, auth);
+      const found = await request<Project>(`/projects/${loaded.projectKey}`, auth);
       setTicket(loaded);
-      setStageNames(project.stageNames);
+      setProject(found);
       setComments(list);
       setFiles(attached);
       setError(undefined);
@@ -127,6 +126,7 @@ export default function TicketScreen() {
     setRefreshing(false);
   }
 
+  const stages = stageWords(project);
   const title = draft.title ?? ticket?.title ?? "";
   const description = draft.description ?? ticket?.description ?? "";
   const changed = !!ticket && (title !== ticket.title || description !== ticket.description);
@@ -293,7 +293,7 @@ export default function TicketScreen() {
                 style={[field, styles.title]}
               />
 
-              {row("status", "Stage", stageName(ticket.status, stageNames), theme.stages[ticket.status])}
+              {row("status", "Stage", stages.name(ticket.status), theme.stages[ticket.status])}
               {row("type", "Type", typeName(ticket.type))}
               {row("priority", "Priority", PRIORITY_NAMES[ticket.priority])}
 
@@ -399,16 +399,7 @@ export default function TicketScreen() {
 
       {ticket && choosing === "status" && (
         <Sheet title={`Move ${ticket.key} to`} close={() => setChoosing(undefined)}>
-          {DEFAULT_STAGES.map((status) => (
-            <Choice
-              key={status}
-              label={stageName(status, stageNames)}
-              note={stageHint(status, stageNames)}
-              dot={theme.stages[status]}
-              chosen={status === ticket.status}
-              press={() => choose("status", status)}
-            />
-          ))}
+          <StageChoices stages={stages} current={ticket.status} press={(status) => choose("status", status)} />
         </Sheet>
       )}
       {ticket && choosing === "type" && (

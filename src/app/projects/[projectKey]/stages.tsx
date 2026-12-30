@@ -1,13 +1,7 @@
 "use client";
 
 import { createContext, type ReactNode, useContext, useMemo } from "react";
-import {
-  DEFAULT_STAGES,
-  shownStageName,
-  stageHint,
-  type StageNames,
-  type TicketStatus,
-} from "@/lib/ticket-fields";
+import { DEFAULT_STAGES, type StageNames, stageWords, type TicketStatus } from "@/lib/ticket-fields";
 
 type Project = { stages: readonly TicketStatus[]; names: StageNames; treeNames: boolean };
 
@@ -20,13 +14,5 @@ export function StagesProvider({ children, ...project }: Project & { children: R
 
 export function useStages() {
   const { stages, names, treeNames } = useContext(Stages);
-  return useMemo(
-    () => ({
-      list: stages,
-      name: (status: TicketStatus) => shownStageName(status, names, treeNames),
-      // The plain meaning explains a tree name, so plain names need none.
-      hint: (status: TicketStatus) => (treeNames ? stageHint(status, names) : ""),
-    }),
-    [stages, names, treeNames],
-  );
+  return useMemo(() => stageWords({ stages, stageNames: names, treeNames }), [stages, names, treeNames]);
 }

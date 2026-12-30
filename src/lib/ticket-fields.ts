@@ -18,6 +18,23 @@ export const DEFAULT_STAGES: readonly TicketStatus[] = ["seed", "sapling", "grow
 export const projectStages = (project: { stages?: string[] | null }) =>
   project.stages?.length ? (project.stages as TicketStatus[]) : [...DEFAULT_STAGES];
 
+type StageSetup = { stages?: unknown; stageNames?: unknown; treeNames?: boolean | null };
+
+/** A project's stages in its order, and what it calls them, for the website and the app. */
+export function stageWords(project?: StageSetup) {
+  const names = project?.stageNames as StageNames | undefined;
+  const treeNames = project?.treeNames ?? true;
+  const list = projectStages({ stages: project?.stages as string[] | undefined });
+  return {
+    list,
+    // Where a ticket is set aside comes last in a list of places to move it.
+    menu: [...list.filter((status) => !SET_ASIDE.includes(status)), ...list.filter((status) => SET_ASIDE.includes(status))],
+    name: (status: TicketStatus) => shownStageName(status, names, treeNames),
+    // The plain meaning explains a tree name, so plain names need none.
+    hint: (status: TicketStatus) => (treeNames ? stageHint(status, names) : ""),
+  };
+}
+
 /** Places a ticket waits or is given up, rather than steps on the way to Tree. */
 export const SET_ASIDE: readonly TicketStatus[] = ["dormant", "fallen"];
 /** The stages where someone is working on the ticket. */

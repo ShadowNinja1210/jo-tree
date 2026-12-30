@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
-import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Fragment, type ReactNode } from "react";
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SET_ASIDE, type stageWords, type TicketStatus } from "../../src/lib/ticket-fields";
 import { useTheme } from "./theme";
 
 /** A panel from the bottom of the screen. Tapping outside it, or going back, closes it. */
@@ -43,7 +44,40 @@ export function Choice({ label, note, dot, chosen, press }: ChoiceProps) {
   );
 }
 
+type StageChoicesProps = {
+  stages: ReturnType<typeof stageWords>;
+  current: TicketStatus;
+  press: (status: TicketStatus) => void;
+};
+
+/** A choice for each stage, the ones where a ticket is set aside below a line. */
+export function StageChoices({ stages, current, press }: StageChoicesProps) {
+  const theme = useTheme();
+  const { height } = useWindowDimensions();
+  const apart = stages.menu.find((status) => SET_ASIDE.includes(status));
+
+  return (
+    // Eight of them are taller than a small phone.
+    <ScrollView style={{ maxHeight: height * 0.75 }} contentContainerStyle={styles.stages}>
+      {stages.menu.map((status) => (
+        <Fragment key={status}>
+          {status === apart && <View style={[styles.line, { backgroundColor: theme.border }]} />}
+          <Choice
+            label={stages.name(status)}
+            note={stages.hint(status)}
+            dot={theme.stages[status]}
+            chosen={status === current}
+            press={() => press(status)}
+          />
+        </Fragment>
+      ))}
+    </ScrollView>
+  );
+}
+
 const styles = StyleSheet.create({
+  stages: { gap: 8 },
+  line: { height: 1 },
   screen: { flex: 1, backgroundColor: "rgba(0, 0, 0, 0.45)" },
   shade: { flex: 1 },
   panel: { padding: 16, gap: 8, borderTopLeftRadius: 16, borderTopRightRadius: 16 },

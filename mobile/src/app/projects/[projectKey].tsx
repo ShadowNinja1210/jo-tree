@@ -1,17 +1,15 @@
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
-import { type ReactNode, useCallback, useState } from "react";
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from "react-native";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View, type ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { BuildState } from "../../../../src/lib/shapes";
 import { type Card, firstColumn, latestCards, sortCards, TREE_LIMIT } from "../../../../src/lib/board";
 import {
   DEFAULT_TYPE,
   PRIORITY_NAMES,
-  stageHint,
   type StageNames,
-  stageName,
+  stageWords,
   TICKET_PRIORITIES,
-  DEFAULT_STAGES,
   TICKET_TYPES,
   type TicketPriority,
   type TicketStatus,
@@ -20,12 +18,12 @@ import {
 import { request } from "../../api";
 import { Icon, type IconName, PriorityShape } from "../../icons";
 import { useProblemText, useSession } from "../../session";
-import { Choice, Sheet } from "../../sheet";
+import { Sheet, StageChoices } from "../../sheet";
 import { Loading, Sk, SkLine } from "../../skeleton";
 import { useTheme } from "../../theme";
 import { typeName } from "../../words";
 
-type Project = { name: string; stageNames?: StageNames };
+type Project = { name: string; stages?: TicketStatus[]; stageNames?: StageNames; treeNames?: boolean };
 type Ticket = Omit<Card, "comments" | "files" | "updatedAt"> & { updatedAt: string };
 type Activity = {
   comments: Record<string, number>;
@@ -34,6 +32,9 @@ type Activity = {
 };
 
 // Comment counts come with the activity, and the sorting rules do not look at them.
+/** A tab's width once there are too many to share the screen. */
+const TAB = 96;
+
 const card = (ticket: Ticket): Card => ({ ...ticket, comments: 0, files: 0, updatedAt: Date.parse(ticket.updatedAt) });
 
 export default function Board() {
@@ -64,8 +65,9 @@ export default function Board() {
       const loaded = tickets.map(card);
       setProject(found);
       setCards(loaded);
-      // Chosen once, so a refresh does not move away from the stage being read.
-      setTab((current) => current ?? firstColumn(loaded));
+      // Kept over a refresh, unless the stage being read has been turned off.
+      const { list } = stageWords(found);
+      setTab((current) => (current && list.includes(current) ? current : firstColumn(loaded)));
       setError(undefined);
       // Asked after the cards, since GitHub can be slow. Without it they show no counts.
       request<Activity>(`/projects/${projectKey}/activity`, { token: token! }).then(setActivity, () => {});
@@ -88,7 +90,17 @@ export default function Board() {
     setRefreshing(false);
   }
 
-  const name = (status: TicketStatus) => stageName(status, project?.stageNames);
+  const stages = stageWords(project);
+  const name = stages.name;
+  // Up to four tabs share the width. More keep a readable width, and scroll to the open one.
+  const many = stages.list.length > 4;
+  const tabs = useRef<ScrollViewInstance>(null);
+  const { width } = useWindowDimensions();
+  const at = tab ? stages.list.indexOf(tab) : 0;
+  const reveal = useCallback(() => {
+    if (many) tabs.current?.scrollTo({ x: at * TAB - (width - TAB) / 2, animated: false });
+  }, [many, at, width]);
+  useEffect(reveal, [reveal]);
   const place = (key: string, status: TicketStatus) =>
     setCards((all) => all?.map((each) => (each.key === key ? { ...each, status } : each)));
 
@@ -125,44 +137,54 @@ export default function Board() {
 
   const here = cards?.filter((each) => each.status === tab) ?? [];
   const limited = tab === "tree" && !showOlder;
-  const hint = tab && stageHint(tab, project?.stageNames);
+  const hint = tab && stages.hint(tab);
+  // Work is not created finished or dropped.
+  const creatable = tab && tab !== "tree" && tab !== "fallen";
 
   return (
     <View style={styles.screen}>
       <Stack.Screen options={{ title: project?.name ?? known ?? projectKey }} />
 
-      <View
-        accessibilityRole="tablist"
-        style={[styles.tabs, { backgroundColor: theme.surface, borderColor: theme.border }]}
-      >
-        {DEFAULT_STAGES.map((status) => {
-          const chosen = status === tab;
-          const color = chosen ? theme.stages[status] : theme.muted;
-          return (
-            <Pressable
-              key={status}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: chosen }}
-              onPress={() => setTab(status)}
-              style={[styles.tab, { borderBottomColor: chosen ? color : "transparent" }]}
-            >
-              <Text numberOfLines={1} style={[styles.tabName, { color }]}>
-                {name(status)}
-              </Text>
-              {cards ? (
-                <Text style={{ color: theme.muted }}>{cards.filter((each) => each.status === status).length}</Text>
-              ) : (
-                <SkLine w={16} />
-              )}
-            </Pressable>
-          );
-        })}
+      <View style={[styles.tabs, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+        <ScrollView
+          ref={tabs}
+          horizontal
+          accessibilityRole="tablist"
+          showsHorizontalScrollIndicator={false}
+          onContentSizeChange={() => requestAnimationFrame(reveal)}
+        >
+          {stages.list.map((status) => {
+            const chosen = status === tab;
+            const color = chosen ? theme.stages[status] : theme.muted;
+            return (
+              <Pressable
+                key={status}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: chosen }}
+                onPress={() => setTab(status)}
+                style={[
+                  styles.tab,
+                  { width: many ? TAB : width / stages.list.length, borderBottomColor: chosen ? color : "transparent" },
+                ]}
+              >
+                <Text numberOfLines={1} style={[styles.tabName, { color }]}>
+                  {name(status)}
+                </Text>
+                {cards ? (
+                  <Text style={{ color: theme.muted }}>{cards.filter((each) => each.status === status).length}</Text>
+                ) : (
+                  <SkLine w={16} />
+                )}
+              </Pressable>
+            );
+          })}
+        </ScrollView>
       </View>
 
       <FlatList
         data={limited ? latestCards(here) : sortCards(here)}
         keyExtractor={(each) => each.key}
-        contentContainerStyle={[styles.list, tab === "tree" && { paddingBottom: insets.bottom + 16 }]}
+        contentContainerStyle={[styles.list, !creatable && { paddingBottom: insets.bottom + 16 }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
         ListHeaderComponent={
           error || notice || hint ? (
@@ -194,6 +216,7 @@ export default function Board() {
                 backgroundColor: theme.surface,
                 borderColor: pressed ? theme.accent : theme.border,
                 borderLeftColor: theme.stages[item.status],
+                opacity: item.status === "fallen" ? 0.7 : 1,
               },
             ]}
           >
@@ -227,8 +250,7 @@ export default function Board() {
         }
       />
 
-      {/* Finished work is not created, so Tree has no Create. */}
-      {cards && tab && tab !== "tree" && (
+      {cards && creatable && (
         <View style={[styles.bar, { borderColor: theme.border, paddingBottom: insets.bottom + 12 }]}>
           <Pressable
             accessibilityRole="button"
@@ -242,16 +264,7 @@ export default function Board() {
 
       {moving && (
         <Sheet title={`Move ${moving.key} to`} close={() => setMoving(undefined)}>
-          {DEFAULT_STAGES.map((status) => (
-            <Choice
-              key={status}
-              label={name(status)}
-              note={stageHint(status, project?.stageNames)}
-              dot={theme.stages[status]}
-              chosen={status === moving.status}
-              press={() => move(moving, status)}
-            />
-          ))}
+          <StageChoices stages={stages} current={moving.status} press={(status) => move(moving, status)} />
         </Sheet>
       )}
 
@@ -421,8 +434,8 @@ function Chip({ label, chosen, press, children }: ChipProps) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  tabs: { flexDirection: "row", borderBottomWidth: 1 },
-  tab: { flex: 1, minHeight: 56, alignItems: "center", paddingVertical: 8, paddingHorizontal: 4, borderBottomWidth: 3 },
+  tabs: { borderBottomWidth: 1 },
+  tab: { minHeight: 56, alignItems: "center", paddingVertical: 8, paddingHorizontal: 4, borderBottomWidth: 3 },
   tabName: { fontWeight: "600" },
   list: { padding: 16, gap: 12 },
   waiting: { gap: 12 },
