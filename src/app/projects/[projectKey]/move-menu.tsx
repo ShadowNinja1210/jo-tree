@@ -4,7 +4,7 @@ import { CaretDownIcon, CheckIcon, CopyIcon, DotsThreeIcon } from "@phosphor-ico
 import { type KeyboardEvent, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Dialog } from "@/app/dialog";
 import { GrowthMark } from "@/app/growth-mark";
-import { TICKET_STATUSES, type TicketStatus } from "@/lib/ticket-fields";
+import { SET_ASIDE, type TicketStatus } from "@/lib/ticket-fields";
 import { useStages } from "./stages";
 import { notify } from "./toast";
 
@@ -29,8 +29,9 @@ type StagesProps = Pick<Props, "status"> & {
 
 function Stages({ status, role, pick }: StagesProps) {
   const stages = useStages();
-  return TICKET_STATUSES.map((target) => (
-    <li key={target} role={role && "none"}>
+  const apart = stages.menu.find((target) => SET_ASIDE.includes(target)); // the line goes above it
+  return stages.menu.map((target) => (
+    <li key={target} role={role && "none"} className={target === apart ? "apart" : undefined}>
       <button
         type="button"
         className="ghost"

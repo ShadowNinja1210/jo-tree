@@ -12,8 +12,20 @@ const projectSchema = new mongoose.Schema(
     image: String, // where its picture is in Vercel Blob, if it has one
     hue: { type: String, enum: HUES }, // its colour; projects made before this have none
     group: String, // the named group it is listed under; most have none
-    // Its own names for the columns. Only for display: tickets still store seed to tree.
-    stageNames: { seed: String, sapling: String, growing: String, tree: String },
+    // Its own names for the columns. Only for display: tickets still store the stage itself.
+    stageNames: {
+      seed: String,
+      sapling: String,
+      growing: String,
+      tree: String,
+      pruning: String,
+      flowering: String,
+      dormant: String,
+      fallen: String,
+    },
+    // The stages it uses, in order. Empty means the four every project has.
+    stages: { type: [String], enum: TICKET_STATUSES, default: undefined },
+    treeNames: Boolean, // false shows Idea, To do and so on instead of Seed, Sapling
     // Number of the newest ticket. Only goes up, so keys are never reused.
     lastTicketNumber: { type: Number, default: 0 },
   },

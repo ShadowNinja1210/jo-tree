@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { FILE_LIMIT } from "@/lib/file-limits";
 import {
+  DEFAULT_STAGES,
   STAGE_NAME_LIMIT,
   type StageNames,
   TICKET_PRIORITIES,
@@ -41,10 +42,32 @@ const stage = z
   .trim()
   .max(STAGE_NAME_LIMIT, `A stage name can be up to ${STAGE_NAME_LIMIT} characters.`)
   .optional();
-// Replaces all four at once. An empty one is left out, which puts the default back.
+export const ticketStatus = z.enum(TICKET_STATUSES, "Unknown status.");
+// Replaces them all at once. An empty one is left out, which puts the default back.
 const stageNames = z
-  .strictObject({ seed: stage, sapling: stage, growing: stage, tree: stage })
+  .strictObject({
+    seed: stage,
+    sapling: stage,
+    growing: stage,
+    tree: stage,
+    pruning: stage,
+    flowering: stage,
+    dormant: stage,
+    fallen: stage,
+  })
   .transform((names): StageNames => Object.fromEntries(Object.entries(names).filter(([, value]) => value)));
+// The stages in the order to show them.
+const stages = z
+  .array(ticketStatus)
+  .refine((list) => new Set(list).size === list.length, "A stage can be listed only once.")
+  .refine((list) => DEFAULT_STAGES.every((status) => list.includes(status)), "Seed, Sapling, Growing and Tree stay on.");
+// Where the tickets of a stage being turned off go.
+const moveTickets = z.strictObject({
+  pruning: ticketStatus.optional(),
+  flowering: ticketStatus.optional(),
+  dormant: ticketStatus.optional(),
+  fallen: ticketStatus.optional(),
+});
 const changesSomething = (body: object) => Object.keys(body).length > 0;
 
 export const newProject = z.strictObject({
@@ -57,7 +80,7 @@ export const newProject = z.strictObject({
 });
 
 export const projectChanges = z
-  .strictObject({ name, description, repo, icon, group, stageNames })
+  .strictObject({ name, description, repo, icon, group, stageNames, stages, treeNames: z.boolean(), moveTickets })
   .partial()
   .refine(changesSomething, "Nothing to change.");
 
@@ -86,8 +109,6 @@ export const newAttachment = z.strictObject({
     .min(1, "That file is empty.")
     .max(FILE_LIMIT, "A file can be up to 10 MB."),
 });
-
-export const ticketStatus = z.enum(TICKET_STATUSES, "Unknown status.");
 
 export const newTicket = z.strictObject({
   title,

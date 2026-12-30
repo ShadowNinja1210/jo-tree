@@ -39,7 +39,6 @@ import type { Build } from "@/lib/builds";
 import { type Card, filterCards, firstColumn, latestCards, sortCards, TREE_LIMIT } from "@/lib/board";
 import {
   PRIORITY_NAMES,
-  TICKET_STATUSES,
   type TicketPriority,
   type TicketStatus,
   type TicketType,
@@ -83,6 +82,10 @@ const EMPTY: Record<TicketStatus, string> = {
   sapling: "Nothing to do. Move a ticket here when it is ready.",
   growing: "Nothing in progress. Move a ticket here when you start it.",
   tree: "Nothing done yet. Finished tickets land here.",
+  pruning: "Nothing to review.",
+  flowering: "Nothing being tested.",
+  dormant: "Nothing on hold.",
+  fallen: "Nothing dropped.",
 };
 
 type BoardProps = {
@@ -105,8 +108,9 @@ export function Board(props: BoardProps) {
   const [composing, setComposing] = useState<TicketStatus>();
   const [dragged, setDragged] = useState<string>();
   const [showOlder, setShowOlder] = useState(false);
-  // Which column a phone shows. A wide screen shows all four.
+  // Which column a phone shows. A wide screen shows them all.
   const [tab, setTab] = useState<TicketStatus>(() => firstColumn(props.tickets));
+  const tabs = useRef<HTMLDivElement>(null);
   const params = useSearchParams();
   const query = params.get("q") ?? "";
   const priority = params.get("priority") ?? "";
@@ -124,6 +128,13 @@ export function Board(props: BoardProps) {
     element?.focus();
     if (element && document.activeElement === element) refocus.current = undefined;
   });
+
+  // With more than four tabs they scroll, so bring the open one into view.
+  useEffect(() => {
+    const row = tabs.current;
+    const open = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (row && open) row.scrollLeft = open.offsetLeft - (row.clientWidth - open.offsetWidth) / 2;
+  }, [tab]);
 
   // A phone shows one column, so switch to the one a new ticket went to.
   useEffect(() => onNotice((notice) => notice.added && setTab(notice.added)), []);
@@ -197,7 +208,7 @@ export function Board(props: BoardProps) {
     );
   }
 
-  // Said once, in place of four columns that would each have nothing to show.
+  // Said once, in place of columns that would each have nothing to show.
   if (filtering && shown.length === 0) {
     const named = priority && (PRIORITY_NAMES[priority as TicketPriority] ?? priority);
     return (
@@ -230,8 +241,8 @@ export function Board(props: BoardProps) {
           setDragged(undefined);
         }}
       >
-        <div className="tabs" role="group" aria-label="Status">
-          {TICKET_STATUSES.map((status) => (
+        <div ref={tabs} className="tabs" role="group" aria-label="Status">
+          {stages.list.map((status) => (
             <button
               key={status}
               type="button"
@@ -247,7 +258,7 @@ export function Board(props: BoardProps) {
           ))}
         </div>
         <div className="board">
-          {TICKET_STATUSES.map((status) => {
+          {stages.list.map((status) => {
             const all = shown.filter((card) => card.status === status);
             // A search shows every match, however old.
             const limited = status === "tree" && !filtering && !showOlder;
@@ -272,8 +283,9 @@ export function Board(props: BoardProps) {
                     {showOlder ? "Show fewer" : `Show older (${all.length - TREE_LIMIT})`}
                   </button>
                 )}
-                {/* Finished work is not created, so Tree has no Create. */}
+                {/* Work is not created finished or dropped. */}
                 {status !== "tree" &&
+                  status !== "fallen" &&
                   (composing === status ? (
                     <Compose
                       projectKey={props.projectKey}
@@ -380,7 +392,9 @@ function TicketCard({
         setNodeRef(node);
         setActivatorNodeRef(node);
       }}
-      className={`card ticket${card.status === "tree" ? " done" : ""}${isDragging ? " dragging" : ""}`}
+      className={`card ticket${card.status === "tree" ? " done" : ""}${
+        card.status === "fallen" ? " dropped" : ""
+      }${isDragging ? " dragging" : ""}`}
       {...attributes}
       {...listeners}
       // The icons sit above the title link so their names can show, so they pass clicks on.

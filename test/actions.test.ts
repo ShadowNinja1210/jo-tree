@@ -9,7 +9,7 @@ import {
   postComment,
   removeTicket,
   changeTicket,
-  saveStageNames,
+  saveStages,
   moveToGroup,
 } from "@/app/actions";
 import { listComments } from "@/lib/comments";
@@ -153,26 +153,30 @@ describe("ticket page actions", () => {
   });
 });
 
-describe("stage names", () => {
-  it("stores a project's own names, and drops the empty ones", async () => {
+describe("stage settings", () => {
+  const four = ["seed", "sapling", "growing", "tree"];
+
+  it("stores the order and the project's own names, and drops the empty ones", async () => {
     await createBoard();
+    const stages = ["sapling", "seed", "growing", "pruning", "tree"];
     const names = { seed: " Backlog ", sapling: "", growing: "Doing", tree: "  " };
-    expect(await saveStageNames("JT", {}, form(names))).toEqual({
-      saved: { seed: "Backlog", growing: "Doing" },
+    expect(await saveStages("JT", { stages, stageNames: names, treeNames: false, moveTickets: {} })).toEqual({
+      saved: { stages, names: { seed: "Backlog", growing: "Doing" }, treeNames: false },
     });
     expect((await getProject("JT")).stageNames).toEqual({ seed: "Backlog", growing: "Doing" });
-
-    // Emptying every box puts all the defaults back.
-    await saveStageNames("JT", {}, form({ seed: "", sapling: "", growing: "", tree: "" }));
-    expect((await getProject("JT")).stageNames?.seed).toBeUndefined();
   });
 
-  it("refuses a long name and leaves ticket statuses alone", async () => {
+  it("says why it saved nothing, and moves tickets when told where", async () => {
     await createBoard();
-    await addTicket("JT", {}, form({ title: "One", description: "", priority: "low" }));
-    const long = await saveStageNames("JT", {}, form({ seed: "x".repeat(21) }));
+    const long = await saveStages("JT", { stageNames: { seed: "x".repeat(21) } });
     expect(long.error).toBe("A stage name can be up to 20 characters.");
-    await saveStageNames("JT", {}, form({ seed: "Backlog", sapling: "", growing: "", tree: "" }));
-    expect((await getTicket("JT-1")).status).toBe("seed");
+
+    await saveStages("JT", { stages: [...four, "pruning"] });
+    await addTicket("JT", {}, form({ title: "One", description: "", priority: "low", status: "pruning" }));
+    expect((await saveStages("JT", { stages: four, moveTickets: {} })).error).toBe(
+      "1 ticket is in Pruning. Say where to move them.",
+    );
+    await saveStages("JT", { stages: four, moveTickets: { pruning: "sapling" } });
+    expect((await getTicket("JT-1")).status).toBe("sapling");
   });
 });

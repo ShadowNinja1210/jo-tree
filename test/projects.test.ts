@@ -2,6 +2,8 @@ import mongoose from "mongoose";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import * as one from "@/app/api/projects/[projectKey]/route";
 import * as all from "@/app/api/projects/route";
+import * as tickets from "@/app/api/projects/[projectKey]/tickets/route";
+import * as ticket from "@/app/api/tickets/[ticketKey]/route";
 import { call, clearTestDatabase } from "./helpers";
 
 const create = (body: unknown) => call(all.POST, { method: "POST", body });
@@ -11,6 +13,58 @@ beforeEach(clearTestDatabase);
 afterAll(() => mongoose.disconnect());
 
 describe("projects API", () => {
+  it("starts with four stages and keeps the chosen ones in their order", async () => {
+    const created = await create({ key: "JT", name: "JoTree" });
+    expect(created.data.stages).toEqual(["seed", "sapling", "growing", "tree"]);
+    expect(created.data.treeNames).toBe(true);
+    const change = (body: object) => call(one.PATCH, { method: "PATCH", params, body });
+
+    const order = ["seed", "sapling", "dormant", "growing", "pruning", "tree"];
+    expect((await change({ stages: order, treeNames: false })).data).toMatchObject({ stages: order, treeNames: false });
+    expect((await call(all.GET)).data[0].stages).toEqual(order);
+    expect((await change({ stages: ["seed", "sapling", "growing", "pruning"] })).status).toBe(400); // no Tree
+    expect((await change({ stages: [...order, "seed"] })).status).toBe(400);
+    expect((await change({ stages: [...order, "rotting"] })).status).toBe(400);
+  });
+
+  it("refuses two stages with one name, in either set of names", async () => {
+    await create({ key: "JT", name: "JoTree" });
+    const change = (body: object) => call(one.PATCH, { method: "PATCH", params, body });
+
+    const twice = await change({ stageNames: { seed: "sapling" } });
+    expect(twice).toMatchObject({ status: 400, data: { error: "Two stages cannot both be called Sapling." } });
+    expect((await change({ stageNames: { seed: "To do" } })).status).toBe(200);
+    expect((await change({ treeNames: false })).status).toBe(400); // Sapling would be "To do" as well
+    // A name held by a stage that is off only matters once it is turned on.
+    expect((await change({ stageNames: { growing: "Pruning" } })).status).toBe(200);
+    expect((await change({ stages: ["seed", "sapling", "growing", "pruning", "tree"] })).status).toBe(400);
+  });
+
+  it("moves a stage's tickets before turning it off, or changes nothing", async () => {
+    await create({ key: "JT", name: "JoTree" });
+    const change = (body: object) => call(one.PATCH, { method: "PATCH", params, body });
+    const add = (status: string) => call(tickets.POST, { method: "POST", params, body: { title: status, status } });
+    const statuses = async () => (await call(tickets.GET, { params })).data.map((t: { status: string }) => t.status);
+    const four = ["seed", "sapling", "growing", "tree"];
+
+    expect((await add("pruning")).status).toBe(400); // not on yet
+    await change({ stages: [...four, "pruning", "dormant"] });
+    expect((await add("pruning")).data.key).toBe("JT-1"); // the refused one took no number
+    await add("dormant");
+
+    const refused = await change({ stages: four, moveTickets: { pruning: "growing" } });
+    expect(refused).toMatchObject({ status: 409, data: { error: "1 ticket is in Dormant. Say where to move them." } });
+    expect((await change({ stages: four, moveTickets: { pruning: "growing", dormant: "pruning" } })).status).toBe(400);
+    expect(await statuses()).toEqual(["pruning", "dormant"]);
+
+    const moved = await change({ stages: four, moveTickets: { pruning: "growing", dormant: "sapling" } });
+    expect(moved.data.stages).toEqual(four);
+    expect(await statuses()).toEqual(["growing", "sapling"]);
+
+    const refusedMove = await call(ticket.PATCH, { method: "PATCH", params: { ticketKey: "JT-1" }, body: { status: "fallen" } });
+    expect(refusedMove).toMatchObject({ status: 400, data: { error: "Fallen is not turned on for this project." } });
+  });
+
   it("creates, reads, updates and deletes a project", async () => {
     const created = await create({ key: "JT", name: "JoTree" });
     expect(created.status).toBe(201);

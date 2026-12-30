@@ -1,6 +1,6 @@
 import { ArrowLeftIcon, GearIcon, KanbanIcon, SquaresFourIcon, XIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
-import { TICKET_STATUSES } from "@/lib/ticket-fields";
+import { DEFAULT_STAGES } from "@/lib/ticket-fields";
 import { GrowthMark } from "./growth-mark";
 import { rememberedProjects } from "./nav-memory";
 import { ProjectLinks } from "./shell";
@@ -91,7 +91,7 @@ export function ProjectsSkeleton() {
                 </span>
                 <Sk w="100%" h={8} />
                 <span className="stages">
-                  {TICKET_STATUSES.map((status) => (
+                  {DEFAULT_STAGES.map((status) => (
                     <span key={status}>
                       <span className="number">
                         <Sk w={22} h={22} r={5} />
@@ -153,7 +153,7 @@ export function BoardSkeleton() {
     <main className="board-area">
       <Loading what="board">
         <div className="tabs">
-          {TICKET_STATUSES.map((status) => (
+          {DEFAULT_STAGES.map((status) => (
             <span key={status} className="sk-tab">
               <Sk w={52} />
               <Sk w={36} h={10} />
@@ -161,7 +161,7 @@ export function BoardSkeleton() {
           ))}
         </div>
         <div className="board">
-          {TICKET_STATUSES.map((status, index) => (
+          {DEFAULT_STAGES.map((status, index) => (
             // A phone shows one column, which opens on work in progress.
             <section key={status} data-stage={status} className={status === "growing" ? "column active" : "column"}>
               <header>
@@ -228,8 +228,8 @@ export function SettingsSkeleton() {
         </section>
         <section>
           <div className="panel-form">
-            <h2>Stage names</h2>
-            {TICKET_STATUSES.map((status) => (
+            <h2>Stages</h2>
+            {DEFAULT_STAGES.map((status) => (
               <span key={status} className="sk-field">
                 <SkLine w={72} />
                 <Sk w="100%" h={36} r={6} />
@@ -265,7 +265,7 @@ export function TicketSkeleton({ board, title }: { board: string; title?: string
             {title ? <p className="sk-title">{title}</p> : <SkLine w="62%" line={44} h={20} />}
             <div className="status-steps" aria-hidden>
               <ol>
-                {TICKET_STATUSES.map((status) => (
+                {DEFAULT_STAGES.map((status) => (
                   <li key={status}>
                     <span className="sk-step">
                       <Sk w={36} h={36} r={6} />

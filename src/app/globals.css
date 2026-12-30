@@ -36,11 +36,19 @@
   --stage-sapling: #586b10;
   --stage-growing: #15687f;
   --stage-tree: #1a6b43;
+  --stage-pruning: #6a47ad;
+  --stage-flowering: #a3326b;
+  --stage-dormant: #494e55;
+  --stage-fallen: #6b3430;
   --on-stage: #ffffff;
   --tint-seed: #fbebd3;
   --tint-sapling: #edf3cf;
   --tint-growing: #d8eff6;
   --tint-tree: #d9f0e3;
+  --tint-pruning: #ede6fa;
+  --tint-flowering: #fbe4ef;
+  --tint-dormant: #e6e8eb;
+  --tint-fallen: #f4e3e1;
   --passing-text: #1a6b43;
   --passing-fill: #d9f0e3;
   --running-text: #15687f;
@@ -107,11 +115,19 @@
     --stage-sapling: #b5cc4f;
     --stage-growing: #5bb8d4;
     --stage-tree: #5cc98f;
+    --stage-pruning: #c3a9f5;
+    --stage-flowering: #f098c0;
+    --stage-dormant: #959ba2;
+    --stage-fallen: #c17c76;
     --on-stage: #0c1a12;
     --tint-seed: #3d2c14;
     --tint-sapling: #2f3713;
     --tint-growing: #14343f;
     --tint-tree: #17382a;
+    --tint-pruning: #2b2145;
+    --tint-flowering: #3f1c2e;
+    --tint-dormant: #24282c;
+    --tint-fallen: #341a18;
     --passing-text: #5cc98f;
     --passing-fill: #17382a;
     --running-text: #5bb8d4;
@@ -1045,6 +1061,170 @@ main.settings p {
   gap: 8px;
 }
 
+/* Stages in Settings: one row each, with its own name and arrows to order it. */
+.stage-settings h3 {
+  margin: 4px 0 0;
+  font-size: var(--control-text);
+  color: var(--muted);
+}
+
+.stage-settings ul,
+.stage-settings ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.panel-form label.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control);
+}
+
+.stage-settings input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  box-shadow: none;
+  accent-color: var(--accent);
+}
+
+.stage-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--control) var(--control) 24px minmax(0, 1fr) minmax(0, 11rem) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+}
+
+.stage-row.extra {
+  grid-template-columns: var(--control) var(--control) 24px minmax(0, 1fr);
+}
+
+.stage-row.extra .tick {
+  grid-column: 2;
+}
+
+/* Where a dragged stage will land. */
+.stage-row.above::before,
+.stage-row.below::before {
+  content: "";
+  position: absolute;
+  inset: -2px 0 auto;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.stage-row.below::before {
+  inset: auto 0 -2px;
+}
+
+.stage-row.lifted {
+  opacity: 0.45;
+}
+
+.stage-row .grip {
+  display: grid;
+  place-items: center;
+  height: var(--control);
+  color: var(--muted);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.panel-form .stage-row label.tick {
+  display: grid;
+  place-items: center;
+  height: var(--control);
+  cursor: pointer;
+}
+
+.stage-about {
+  display: grid;
+}
+
+.stage-about small {
+  color: var(--muted);
+}
+
+.stage-about small.coming {
+  color: var(--text);
+}
+
+.stage-row > input {
+  width: 100%;
+  min-width: 0;
+}
+
+.stage-row input[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+.stage-row .arrows {
+  display: flex;
+  gap: 4px;
+}
+
+.stage-row .arrows button {
+  display: grid;
+  place-items: center;
+  width: var(--control);
+  padding: 0;
+}
+
+.stage-row .clash {
+  grid-column: 4 / -1;
+}
+
+.stage-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.stage-preview li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--stage);
+  font-weight: 600;
+}
+
+.stage-settings .buttons {
+  flex-wrap: wrap;
+}
+
+.stage-settings .buttons .ok {
+  margin-left: auto;
+}
+
+@media (max-width: 639px) {
+  .stage-row {
+    grid-template-columns: var(--control) var(--control) 24px minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+
+  .stage-row > input {
+    grid-column: 3 / -1;
+    grid-row: 2;
+  }
+}
+
 .panel-form input:disabled {
   color: var(--muted);
   border-style: dashed;
@@ -1196,6 +1376,11 @@ main.projects-page {
   gap: 8px;
   color: var(--muted);
   font-size: 0.8125rem;
+}
+
+.project-card .stages:has(> :nth-child(5)) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .project-card .stages > span {
@@ -1527,7 +1712,8 @@ main.board-area {
 
 @media (min-width: 48rem) {
   .board {
-    grid-template-columns: repeat(4, minmax(236px, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(236px, 1fr); /* more columns than fit scroll sideways */
     grid-template-rows: minmax(0, 1fr);
     gap: 12px;
     overflow-x: auto;
@@ -2057,12 +2243,15 @@ dialog.panel::backdrop {
   color: var(--muted);
 }
 
-/* Status, as the four stages. */
+/* Status, as the project's stages. */
 .status-steps ol {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 0;
-  padding: 0;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(80px, 1fr);
+  overflow-x: auto;
+  margin: -4px; /* room for a focus ring inside the scrolling box */
+  padding: 4px;
   list-style: none;
 }
 
@@ -2137,6 +2326,54 @@ dialog.panel::backdrop {
 
 .status-steps li.passed::after {
   background: var(--stage);
+}
+
+.set-aside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.status-steps .set-aside button {
+  flex-direction: row;
+  gap: 8px;
+  width: auto;
+  padding: 4px 12px;
+  border-color: var(--border);
+}
+
+.status-steps .set-aside .tile {
+  width: 28px;
+  height: 28px;
+  margin: 0;
+}
+
+.status-steps .set-aside svg {
+  width: 20px;
+  height: 20px;
+}
+
+.status-steps .set-aside button[aria-pressed="true"] {
+  border-color: var(--stage);
+  background: var(--tint);
+  color: var(--stage);
+  font-weight: 600;
+  cursor: default;
+}
+
+.choices li.apart,
+.card-menu li.apart {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+
+.card.ticket.dropped {
+  opacity: 0.7;
 }
 
 .activity {
@@ -2935,8 +3172,9 @@ button.primary kbd {
     position: sticky;
     top: 0;
     z-index: 2;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
     margin: -12px -12px 12px;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
@@ -2961,6 +3199,15 @@ button.primary kbd {
     min-width: 0;
     line-height: 1.25;
     overflow-wrap: anywhere;
+  }
+
+  /* Up to four share the width. More keep a readable width, and scroll. */
+  .tabs button {
+    flex: 1 1 0;
+  }
+
+  .tabs:has(> :nth-child(5)) button {
+    flex: 1 0 88px;
   }
 
   .tabs button[aria-pressed="true"] {
@@ -3070,6 +3317,16 @@ button.primary kbd {
     height: 34px;
   }
 
+  .set-aside > .hint {
+    width: 100%;
+  }
+
+  .status-steps .set-aside button {
+    flex: 1;
+    justify-content: center;
+    min-height: 44px;
+  }
+
   .status-steps li:not(:last-child)::after {
     top: 29px;
     left: calc(50% + 28px);
@@ -3163,6 +3420,26 @@ a.build-link {
 [data-stage="tree"] {
   --stage: var(--stage-tree);
   --tint: var(--tint-tree);
+}
+
+[data-stage="pruning"] {
+  --stage: var(--stage-pruning);
+  --tint: var(--tint-pruning);
+}
+
+[data-stage="flowering"] {
+  --stage: var(--stage-flowering);
+  --tint: var(--tint-flowering);
+}
+
+[data-stage="dormant"] {
+  --stage: var(--stage-dormant);
+  --tint: var(--tint-dormant);
+}
+
+[data-stage="fallen"] {
+  --stage: var(--stage-fallen);
+  --tint: var(--tint-fallen);
 }
 
 /* Card depth. The dragged copy floats higher. */

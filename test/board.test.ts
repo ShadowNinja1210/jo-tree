@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Card, filterCards, firstColumn, latestCards, sortCards } from "@/lib/board";
+import { stagePaths } from "@/lib/ticket-fields";
 
 const card = (number: number, extra: Partial<Card> = {}): Card => ({
   key: `JT-${number}`,
@@ -24,6 +25,21 @@ describe("board order and filters", () => {
     expect(at("tree", "seed")).toBe("seed");
     expect(at("tree")).toBe("tree");
     expect(at()).toBe("seed");
+  });
+
+  it("opens a phone on review or testing before what is only waiting", () => {
+    const at = (...statuses: Card["status"][]) =>
+      firstColumn(statuses.map((status, i) => card(i + 1, { status })));
+    expect(at("sapling", "flowering", "pruning")).toBe("pruning");
+    expect(at("fallen", "dormant")).toBe("dormant");
+    expect(at("fallen")).toBe("fallen");
+  });
+
+  it("ends a ticket's steps at Tree, and keeps the places to set it aside apart", () => {
+    expect(stagePaths(["tree", "seed", "dormant", "growing", "pruning", "sapling", "fallen"])).toEqual({
+      steps: ["seed", "growing", "pruning", "sapling", "tree"],
+      aside: ["dormant", "fallen"],
+    });
   });
 
   it("filters by type, and ignores a type that does not exist", () => {

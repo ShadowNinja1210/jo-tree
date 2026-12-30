@@ -11,13 +11,13 @@ import { ApiError } from "@/lib/errors";
 import { removeProjectImage, setProjectImage } from "@/lib/project-image";
 import { createProject, deleteProject, updateProject } from "@/lib/projects";
 import { newAttachment, newComment, newProject, newTicket, projectChanges, ticketChanges } from "@/lib/schemas";
-import { type StageNames, TICKET_STATUSES } from "@/lib/ticket-fields";
+import type { StageNames, TicketStatus } from "@/lib/ticket-fields";
 import { createTicket, deleteTicket, updateTicket } from "@/lib/tickets";
 
 /** `saved` is what Settings stored, which may be tidier than what was typed. */
 export type SettingsState = FormState & { saved?: { name: string; repo: string; icon: string; group?: string } };
 
-export type StagesState = FormState & { saved?: StageNames };
+export type SavedStages = { stages: TicketStatus[]; names: StageNames; treeNames: boolean };
 
 /** `key` is the ticket a form just created. */
 export type FormState = { error?: string; values?: Record<string, string>; key?: string };
@@ -94,19 +94,17 @@ export async function removeImage(projectKey: string) {
   return run(() => removeProjectImage(projectKey));
 }
 
-/** The column names in Settings. An empty box goes back to the default. */
-export async function saveStageNames(
-  projectKey: string,
-  _state: StagesState,
-  form: FormData,
-): Promise<StagesState> {
-  const values = Object.fromEntries(TICKET_STATUSES.map((status) => [status, field(form, status)]));
-  let saved: StageNames | undefined;
+/**
+ * The stages in Settings: which are on, their order and names, and where the tickets of one
+ * that was turned off go.
+ */
+export async function saveStages(projectKey: string, changes: unknown) {
+  let saved: SavedStages | undefined;
   const error = await run(async () => {
-    const project = await updateProject(projectKey, projectChanges.parse({ stageNames: values }));
-    saved = (project.stageNames ?? {}) as StageNames;
+    const project = await updateProject(projectKey, projectChanges.parse(changes));
+    saved = { stages: project.stages, names: { ...project.stageNames }, treeNames: project.treeNames };
   });
-  return error ? { error, values } : { saved };
+  return { saved, error };
 }
 
 /** Deletes the board, its tickets and their comments. The key has to be typed to confirm. */

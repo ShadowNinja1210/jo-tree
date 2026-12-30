@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { requireSession } from "@/lib/auth";
 import { groupNames } from "@/lib/groups";
-import type { StageNames } from "@/lib/ticket-fields";
+import type { StageNames, TicketStatus } from "@/lib/ticket-fields";
 import { loadProject, loadProjects, loadTickets } from "../data";
 import { DeleteProject } from "../delete-project";
 import { ImageForm } from "../image-form";
 import { ProjectForm } from "../project-form";
 import { KeySwitch } from "../shortcuts";
-import { StageForm } from "../stage-form";
+import { StageSettings } from "../stage-settings";
 
 type Props = { params: Promise<{ projectKey: string }> };
 
@@ -24,6 +24,8 @@ export default async function SettingsPage({ params }: Props) {
   // The list is what knows the colour of a project made before colours were stored.
   const projects = await loadProjects();
   const { hue } = projects.find((each) => each.key === project.key)!;
+  const counts: Partial<Record<TicketStatus, number>> = {};
+  for (const { status } of tickets) counts[status] = (counts[status] ?? 0) + 1;
 
   return (
     <main className="settings">
@@ -38,7 +40,14 @@ export default async function SettingsPage({ params }: Props) {
         />
       </section>
       <section>
-        <StageForm key={project.key} projectKey={project.key} names={(project.stageNames ?? {}) as StageNames} />
+        <StageSettings
+          key={project.key}
+          projectKey={project.key}
+          stages={project.stages}
+          names={{ ...(project.stageNames as StageNames | undefined) }}
+          treeNames={project.treeNames}
+          counts={counts}
+        />
       </section>
       <section>
         <h2>Keyboard</h2>

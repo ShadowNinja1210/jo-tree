@@ -1,22 +1,18 @@
 "use client";
 
 import { createContext, type ReactNode, useContext, useMemo } from "react";
-import { stageHint, stageName, type StageNames, type TicketStatus } from "@/lib/ticket-fields";
+import { DEFAULT_STAGES, type StageNames, stageWords, type TicketStatus } from "@/lib/ticket-fields";
 
-const Names = createContext<StageNames>({});
+type Project = { stages: readonly TicketStatus[]; names: StageNames; treeNames: boolean };
 
-/** Gives everything on a project's pages that project's column names. */
-export function StageNamesProvider({ names, children }: { names: StageNames; children: ReactNode }) {
-  return <Names value={names}>{children}</Names>;
+const Stages = createContext<Project>({ stages: DEFAULT_STAGES, names: {}, treeNames: true });
+
+/** Gives everything on a project's pages its stages, in its order, and what it calls them. */
+export function StagesProvider({ children, ...project }: Project & { children: ReactNode }) {
+  return <Stages value={project}>{children}</Stages>;
 }
 
 export function useStages() {
-  const names = useContext(Names);
-  return useMemo(
-    () => ({
-      name: (status: TicketStatus) => stageName(status, names),
-      hint: (status: TicketStatus) => stageHint(status, names),
-    }),
-    [names],
-  );
+  const { stages, names, treeNames } = useContext(Stages);
+  return useMemo(() => stageWords({ stages, stageNames: names, treeNames }), [stages, names, treeNames]);
 }
